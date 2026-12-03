@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blocked by PQC Inspector</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  main { max-width: 640px; margin: 12vh auto; padding: 0 24px; }
+  h1 { color: var(--red); font-size: 22px; }
+  .row { display: flex; gap: 8px; margin-top: 20px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Blocked: <span id="site"></span> is on your block list</h1>
+  <p>PQC Inspector stopped this page before your browser sent the request, because the site is on your block list.
+  <span id="why"></span></p>
+  <dl>
+    <dt>Last check result</dt><dd id="reason">—</dd>
+    <dt>Key exchange</dt><dd id="group">—</dd>
+    <dt>Address</dt><dd><code id="url"></code></dd>
+  </dl>
+  <div class="row">
+    <button class="primary" id="unblock">Unblock this site and reload</button>
+    <button id="back">Go back</button>
+  </div>
+  <p class="muted">Unblocking removes the site from the block list and marks it allowed, so automatic blocking leaves
+  it alone and nothing its pages load is blocked. Both lists are in the PQC Inspector popup (its toolbar button, or the
+  puzzle-piece menu if it is not pinned).</p>
+</main>
+<script src="lib/policy.js"></script>
+<script src="blocked.js"></script>
+</body>
+</html>
