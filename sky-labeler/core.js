@@ -10,7 +10,9 @@ export const BASE = "base31";
 export const MODELS = EXP + "adapter-library/web/models/";
 const LIBRARY = ["workflows/agent_trace_observability", "workflows/customer_service", "workflows/invoice_processing",
   "workflows/security_incidents", "everyday/transactions", "everyday/emails", "everyday/reviews"];
-const STARTERS = "https://austegard.com/bsky/sky-labeler/";
+// Starter labels: the default labels trained on answers a teacher model (Sonnet) gave to about a thousand
+// posts, published as data next to the model (oaustegard/experiments sky-labeler-starters).
+export const STARTERS = EXP + "sky-labeler-starters/out/";
 export const LIMITS = { maxTokens: 4096, maxSeqs: 16, maxPos: 2048 };
 const LORA = { seqs: 16, rows: 16 * 512 };   // the WGSL trainer's buffer sizes; its option pool is seqs * 32
 export const MIN_TRAIN = 8;
@@ -141,6 +143,11 @@ export function goldOpts(L, g) {
   return optNames(L).filter((o) => g[o] > 0);
 }
 export const goldOf = (L, c) => goldOpts(L, c?.gold?.[L.id]);
+// A case from a starter holds the teacher's answer, not yours: it trains the label, but it is never held
+// out to measure it, never shown as your answer, and your own answer to the post replaces it.
+export const isTeacher = (c) => c?.source === "teacher";
+export const yours = (L) => L.cases.filter((c) => !isTeacher(c));
+export const answerOf = (L, c) => (c && !isTeacher(c) ? goldOf(L, c) : []);
 // The options a score picks, most likely first: the top one, and for a multi label every option at least
 // half as likely as the top one and over 15%. A post the spike reads as half news, half ai is both.
 export function picks(L, r) {
@@ -164,12 +171,14 @@ export async function loadLabels() {
   labels.push(...((await store.all().catch(() => null)) ?? []));
   if (!labels.length) {
     for (const t of TEMPLATES) labels.push(newLabel(t));
-    // starter spikes published next to the web page, when there are any
-    const starters = await fetch(STARTERS + "starters.json").then((r) => (r.ok ? r.json() : [])).catch(() => []);
-    for (const f of starters) { try { await importLabel(await fetch(STARTERS + f).then((r) => r.json())); } catch (e) { console.warn("starter", f, e); } }
+    // the starters for the default labels, when they can be fetched
+    for (const s of await starters()) {
+      const L = byId(s.id);
+      if (L) await fetchStarter(s).then((j) => addStarter(L, j, s, { save: false })).catch((e) => console.warn("starter", s.id, e));
+    }
     for (const L of labels) store.put(L);
   }
-  for (const L of labels) { L.ver ??= 0; L.newSince ??= 0; L.nAdded ??= L.cases.length; upgrade(L); }
+  for (const L of labels) { L.ver ??= 0; L.newSince ??= 0; L.nAdded ??= yours(L).length; upgrade(L); }
   labels.sort((a, b) => (a.pos ?? 0) - (b.pos ?? 0));   // IndexedDB returns them by id
   return labels;
 }
@@ -282,13 +291,15 @@ export function answer(L, p, o) {
   if (!L || !p?.state || !p.uri) return;
   let c = caseOf(L, p);
   let os = Array.isArray(o) ? o : o ? [o] : [];
-  if (isMulti(L) && !Array.isArray(o) && o) { const had = goldOf(L, c); os = had.includes(o) ? had.filter((x) => x !== o) : [...had, o]; }
+  if (isMulti(L) && !Array.isArray(o) && o) { const had = answerOf(L, c); os = had.includes(o) ? had.filter((x) => x !== o) : [...had, o]; }
   os = optNames(L).filter((x) => os.includes(x));
   if (!isMulti(L)) os = os.slice(0, 1);
   const g = os.length > 1 ? Object.fromEntries(os.map((x) => [x, 1])) : os[0];
-  if (!g) { if (c) L.cases.splice(L.cases.indexOf(c), 1); }
-  else if (c) { if (JSON.stringify(c.gold[L.id]) !== JSON.stringify(g)) { c.gold[L.id] = g; L.newSince++; } }
+  const mine = c && !isTeacher(c);
+  if (!g) { if (mine) L.cases.splice(L.cases.indexOf(c), 1); else return; }
+  else if (mine) { if (JSON.stringify(c.gold[L.id]) !== JSON.stringify(g)) { c.gold[L.id] = g; L.newSince++; } }
   else {
+    if (c) L.cases.splice(L.cases.indexOf(c), 1);   // your answer takes the place of the teacher's
     c = { id: p.uri, state: p.state, gold: { [L.id]: g } };
     if (L.nAdded % 5 === 4) c.split = "test";   // every fifth answer is held out to measure the spike
     L.nAdded++; L.newSince++;
@@ -359,7 +370,8 @@ async function nextTrain() {
       backend = trainer;
     }
     const decision = { id: L.id, description: L.name, questions: { [L.id]: qOf(L) } };
-    const sp = C.splitCases(C.normalizeCases(L.cases), { valFrac: 0.15, seed: 0 });
+    // teacher cases are the trainer's "synthetic" ones: they only train, so your answers pick the epoch and measure it
+    const sp = C.splitCases(C.normalizeCases(L.cases.map((c) => (isTeacher(c) ? { ...c, source: "synthetic" } : c))), { valFrac: 0.15, seed: 0 });
     const ex = (cs) => C.examples(decision, cs, M.tok.build);
     const data = { train: ex(sp.train), val: ex(sp.val), test: ex(sp.test) };
     const nNew = L.newSince; L.newSince = 0;
@@ -407,8 +419,11 @@ export function labelStatus(L) {
   const t = trainable(L), s = L.stats, tr = T.training?.L === L ? T.training : null;
   const nTest = L.cases.filter((c) => c.split === "test").length;
   if (tr) return tr.step ? `Training: step ${tr.step} of ${tr.of}, epoch ${tr.epoch}.` : `Preparing to train: ${tr.phase ?? "waiting"}…`;
+  const nT = L.cases.length - yours(L).length, mine = yours(L).length;
+  if (s?.starter) return `Starter spike: it agrees with ${s.teacher ?? "the teacher"} on ${pct(s.test)} of ${s.nTest} posts it did not train on, against ${pct(s.prior)} for always giving the most common ${isMulti(L) ? "option" : "answer"}. Trained on ${s.nTrain} of its answers. ${mine} answers of yours${mine ? `, ${L.newSince} since` : ""}.`;
   if (s) return `Held out: ${s.nTest ? `${pct(s.test)} right on ${s.nTest} posts${isMulti(L) ? " (the top option is one of yours)" : ""}, against ${pct(s.prior)} for always giving the most common ${isMulti(L) ? "option" : "answer"}` : "no held-out posts yet"}. Trained (${s.mode ?? "LoRA"}) on ${s.nTrain} in ${(s.ms / 1000).toFixed(0)} s. ${L.newSince} new since.`;
-  return t.ok ? `${L.cases.length} answered, ready to train.` : `${L.cases.length} answered (${nTest} held out), ${t.why}.`;
+  const n = `${mine} answered${nT ? `, plus ${nT} from the starter` : ""}`;
+  return t.ok ? `${n}, ready to train.` : `${n} (${nTest} held out), ${t.why}.`;
 }
 
 // ---------- export / import ----------
@@ -419,7 +434,47 @@ export function exportLabel(L) {
   download(`${L.id}.label.json`, JSON.stringify({ format: "sky-labeler-label", v: 1, label: rest, spike: spike ? { sm: spike.sm, bin: b64(spike.bytes) } : null }));
 }
 export function exportCases(L) {
-  download(`${L.id}.dataset.json`, JSON.stringify({ decision: { id: L.id, description: L.name, questions: { [L.id]: qOf(L) } }, cases: L.cases }, null, 1));
+  const cases = L.cases.map((c) => (isTeacher(c) ? { ...c, source: "synthetic" } : c));   // the creator page's name for them
+  download(`${L.id}.dataset.json`, JSON.stringify({ decision: { id: L.id, description: L.name, questions: { [L.id]: qOf(L) } }, cases }, null, 1));
+}
+
+// ---------- starters ----------
+// starters.json: { labels: [{ id, file, version, posts, test, prior, nTest }] }
+let starterList = null;
+export function starters() {
+  return starterList ??= fetch(STARTERS + "starters.json").then((r) => (r.ok ? r.json() : {})).then((j) => j.labels ?? []).catch(() => []);
+}
+export const fetchStarter = (s) => fetch(STARTERS + s.file).then((r) => { if (!r.ok) throw new Error(`${s.file}: HTTP ${r.status}`); return r.json(); });
+// Adds a starter to label L and keeps your answers. The teacher's answers replace any from an earlier
+// starter, except on posts you answered. When L still has the wording the starter was trained on, its
+// spike comes too and L is ready to use; your answers retrain it at the usual count. When you have
+// changed the wording, the spike would read a question you no longer ask, so L retrains instead.
+// Returns { n, spike }.
+export function addStarter(L, j, s = {}, { save = true } = {}) {
+  const S = j.label, names = optNames(L), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  if (j.format !== "sky-labeler-label" || S?.id !== L.id) throw new Error("That is not a starter for this label.");
+  const wording = L.type === S.type && L.instructions === S.instructions && same(L.criteria, S.criteria) && isMulti(L) === !!S.multi;
+  const fits = (g) => { const os = typeof g === "string" ? [g] : Object.keys(g ?? {}); return os.length > 0 && os.every((o) => names.includes(o)) && (os.length === 1 || isMulti(L)); };
+  const mine = yours(L), answered = new Set(mine.map((c) => c.id));
+  const teach = S.cases.filter((c) => !answered.has(c.id) && fits(c.gold?.[S.id]))
+    .map((c) => ({ id: c.id, state: c.state, gold: { [L.id]: c.gold[S.id] }, source: "teacher" }));
+  L.cases = [...mine, ...teach];
+  L.starter = { version: s.version ?? S.stats?.at ?? null, n: teach.length };
+  const ownTrain = mine.filter((c) => c.split !== "test").length;
+  if (wording && j.spike) {
+    L.spike = { sm: j.spike.sm, bytes: Uint8Array.from(atob(j.spike.bin), (ch) => ch.charCodeAt(0)) };
+    L.ver++;
+    L.stats = { ...S.stats, starter: true, teacher: "Sonnet", nTrain: S.stats?.nTrain ?? teach.length };
+    L.newSince = ownTrain;   // your answers are not in the starter's spike yet
+  } else L.newSince = Math.max(L.newSince, settings.every);
+  if (ML.M) ML.M.current = null;
+  console.log("starter", L.id, teach.length, "teacher answers", wording ? "with its spike" : "without its spike (the wording differs)");
+  if (save) {
+    store.put(L);
+    hooks.labels();
+    if (L.newSince >= settings.every && trainable(L).ok) queueTrain(L);
+  }
+  return { n: teach.length, spike: wording && !!j.spike };
 }
 // Adds or replaces a label from an exported file. confirm(old) decides whether to replace an existing one.
 export async function importLabel(j, confirm = async () => true) {
@@ -439,5 +494,5 @@ export function logHead() {
   const M = ML.M;
   return [`Sky Labeler ${chrome.runtime.getManifest().version}`, navigator.userAgent, `WebGPU: ${!!navigator.gpu}`,
     M ? `GPU: ${M.info?.vendor} ${M.info?.architecture} ${M.info?.description ?? ""}` : "model not loaded",
-    `labels: ${labels.map((L) => `${L.id} ${L.cases.length} answers${L.spike ? ` spike v${L.ver}` : ""}`).join("; ")}`];
+    `labels: ${labels.map((L) => `${L.id} ${yours(L).length} answers${L.cases.length > yours(L).length ? ` + ${L.cases.length - yours(L).length} starter` : ""}${L.spike ? ` spike v${L.ver}` : ""}`).join("; ")}`];
 }

@@ -27,8 +27,9 @@ On first use the sidebar downloads the model from austegard.com; the browser cac
   with two or more options. A label can be gated by a yes/no label: Sentiment is gated by Sarcasm, so
   its chip is struck through when the post is probably sarcastic.
 - **Answering**: the buttons under a post, the option buttons on the sidebar's card, or the keys. The
-  post in focus has a blue bar on its left; focus follows your scrolling, and `j`/`k` move it.
-- **Several options a post**: Topic takes every topic that fits a post, so a news story about an AI
+  post in focus has a blue bar on its left; focus follows your scrolling, and `j`/`k` move it. After
+  a key answers a post, focus moves on to the next one.
+- **Several options per post**: Topic takes every topic that fits a post, so a news story about an AI
   company is news, AI and business. Its options are politics, news, AI, tech (other than AI),
   business, science, culture, sports, personal, humor, Bluesky and other. Press or click each option
   that fits; a second press takes it back out. The post stays in focus until you move on with `j` or
@@ -44,10 +45,18 @@ On first use the sidebar downloads the model from austegard.com; the browser cac
   option that most answers include.
 - **Chips**: each trained label puts a chip under every post. A dashed border means the model is unsure;
   a struck-through chip means its gating label said yes.
+- **Starters**: each of the five starting labels comes with a starter: about a thousand Bluesky posts
+  that a larger model (Claude Sonnet) answered for that label, and a spike trained on those answers. A
+  new install loads them, so the labels score posts from the start. On an install that already has
+  labels, the `Starter` button (under the tabs in the sidebar, and next to the label's Edit button in
+  the map) adds a label's starter. The button shows whenever a starter is published that the label
+  does not have yet. Adding one keeps your answers. The starter's answers only train the label: your
+  own held-out answers still measure it, the sidebar and the map do not show the starter's answers as
+  yours, and your answer to one of its posts takes the place of the starter's.
 - **Export, Cases, import**: Export and Cases are buttons under the tabs, and `import` is at the end
   of the tab row. Export saves a label with its answers and spike as one JSON file, in the same format
-  as the web page; `import` loads one, so
-  labels move between browsers and between the page and the extension. Cases saves the answers as a
+  as the web page; `import` loads one, so labels move between browsers and between the page and the
+  extension. Cases saves the answers as a
   dataset for the [spike creator page](https://austegard.com/experiments/decider-lora-creator/web/),
   which trains and evaluates spikes with more control.
 - **Copy log** (under Settings) copies the sidebar's recent log, for when something goes wrong.
@@ -120,8 +129,9 @@ and a quoted post. The thread map asks the same API for the thread and its quote
 [Constellation](https://constellation.microcosm.blue), a public index of links between Bluesky
 records, for the replies in it, because the Bluesky API leaves many out of a busy thread (in December
 2026 it returned 191 of the 592 direct replies to one post). From `austegard.com` the extension downloads the model and seven pretrained spikes for general
-decisions; each new label starts training from their merge. Labels, answers and spikes stay in the
-extension's storage in this browser.
+decisions; each new label starts training from their merge. It also downloads the starters for the
+five starting labels (`austegard.com/experiments/sky-labeler-starters/`). Labels, answers and spikes
+stay in the extension's storage in this browser.
 
 ## How it is built
 
@@ -155,6 +165,10 @@ extension's storage in this browser.
 - The [web page](https://austegard.com/bsky/sky-labeler.html)'s Topic label takes one topic per post.
   An exported label with answers of more than one option imports there, but the page marks no option
   on those posts and will not save an edit to the label. The spike creator page reads such answers.
+- A starter's spike learned the label's question and options as published. Added to a label whose
+  question or options you have changed, a starter brings only its answers, and the label retrains on
+  them. Every retrain covers the starter's answers (about 1,100 per label) as well as yours, so it takes
+  longer than training on yours alone; how long on a real GPU is untested.
 - A Topic label from version 0.2.0 or earlier (one topic per post, with AI under tech) moves to the
   current options when it loads and retrains at its next answer. Its posts answered tech may be about
   AI: in the map, color by Topic and click tech in the legend to pick them out.

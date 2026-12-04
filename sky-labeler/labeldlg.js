@@ -1,6 +1,25 @@
-// The new / edit label dialog, shared by the sidebar and the thread map. It builds its own markup on first
-// use; the page's stylesheet styles `dialog`.
-import { labels, byId, newLabel, store, settings, setSetting, trainable, queueTrain, goldOf, esc } from "./core.js";
+// The new / edit label dialog and the Starter button, shared by the sidebar and the thread map. The dialog
+// builds its own markup on first use; the page's stylesheet styles `dialog`.
+import { labels, byId, newLabel, store, settings, setSetting, trainable, queueTrain, goldOf, yours, starters, fetchStarter, addStarter, esc, pct } from "./core.js";
+
+// The published starter for label L, when there is one and L does not have that version yet.
+export async function newStarterFor(L) {
+  const s = (await starters()).find((x) => x.id === L?.id);
+  return s && L.starter?.version !== s.version ? s : null;
+}
+export const starterTitle = (s) => `Add a starter: ${s.posts} posts Sonnet answered, and a spike trained on them that agrees with Sonnet on ${pct(s.test)} of the ${s.nTest} posts it did not train on`;
+// The Starter button: adds the starter to L once ask(text) says yes. Returns a line saying what it did.
+export async function takeStarter(L, ask) {
+  const s = await newStarterFor(L);
+  if (!s) return null;
+  const mine = yours(L), own = mine.filter((c) => c.split !== "test").length;
+  const after = !mine.length ? "" : own >= settings.every ? ` Your ${mine.length} answers stay, and the label retrains with them now.`
+    : ` Your ${mine.length} answers stay, and the label retrains with them once ${settings.every} have come in.`;
+  if (!await ask(`${starterTitle(s)}?${after} The starter's answers only train the label: your held-out answers still measure it, and the map and the sidebar do not show the starter's answers as yours.`)) return null;
+  const r = addStarter(L, await fetchStarter(s), s);
+  return r.spike ? `Added ${r.n} starter answers and the starter's spike.`
+    : `Added ${r.n} starter answers. ${L.name}'s wording differs from the starter's, so the starter's spike was left out and the label retrains on them.`;
+}
 
 let dlg = null, editing = null, onDone = null;
 const $ = (id) => dlg.querySelector("#" + id);

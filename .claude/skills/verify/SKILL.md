@@ -109,6 +109,7 @@ training to measure the spike; a post's *ref* is `handle/rkey` from its URL.
 | map answers | `1` in the map saves an answer to the label (the map and the sidebar share labels), the sidebar sees it, and the map moves to the next post to answer |
 | map tools | a search for the first post's author finds posts; a click on the timeline cuts the map to that time |
 | map multi | with Topic as the color label, `3` (ai) then `2` (news) answers a post with both without moving on, the legend counts it under both, and `2` again takes news back out, leaving ai |
+| starter | the map's `Starter` button adds a Shitpost starter (30 answers, no spike, served from a fixture rather than austegard.com): the label gains the 30 as train-only starter answers, keeps your one answer, and the button hides; the sidebar's tab counts your answer only |
 | `--train` | 13 Shitpost answers train a head-only spike; posts get scores and the card shows percentages. Then Topic answers on up to 14 unanswered posts, four of them with two topics, train Topic, and the posts held out from training get a score |
 
 Full LoRA training (the default when fast training is off) is not in the

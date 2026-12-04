@@ -2,12 +2,12 @@
 // those) drawn as discs of dots, colored by a label. You answer posts here as in the sidebar, the label
 // retrains in the background, and the map recolors. Labels are the same ones the sidebar uses (core.js).
 import {
-  hooks, LOG, settings, setSetting, store, labels, byId, optNames, optText, optKey, optOfKey, isMulti, goldOf, picks, scoreText, loadLabels,
+  hooks, LOG, settings, setSetting, store, labels, byId, optNames, optText, optKey, optOfKey, isMulti, isTeacher, goldOf, picks, scoreText, loadLabels,
   stateOf, xrpc, didOf, ML, loadModel, scoreRecs, answer, trainable, uncertainty, T, queueTrain,
   labelStatus, logHead, esc, pct,
 } from "./core.js";
 import { crawl, layout, parsePostRef } from "./thread.js";
-import { openLabelDlg } from "./labeldlg.js";
+import { openLabelDlg, newStarterFor, takeStarter, starterTitle } from "./labeldlg.js";
 
 const $ = (id) => document.getElementById(id);
 const showErr = (e) => { console.error(e); $("err").textContent = String(e?.message || e); };
@@ -47,8 +47,9 @@ function shownOf(L) {
 }
 function rebuildGold() {
   const L = colorL(), B = breakL();
-  gold = new Map((L?.cases ?? []).map((c) => [c.id, goldOf(L, c)]));
-  goldB = new Map((B?.cases ?? []).map((c) => [c.id, goldOf(B, c)]));
+  // your answers only: a starter's answers train the label but are not shown as yours
+  gold = new Map((L?.cases ?? []).filter((c) => !isTeacher(c)).map((c) => [c.id, goldOf(L, c)]));
+  goldB = new Map((B?.cases ?? []).filter((c) => !isTeacher(c)).map((c) => [c.id, goldOf(B, c)]));
 }
 // The options a post has for a label: your answer first, else what the spike picks. On a multi label
 // (Topic) there can be several; none when the post is not scored, has no text or is hidden.
@@ -469,6 +470,8 @@ function renderLabelState() {
   $("labelState").textContent = labelStatus(L) + (T.queue.includes(L) ? " Queued to train." : "");
   $("trainNow").disabled = !t.ok || tr;
   $("stopTrain").hidden = !(tr && T.training.step);
+  $("starterBtn").hidden = true;
+  newStarterFor(L).then((s) => { if (s && colorL() === L) { $("starterBtn").hidden = false; $("starterBtn").title = starterTitle(s); } });
 }
 $("colorBy").onchange = () => { colorId = $("colorBy").value; setSetting("mapColor", colorId); filter = null; hooks.labels(); };
 $("breakBy").onchange = () => { breakId = $("breakBy").value; setSetting("mapBreak", breakId); filter = null; hooks.labels(); };
@@ -476,6 +479,10 @@ $("newLabel").onclick = () => openLabelDlg(null, (L) => { colorId = L.id; setSet
 $("editLabel").onclick = () => colorL() && openLabelDlg(colorL(), () => hooks.labels());
 $("trainNow").onclick = () => { const L = colorL(); if (L && trainable(L).ok) queueTrain(L); };
 $("stopTrain").onclick = () => { T.stop = true; };
+$("starterBtn").onclick = async () => {
+  const L = colorL();
+  try { const done = L && await takeStarter(L, async (text) => confirm(text)); if (done) { $("status").textContent = done; wantScore(); } } catch (e) { showErr(e); }
+};
 $("leastSure").onclick = nextToAnswer;
 $("showNoAuth").checked = !settings.hideNoAuth;
 $("showNoAuth").onchange = () => { setSetting("hideNoAuth", !$("showNoAuth").checked); renderCard(); hooks.labels(); };

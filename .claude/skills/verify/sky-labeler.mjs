@@ -36,6 +36,20 @@ const ctx = await chromium.launchPersistentContext(profile, {
     '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-vulkan=swiftshader', '--use-webgpu-adapter=swiftshader', '--disable-vulkan-surface'],
 });
 try {
+  // Starters are served from a fixture, not austegard.com, so the run does not depend on what is published.
+  // The list is empty until the map step, which then offers a Shitpost starter of 30 teacher answers.
+  let offerStarter = false;
+  const STARTER_FILE = { format: 'sky-labeler-label', v: 1, spike: null, label: { id: 'shitpost', name: 'Shitpost', type: 'noul',
+    instructions: 'Is this Bluesky post a shitpost?',
+    criteria: { true: 'A shitpost: deliberately absurd, silly or low-effort, posted for laughs rather than to inform or argue.', false: 'Not a shitpost: the post means to inform, argue, share or connect.' },
+    cases: Array.from({ length: 30 }, (_, i) => ({ id: `at://did:plc:verify/app.bsky.feed.post/${i}`, state: `verify post ${i}`, gold: { shitpost: 'false' }, source: 'teacher' })),
+    stats: { test: 0.8, nTest: 10, prior: 0.6, nTrain: 30 } } };
+  await ctx.route('https://austegard.com/experiments/sky-labeler-starters/out/**', (route) => {
+    const u = route.request().url();
+    if (u.endsWith('/starters.json')) return route.fulfill({ json: { labels: offerStarter ? [{ id: 'shitpost', file: 'shitpost.label.json', version: 'verify-1', posts: 30, test: 0.8, nTest: 10, prior: 0.6 }] : [] } });
+    if (u.endsWith('/shitpost.label.json')) return route.fulfill({ json: STARTER_FILE });
+    return route.fulfill({ status: 404 });
+  });
   const page = await ctx.newPage();
   await page.goto('https://bsky.app/', { waitUntil: 'domcontentloaded' });
   await page.getByText('Explore the app').click({ timeout: 20000 }).catch(() => {});   // the logged-out splash
@@ -165,6 +179,24 @@ try {
     check('a Topic answer takes two topics, counts under both, and drops one on a second press',
       both?.ai === 1 && both?.news === 1 && Object.keys(both).length === 2 && stayed && !!leg && one === 'ai', `${JSON.stringify(both)} stayed=${stayed} ${JSON.stringify(leg)} then ${one}`);
     await mapPage.keyboard.press('x');
+
+    // the Starter button adds the teacher's answers and keeps yours; they train but are not shown as yours
+    offerStarter = true;
+    await mapPage.reload({ waitUntil: 'domcontentloaded' });
+    await until(() => M(() => globalThis.__map?.G), 60000);
+    await mapPage.selectOption('#colorBy', 'shitpost');
+    const btn = await until(() => M(() => !document.getElementById('starterBtn').hidden), 8000);
+    await M(() => { const m = globalThis.__map, n = m.G.nodes.find((n) => n.state); m.select(n.i); });
+    await mapPage.keyboard.press('y');   // one answer of your own, which the starter must keep
+    await until(() => M(() => globalThis.__map.labels().find((L) => L.id === 'shitpost').cases.length > 0), 3000);
+    const own0 = await M(() => globalThis.__map.labels().find((L) => L.id === 'shitpost').cases.filter((c) => c.source !== 'teacher').length);
+    mapPage.once('dialog', (d) => d.accept());
+    await mapPage.click('#starterBtn');
+    const st = await until(() => M(() => { const L = globalThis.__map.labels().find((x) => x.id === 'shitpost'); const t = L.cases.filter((c) => c.source === 'teacher');
+      return t.length && { teacher: t.length, own: L.cases.length - t.length, version: L.starter?.version, held: t.some((c) => c.split), status: document.getElementById('labelState').textContent, hidden: document.getElementById('starterBtn').hidden }; }), 8000);
+    const sideSees = await until(() => S(() => { const L = globalThis.__sky.labels().find((x) => x.id === 'shitpost'); return L.cases.some((c) => c.source === 'teacher') && document.querySelector('.tab[data-id="shitpost"] .n')?.textContent; }), 8000);
+    check('the Starter button adds teacher answers, keeps yours, and the sidebar counts only yours', !!btn && st?.teacher === 30 && own0 === 1 && st.own === own0 && st.version === 'verify-1' && !st.held && st.hidden && /plus 30 from the starter|train/i.test(st.status) && sideSees === String(own0),
+      `button=${!!btn} ${JSON.stringify(st)} sidebar tab=${sideSees} own before=${own0}`);
   }
 
   if (TRAIN) {

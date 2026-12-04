@@ -4,10 +4,10 @@
 // Ported from oaustegard.github.io/bsky/sky-labeler.html; labels export and import between the two.
 import {
   hooks, LOG, settings, setSetting, store, labels, byId, optNames, optText, optKey, loadLabels,
-  stateOf, xrpc, didOf, ML, loadModel, scoreRecs, caseOf, answer, trainable, uncertainty, T, queueTrain, isMulti, goldOf, scoreText,
+  stateOf, xrpc, didOf, ML, loadModel, scoreRecs, caseOf, answer, trainable, uncertainty, T, queueTrain, isMulti, answerOf, yours, scoreText,
   labelStatus, exportLabel, exportCases, importLabel, logHead, esc, pct,
 } from "./core.js";
-import { openLabelDlg as labelDlg } from "./labeldlg.js";
+import { openLabelDlg as labelDlg, newStarterFor, takeStarter, starterTitle } from "./labeldlg.js";
 
 const $ = (id) => document.getElementById(id);
 const showErr = (e) => { console.error(e); $("err").textContent = String(e?.message || e); };
@@ -136,7 +136,7 @@ function sendView() {
   const items = {};
   for (const ref of order) {
     const p = posts.get(ref), c = p?.uri && idx.get(p.uri);
-    items[ref] = { chips: chipsOf(p), gold: L && c ? goldOf(L, c) : [], held: c?.split === "test", nostate: p.state !== undefined && !p.state };
+    items[ref] = { chips: chipsOf(p), gold: L && c ? answerOf(L, c) : [], held: c?.split === "test", nostate: p.state !== undefined && !p.state };
   }
   send({ t: "view", toUnsure: settings.toUnsure, items, active: L && { id: L.id, name: L.name, type: L.type, multi: isMulti(L), spike: !!L.spike,
     opts: optNames(L).map((o, i) => ({ o, text: optText(L, o), key: optKey(L, o, i), title: L.criteria[o] })) } });
@@ -149,7 +149,7 @@ function renderTabs() {
   $("tabs").innerHTML = labels.map((L) => {
     const tr = T.training?.L === L, q = T.queue.includes(L);
     const acc = L.stats?.test != null ? `<span class="acc" title="held-out accuracy">${pct(L.stats.test)}</span>` : "";
-    return `<button class="tab${L === active() ? " active" : ""}" data-id="${esc(L.id)}">${esc(L.name)} <span class="n">${L.cases.length}</span>${acc}${tr ? ' <span class="spin"></span>' : q ? ' <span class="n">queued</span>' : ""}</button>`;
+    return `<button class="tab${L === active() ? " active" : ""}" data-id="${esc(L.id)}">${esc(L.name)} <span class="n">${yours(L).length}</span>${acc}${tr ? ' <span class="spin"></span>' : q ? ' <span class="n">queued</span>' : ""}</button>`;
   }).join("") + `<button class="tab" id="addLabel" title="New label">+ label</button><label class="tab" title="Import a label exported from Sky Labeler">import<input type="file" id="importFile" accept=".json,application/json" hidden></label>`;
   renderPanel();
 }
@@ -162,14 +162,16 @@ function renderPanel() {
     <button id="nextUnsure" title="u">Least sure</button>
     <button id="mapThread" title="m: map the whole conversation of the post in focus, in a new tab">Map thread</button>
     <button id="editLabel">Edit</button>
+    <button id="starter" hidden>Starter</button>
     <button id="exportLabel" title="The label, its answers and its spike, as one file">Export</button>
     <button id="exportCases" title="A dataset the spike creator page imports">Cases</button>
     <button id="deleteLabel">Delete</button></div>`;
+  newStarterFor(L).then((st) => { const b = $("starter"); if (b && st && active() === L) { b.hidden = false; b.title = starterTitle(st); } });
 }
 function renderCard() {
   const L = active(), p = posts.get(focusRef);
   if (!p) { $("card").innerHTML = `<p class="muted small" style="margin:0">Scroll Bluesky, or press <kbd>j</kbd>, to pick a post to answer.</p>`; return; }
-  const c = L && caseOf(L, p), g = c ? goldOf(L, c) : [], r = L && p.res[L.id], scored = r && r.v === L.ver;
+  const c = L && caseOf(L, p), g = c ? answerOf(L, c) : [], r = L && p.res[L.id], scored = r && r.v === L.ver;
   const text = p.state === undefined ? "Loading the post…" : p.state || "This post has no text, so it is not labelled.";
   let opts = "";
   if (L && p.state) opts = `<p class="q">${esc(L.instructions)}</p>` + optNames(L).map((o, i) => {
@@ -191,7 +193,7 @@ $("tabs").addEventListener("click", (e) => {
 $("tabs").addEventListener("change", async (e) => {
   if (e.target.id !== "importFile") return;
   try {
-    const L = await importLabel(JSON.parse(await e.target.files[0].text()), (old) => ask(`Replace your label ${old.name} (${old.cases.length} answers) with the imported one?`));
+    const L = await importLabel(JSON.parse(await e.target.files[0].text()), (old) => ask(`Replace your label ${old.name} (${yours(old).length} answers) with the imported one?`));
     if (L) { setSetting("active", L.id); renderTabs(); refreshAll(); wantScore(); }
   } catch (err) { showErr(err); }
   e.target.value = "";
@@ -204,9 +206,10 @@ $("panel").addEventListener("click", async (e) => {
   if (id === "nextUnsure") jumpUnsure();
   if (id === "mapThread") openMap();
   if (id === "editLabel") openLabelDlg(L);
+  if (id === "starter") { try { const done = await takeStarter(L, ask); if (done) { $("panel").querySelector(".stats").textContent = done; wantScore(); } } catch (err) { showErr(err); } }
   if (id === "exportLabel") exportLabel(L);
   if (id === "exportCases") exportCases(L);
-  if (id === "deleteLabel" && await ask(`Delete the label ${L.name}, its ${L.cases.length} answers and its spike?`)) {
+  if (id === "deleteLabel" && await ask(`Delete the label ${L.name}, its ${yours(L).length} answers and its spike?`)) {
     labels.splice(labels.indexOf(L), 1); store.del(L.id); setSetting("active", labels[0]?.id); renderTabs(); refreshAll();
   }
 });
