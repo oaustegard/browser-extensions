@@ -11,6 +11,9 @@ Needs Chrome 116 or later on a machine with WebGPU, and about 151 MB of disk for
 index.
 
 1. `chrome://extensions` → Developer mode → Load unpacked → this folder.
+   The manifest's `key` pins the extension ID (`bhgfncjeaipbjgnmfgpjjndjmjkdffao`), so the index lives
+   under the same origin whichever folder you load it from. Without it Chrome derives the ID from the folder
+   path, and loading an upgrade from a new folder starts a new, empty index.
 2. Click the toolbar icon or press Alt+Shift+H (change it at `chrome://extensions/shortcuts`).
 
 On first run the panel shows a progress bar while the model downloads (once; it is cached afterwards). Until the
