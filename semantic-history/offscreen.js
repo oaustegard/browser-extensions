@@ -11,6 +11,7 @@ const log = (msg, attrs) => console.info(msg, attrs);
 const CHUNK_TOKENS = 380;     // per chunk, before prefix and special tokens (the model reads 512)
 const MAX_CHUNKS = 12;        // per page: about 3,500 words
 const DOC_TERMS = 128;        // terms kept per chunk (top-128: same retrieval quality as all terms)
+const TITLE_TERMS = 64;       // terms kept for a title entry: a title is a few words, and there are many of them
 const IDLE_MS = 5 * 60 * 1000;
 
 let model = null, modelP = null, modelState = { state: "idle" };
@@ -111,6 +112,26 @@ async function indexPage({ url, title, text, visitTime, lang, hash }) {
   return { chunks: chunks.length };
 }
 
+// Title entries: [{ url, title, text, hash, visitTime }] from the service worker, encoded 16 at a time.
+async function indexTitles({ items }) {
+  const t0 = performance.now();
+  const m = await getModel();
+  const entries = [];
+  for (let i = 0; i < items.length; i += 16) {
+    const batch = items.slice(i, i + 16);
+    const vecs = await withGPU(() => m.encode(batch.map((it) => it.text), "document"));
+    batch.forEach((it, j) => entries.push({
+      page: { url: it.url, title: it.title, host: hostOf(it.url), visits: [it.visitTime], indexedAt: Date.now(), hash: it.hash },
+      chunk: { url: it.url, i: 0, text: it.text, ...packVector(vecs[j], TITLE_TERMS) },
+    }));
+  }
+  const written = await db.putTitles(entries);
+  mem = null;
+  log("titles indexed", { items: items.length, written, ms: Math.round(performance.now() - t0) });
+  broadcast({ type: "index-changed" });
+  return { written };
+}
+
 // ---------- in-memory vectors for search ----------
 
 let mem = null;
@@ -202,7 +223,8 @@ async function search({ query, from = null, to = null, urls = null, limit = 30 }
       terms.push({ term, w, literal: new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i").test(lower) });
       if (terms.length >= 8) break;
     }
-    results.push({ url: page.url, title: page.title, host: page.host, visits: page.visits, score: best[p], terms, snippet: snippetOf(text, terms) });
+    const titleOnly = page.kind === "title";
+    results.push({ url: page.url, title: page.title, host: page.host, visits: page.visits, score: best[p], terms, titleOnly, snippet: titleOnly ? "" : snippetOf(text, terms) });
   }
   const qterms = Object.entries(q).sort((a, b) => b[1] - a[1]).map(([id, w]) => ({ term: m.token(+id).trim(), w }))
     .filter((t, i, a) => t.term && a.findIndex((x) => x.term.toLowerCase() === t.term.toLowerCase()) === i).slice(0, 12);
@@ -236,7 +258,7 @@ async function group({ items, threshold = 0.2 }) {
   const texts = await Promise.all(items.map(async (it) => {
     let t = `${it.title || ""} — ${hostOf(it.url)}`;
     const pi = M?.pageIdx.get(it.url);
-    if (pi !== undefined) {
+    if (pi !== undefined && M.pages[pi].kind !== "title") {
       const c0 = await db.getChunk(it.url, 0);
       if (c0) t += ". " + c0.text.split(/\s+/).slice(0, 60).join(" ");
     }
@@ -299,6 +321,7 @@ const handlers = {
   status: async () => ({ model: modelState, cached: await modelCached().catch(() => false) }),
   warm: async () => { await getModel(); return { model: modelState }; },
   index: (msg) => indexPage(msg.page),
+  "index-titles": (msg) => indexTitles(msg),
   search: (msg) => search(msg),
   group: (msg) => group(msg),
 };

@@ -15,6 +15,7 @@ export const SETTINGS_DEFAULTS = {
   paused: false,
   autoSensitive: true,
   dwellSec: 10,
+  indexTitles: true,       // index the title and domain of every URL in history, read or not
   groupThreshold: 0.2,
   excludes: null,          // null = DEFAULT_EXCLUDES; set once the user edits the list
 };

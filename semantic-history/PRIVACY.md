@@ -1,6 +1,6 @@
 # SemanticHistory privacy policy
 
-Effective 2026-11-26.
+Effective 2026-12-04.
 
 SemanticHistory keeps everything it reads on your computer. It collects no personal data, sends no page content,
 titles, URLs, search queries or usage data to anyone, and has no account, analytics or advertising.
@@ -10,7 +10,8 @@ titles, URLs, search queries or usage data to anyone, and has no account, analyt
 - **Page text and titles** of web pages you keep as the active tab for 10 seconds or more (adjustable), so that
   you can search them later.
 - **Your browsing history**, to link each indexed page to its history visits and to remove the page when you
-  delete those visits.
+  delete those visits, and (unless you turn it off in Settings) to index the title and site of every URL in it,
+  so that search also finds pages you visited but did not read.
 - **Your open and recently closed tabs** (titles and URLs), to list and group them in the side panel.
 
 It does not read incognito tabs, the sites on its exclusion list (mail, chat, banking, payments, password
@@ -21,7 +22,8 @@ text.
 ## Where it is stored
 
 Everything the extension derives from your pages is kept in the extension's storage in your Chrome profile:
-passage text, search terms, page titles, URLs and visit times in IndexedDB, and settings in `chrome.storage.local`.
+passage text, search terms, page titles (including the titles of URLs from your history), URLs and visit times
+in IndexedDB, and settings in `chrome.storage.local`.
 Topic grouping of open tabs is computed in memory and not stored. None of it is synced to your Google account or
 copied anywhere else.
 

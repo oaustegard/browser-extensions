@@ -74,6 +74,16 @@ export function urlVerdict(url, { excludes = DEFAULT_EXCLUDES, auto = true } = {
   return null;
 }
 
+// For a URL that is only in history (no page signals): the URL rules, plus, when auto is on, a login or
+// checkout path or a title that names an account, statement or medical record.
+export function titleVerdict(url, title, { excludes = DEFAULT_EXCLUDES, auto = true } = {}) {
+  const why = urlVerdict(url, { excludes, auto });
+  if (why || !auto) return why;
+  try { if (SENSITIVE_PATH.test(new URL(url).pathname)) return "login/checkout URL"; } catch {}
+  if (SENSITIVE_TITLE.test(title || "")) return "title";
+  return null;
+}
+
 // Combine URL, title and page signals into a verdict. Returns null when the page may be indexed,
 // else a short reason.
 export function pageVerdict(url, title, s, { auto = true } = {}) {

@@ -4,12 +4,16 @@
 // worker checks the exclusion rules, reads the page text with Readability, checks the page for sensitive
 // signals, and hands the text to the offscreen document, which embeds it with SparseUp on the GPU.
 //
+// Every other URL in history gets a title entry: its title and domain, embedded the same way, so search covers
+// pages that were only visited. syncTitles adds them: all of history at install, startup and every 6 hours, and
+// recent visits a minute or so after they happen.
+//
 // History deletions remove pages from the index: onVisitRemoved for deletions while Chrome runs, and a
 // sweep at startup (and every 6 hours) for anything removed while the extension was not running.
 
 import * as db from "./lib/db.js";
-import { DEFAULT_EXCLUDES, pageSignals, pageVerdict, urlVerdict } from "./lib/sensitive.js";
-import { getSettings, hash } from "./lib/util.js";
+import { DEFAULT_EXCLUDES, pageSignals, pageVerdict, titleVerdict, urlVerdict } from "./lib/sensitive.js";
+import { getSettings, hash, hostOf } from "./lib/util.js";
 
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
 
@@ -57,21 +61,22 @@ async function noteSkip(url, reason) {
 
 const indexing = new Set();
 
+// Claim the URL before the first await: two dwell triggers for one tab otherwise both pass the check.
 async function indexTab(tabId, url) {
   if (indexing.has(url)) return;
-  const s = await getSettings();
-  if (s.paused) return;
-  const excludes = s.excludes ?? DEFAULT_EXCLUDES;
-  const why = urlVerdict(url, { excludes, auto: s.autoSensitive });
-  if (why) { if (why !== "not a web page") await noteSkip(url, why); return; }
-
-  // Only pages that history has: their removal from history is what removes them here.
-  const visits = await chrome.history.getVisits({ url });
-  if (!visits.length) { await noteSkip(url, "not in browser history"); return; }
-  const visitTime = Math.max(...visits.map((v) => v.visitTime));
-
   indexing.add(url);
   try {
+    const s = await getSettings();
+    if (s.paused) return;
+    const excludes = s.excludes ?? DEFAULT_EXCLUDES;
+    const why = urlVerdict(url, { excludes, auto: s.autoSensitive });
+    if (why) { if (why !== "not a web page") await noteSkip(url, why); return; }
+
+    // Only pages that history has: their removal from history is what removes them here.
+    const visits = await chrome.history.getVisits({ url });
+    if (!visits.length) { await noteSkip(url, "not in browser history"); return; }
+    const visitTime = Math.max(...visits.map((v) => v.visitTime));
+
     const [{ result: sig } = {}] = await chrome.scripting.executeScript({ target: { tabId }, func: pageSignals });
     const tab = await chrome.tabs.get(tabId);
     if (tab.url !== url) return;
@@ -172,8 +177,9 @@ chrome.history.onVisitRemoved.addListener(async ({ allHistory, urls }) => {
   notifyChanged();
 });
 
+// Read pages are checked visit by visit; title entries are checked by syncTitles against the whole history.
 async function sweep() {
-  const pages = await db.allPages();
+  const pages = (await db.allPages()).filter((p) => p.kind !== "title");
   let deleted = 0, trimmed = 0;
   for (const p of pages) {
     const r = await reconcile(p.url);
@@ -184,22 +190,98 @@ async function sweep() {
   if (deleted || trimmed) notifyChanged();
 }
 
-chrome.runtime.onStartup.addListener(sweep);
-chrome.runtime.onInstalled.addListener(() => {
-  chrome.alarms.create("sweep", { periodInMinutes: 360 });
-  sweep();
-  callOffscreen("warm").catch(() => {});   // start the one-time model download
+// ---------- title entries ----------
+
+const TITLE_BATCH = 200;      // URLs per call to the offscreen document
+
+const titleText = (url, title) => {
+  const host = hostOf(url);
+  if (title) return `${title}\n${host}`;
+  try { const u = new URL(url); return host + decodeURIComponent(u.pathname).replace(/[/_-]+/g, " "); } catch { return host; }
+};
+
+// Bring title entries in line with history. full: all of history, and delete entries whose URL history no
+// longer has or the rules now exclude; otherwise only URLs visited since the last sync. One sync at a time;
+// a request during a sync runs after it, as a full sync if any request was full.
+let syncing = null, again = null;
+function syncTitles(full = false) {
+  if (syncing) { again = again === "full" || full ? "full" : "recent"; return syncing; }
+  syncing = doSyncTitles(full)
+    .catch((e) => console.warn("title sync failed:", e?.message))
+    .finally(() => {
+      syncing = null;
+      if (again) { const f = again === "full"; again = null; syncTitles(f); }
+    });
+  return syncing;
+}
+
+async function doSyncTitles(full) {
+  const s = await getSettings();
+  if (s.paused || !s.indexTitles) return;
+  const { titleSyncAt = 0 } = await chrome.storage.local.get("titleSyncAt");
+  const started = Date.now();
+  // A minute of overlap: a visit recorded just before the last sync may not have had its title yet.
+  const since = full || !titleSyncAt ? 0 : titleSyncAt - 60_000;
+  const items = await chrome.history.search({ text: "", startTime: since, endTime: started + 1, maxResults: 1_000_000 });
+  const pages = new Map((await db.allPages()).map((p) => [p.url, p]));
+  const opts = { excludes: s.excludes ?? DEFAULT_EXCLUDES, auto: s.autoSensitive };
+
+  const todo = [], moved = [], keep = new Set();
+  for (const h of items) {
+    const p = pages.get(h.url);
+    if (p && p.kind !== "title") continue;             // read: its passages are already indexed
+    if (titleVerdict(h.url, h.title, opts)) continue;
+    keep.add(h.url);
+    const text = titleText(h.url, h.title);
+    const th = hash(text);
+    if (p?.hash === th) { if (p.visits[0] !== h.lastVisitTime) moved.push([h.url, h.lastVisitTime]); continue; }
+    todo.push({ url: h.url, title: h.title || "", text, hash: th, visitTime: h.lastVisitTime });
+  }
+  let removed = 0;
+  if (full) {
+    const gone = [...pages.values()].filter((p) => p.kind === "title" && !keep.has(p.url)).map((p) => p.url);
+    if (gone.length) removed = await db.deleteTitles(gone);
+  }
+  await db.setTitleVisits(moved);
+
+  let written = 0;
+  for (let i = 0; i < todo.length; i += TITLE_BATCH) {
+    const now = await getSettings();
+    if (now.paused || !now.indexTitles) return;        // stopped mid-sync: the next sync resumes from the old mark
+    written += (await callOffscreen("index-titles", { items: todo.slice(i, i + TITLE_BATCH) })).written;
+  }
+  await chrome.storage.local.set({ titleSyncAt: started, lastTitleSync: { at: Date.now(), full, history: items.length, written, removed } });
+  if (removed || moved.length) notifyChanged();
+}
+
+// New visits: sync about a minute later, once the page has its title. The alarm is not reset by every visit,
+// so steady browsing still syncs once a minute.
+chrome.history.onVisited.addListener(async () => {
+  if (!(await chrome.alarms.get("titles"))) chrome.alarms.create("titles", { delayInMinutes: 1 });
 });
-chrome.alarms.onAlarm.addListener((a) => { if (a.name === "sweep") sweep(); });
+
+chrome.runtime.onStartup.addListener(async () => { await sweep(); syncTitles(true); });
+chrome.runtime.onInstalled.addListener(async () => {
+  chrome.alarms.create("sweep", { periodInMinutes: 360 });
+  await sweep();
+  callOffscreen("warm").catch(() => {});   // start the one-time model download
+  syncTitles(true);
+});
+chrome.alarms.onAlarm.addListener(async (a) => {
+  if (a.name === "sweep") { await sweep(); syncTitles(true); }
+  if (a.name === "titles") syncTitles(false);
+});
 
 // ---------- messages from the side panel and the offscreen document ----------
 
 const handlers = {
   call: (msg) => callOffscreen(msg.call, msg.payload),
   "offscreen-idle": async () => { if (chrome.offscreen) await chrome.offscreen.closeDocument().catch(() => {}); return true; },
-  "clear-index": async () => { await db.clearAll(); notifyChanged(); return true; },
+  "clear-index": async () => { await db.clearAll(); await chrome.storage.local.remove("titleSyncAt"); notifyChanged(); return true; },
+  "sync-titles": async () => { await syncTitles(true); return (await chrome.storage.local.get("lastTitleSync")).lastTitleSync; },
+  "clear-titles": async () => { const n = await db.deleteTitles(); await chrome.storage.local.remove("titleSyncAt"); notifyChanged(); return n; },
   "delete-page": async (msg) => { await db.deletePage(msg.url); notifyChanged(); return true; },
-  sweep: async () => { await sweep(); return (await chrome.storage.local.get("lastSweep")).lastSweep; },
+  sweep: async () => { await sweep(); syncTitles(true); return (await chrome.storage.local.get("lastSweep")).lastSweep; },
   "index-now": async (msg) => { await indexTab(msg.tabId, msg.url); return true; },
 };
 

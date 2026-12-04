@@ -37,7 +37,18 @@ you read, and the second to tie each indexed page to its history entry, so that 
 ## What gets indexed
 
 A page is indexed once it has been the active tab of the focused window for 10 seconds (adjustable). Only pages
-read after install are indexed. The extension takes the page's main text with Mozilla's Readability, splits it
+read after install are indexed in full.
+
+Every other URL in Chrome history gets a title entry: its title and site, embedded the same way as a passage, so
+a search also finds pages you only visited, by what their title says. At install the extension adds all of
+history (Chrome keeps about 90 days) in the background, 16 titles per GPU call; after
+that it adds new visits about a minute after they happen and rechecks all of history at startup and every 6
+hours. Reading a page replaces its title entry with its passages. Results that matched on the title alone say
+"visited" instead of "read" and show no passage. The same exclusion rules apply, and with the sensitive-page check
+on, URLs with login or checkout paths and titles such as "account summary" or "lab results" are left out too.
+Settings → "Also index the title and site of every page in history" turns this off and deletes the title entries.
+
+The extension takes the page's main text with Mozilla's Readability The extension takes the page's main text with Mozilla's Readability, splits it
 into passages of about 380 tokens, and stores each passage's text and its 128 strongest terms. It keeps the first
 12 passages of a page (about 3,500 words), so text further down a very long page cannot be found.
 
@@ -57,6 +68,8 @@ Settings lists recent skips with their reasons, so a wrongly skipped site is eas
 edited. Adding a site to the list also removes its pages from the index.
 
 ## History deletions
+
+Title entries stay while history has any visit to their URL, and go when it has none.
 
 The index records which history visits each page was read at. When history no longer has any of those visits,
 because you deleted the URL, a time range or all history, the page and its passages are deleted. Deletions made
@@ -82,7 +95,7 @@ from the cache.
 
 | file | role |
 |---|---|
-| `background.js` | service worker: dwell tracking, exclusion checks, page extraction, history deletions |
+| `background.js` | service worker: dwell tracking, exclusion checks, page extraction, history titles, history deletions |
 | `offscreen.js` | hidden page that runs the model (service workers cannot use WebGPU): indexing, search, topic grouping |
 | `sidepanel.*` | the panel and its settings |
 | `lib/db.js` | IndexedDB store of pages and passages |

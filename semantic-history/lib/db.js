@@ -1,24 +1,31 @@
 // IndexedDB store shared by the service worker (deletions), the offscreen document (indexing, search)
 // and the side panel (counts). All three run on the extension's origin, so they open the same database.
 //
-//   pages:  { url, title, host, visits: [history visitTime ms], indexedAt, hash, nChunks, lang }
+//   pages:  { url, title, host, visits: [history visitTime ms], indexedAt, hash, nChunks, lang, kind? }
 //   chunks: { url, i, text, ids: ArrayBuffer (Uint16), vals: ArrayBuffer (Uint8), scale }
 //   meta:   { key: "version", value: n }   bumped on every change, so a reader knows when to reload
 //
-// A page's visits are the history visit times it was read at. When history loses all of them the page
-// leaves the index (reconcile below), whether or not the URL has other visits left.
+// Two kinds of page. A read page (no kind) holds the passages of a page you kept open, and its visits are the
+// history visit times it was read at: when history loses all of them the page leaves the index (reconcile
+// below), whether or not the URL has other visits left. A title entry (kind "title") holds one passage, the
+// title and domain of a URL in history that has not been read; its only visit is the URL's last visit, and it
+// stays while history has any visit to the URL. Reading the page replaces its title entry.
 
 const NAME = "semantic-history";
 let dbp = null;
 
 export function open() {
   dbp ??= new Promise((resolve, reject) => {
-    const r = indexedDB.open(NAME, 1);
-    r.onupgradeneeded = () => {
+    const r = indexedDB.open(NAME, 2);
+    r.onupgradeneeded = (e) => {
       const d = r.result;
-      d.createObjectStore("pages", { keyPath: "url" });
-      d.createObjectStore("chunks", { keyPath: ["url", "i"] });
-      d.createObjectStore("meta", { keyPath: "key" });
+      if (e.oldVersion < 1) {
+        d.createObjectStore("pages", { keyPath: "url" });
+        d.createObjectStore("chunks", { keyPath: ["url", "i"] });
+        d.createObjectStore("meta", { keyPath: "key" });
+      }
+      // v2: title entries. Read pages have no kind, so the index holds only title entries.
+      if (e.oldVersion < 2) r.transaction.objectStore("pages").createIndex("kind", "kind");
     };
     r.onsuccess = () => {
       const d = r.result;
@@ -59,8 +66,59 @@ export async function allPages() {
 export async function counts() {
   const d = await open();
   const tx = d.transaction(["pages", "chunks"]);
-  const [pages, chunks] = await Promise.all([req(tx.objectStore("pages").count()), req(tx.objectStore("chunks").count())]);
-  return { pages, chunks };
+  const ps = tx.objectStore("pages");
+  const [all, titles, chunks] = await Promise.all([req(ps.count()), req(ps.index("kind").count("title")), req(tx.objectStore("chunks").count())]);
+  return { pages: all - titles, titles, chunks };
+}
+
+// Write title entries: [{ page, chunk }]. A URL that has been read keeps its passages. Returns the count written.
+export async function putTitles(entries) {
+  const d = await open();
+  const tx = d.transaction(["pages", "chunks", "meta"], "readwrite");
+  const ps = tx.objectStore("pages"), cs = tx.objectStore("chunks");
+  let n = 0;
+  for (const { page, chunk } of entries) {
+    const g = ps.get(page.url);
+    g.onsuccess = () => {
+      if (g.result && g.result.kind !== "title") return;
+      cs.delete(chunkRange(page.url));
+      cs.put(chunk);
+      ps.put({ ...page, kind: "title", nChunks: 1 });
+      n++;
+    };
+  }
+  bump(tx);
+  await done(tx);
+  return n;
+}
+
+// Move title entries to their URL's latest visit: [[url, visitTime]].
+export async function setTitleVisits(updates) {
+  if (!updates.length) return;
+  const d = await open();
+  const tx = d.transaction(["pages", "meta"], "readwrite");
+  const ps = tx.objectStore("pages");
+  for (const [url, t] of updates) {
+    const g = ps.get(url);
+    g.onsuccess = () => { if (g.result?.kind === "title") ps.put({ ...g.result, visits: [t] }); };
+  }
+  bump(tx);
+  return done(tx);
+}
+
+// Delete title entries: the given URLs, or all of them.
+export async function deleteTitles(urls = null) {
+  const d = await open();
+  const tx = d.transaction(["pages", "chunks", "meta"], "readwrite");
+  const ps = tx.objectStore("pages"), cs = tx.objectStore("chunks");
+  const list = urls ?? await req(ps.index("kind").getAllKeys("title"));
+  for (const url of list) {
+    const g = ps.get(url);
+    g.onsuccess = () => { if (g.result?.kind === "title") { ps.delete(url); cs.delete(chunkRange(url)); } };
+  }
+  bump(tx);
+  await done(tx);
+  return list.length;
 }
 
 // Replace a page and its chunks in one transaction.
@@ -113,6 +171,13 @@ export async function clearAll() {
 export async function reconcile(url, historyVisitTimes) {
   const p = await getPage(url);
   if (!p) return "absent";
+  if (p.kind === "title") {
+    if (!historyVisitTimes.length) { await deletePage(url); return "deleted"; }
+    const last = Math.max(...historyVisitTimes);
+    if (p.visits[0] === last) return "kept";
+    await setTitleVisits([[url, last]]);
+    return "trimmed";
+  }
   const have = new Set(historyVisitTimes);
   const visits = p.visits.filter((t) => have.has(t));
   if (!visits.length) { await deletePage(url); return "deleted"; }

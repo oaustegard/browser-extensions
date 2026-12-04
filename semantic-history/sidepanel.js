@@ -35,7 +35,7 @@ function ago(t) {
 async function renderStatus(extra = "") {
   const el = $("status");
   el.classList.toggle("err", model.state === "error");
-  const { pages } = await db.counts().catch(() => ({ pages: 0 }));
+  const { pages, titles } = await db.counts().catch(() => ({ pages: 0, titles: 0 }));
   const { settings } = await chrome.storage.local.get("settings");
   const paused = settings?.paused ? " · indexing paused" : "";
   const mb = (n) => (n / 1e6).toFixed(0);
@@ -45,7 +45,8 @@ async function renderStatus(extra = "") {
   else if (model.state === "building") m = "Starting the search model on the GPU…";
   else if (model.state === "error") m = `Search model unavailable: ${esc(model.message)}. Keyword search over Chrome history only.`;
   else if (model.state === "ready") m = "Model ready";
-  el.innerHTML = `${pages.toLocaleString()} page${pages === 1 ? "" : "s"} indexed${paused}${m ? " · " + m : ""}${extra ? " · " + extra : ""}`;
+  const t = titles ? ` + ${titles.toLocaleString()} history title${titles === 1 ? "" : "s"}` : "";
+  el.innerHTML = `${pages.toLocaleString()} page${pages === 1 ? "" : "s"} read${t}${paused}${m ? " · " + m : ""}${extra ? " · " + extra : ""}`;
 }
 
 chrome.runtime.onMessage.addListener((msg) => {
@@ -104,7 +105,7 @@ async function activate(item) {
 
 function rowHtml(item, i, { snippet = "", terms = null } = {}) {
   const state = item.tabId != null ? `<span class="dot"></span>open${item.windowLabel ? " · " + esc(item.windowLabel) : ""}`
-    : item.sessionId ? `closed ${ago(item.time)}` : `read ${ago(item.time)}`;
+    : item.sessionId ? `closed ${ago(item.time)}` : `${item.titleOnly ? "visited" : "read"} ${ago(item.time)}`;
   const chips = terms ? `<div class="chips">${terms.map((t) => `<span class="chip${t.literal ? "" : " exp"}" title="${t.literal ? "in the page" : "related term the model added"}">${esc(t.term)}</span>`).join("")}</div>` : "";
   const close = item.tabId != null ? `<button class="x" data-close="${item.tabId}" title="Close tab" aria-label="Close tab">×</button>` : "<span></span>";
   return `<div class="row" data-i="${i}"><img src="${favicon(item.url)}" alt=""><div>` +
@@ -157,7 +158,7 @@ async function gatherItems() {
   }
   const pages = await db.allPages().catch(() => []);
   const since = range.from ?? Date.now() - 3 * DAY;
-  const read = pages.map((p) => ({ p, t: Math.max(...p.visits) })).filter(({ p, t }) => !openUrls.has(p.url) && t >= since && inRange(t, range))
+  const read = pages.filter((p) => p.kind !== "title").map((p) => ({ p, t: Math.max(...p.visits) })).filter(({ p, t }) => !openUrls.has(p.url) && t >= since && inRange(t, range))
     .sort((a, b) => b.t - a.t).slice(0, 40);
   for (const { p, t } of read) items.push({ key: `r${p.url}`, url: p.url, title: p.title, time: t });
   return items;
@@ -240,7 +241,7 @@ async function runSearch(query) {
     if (seq !== searchSeq) return;
     const list = r.results.map((x) => {
       const t = tabByUrl.get(x.url);
-      return { url: x.url, title: x.title, time: Math.max(...x.visits), tabId: t?.id, windowId: t?.windowId, x };
+      return { url: x.url, title: x.title, time: Math.max(...x.visits), tabId: t?.id, windowId: t?.windowId, titleOnly: x.titleOnly, x };
     });
     const qt = r.queryTerms.map((t) => esc(t.term)).join(", ");
     $("main").innerHTML = `<div class="qterms">Searching for: ${qt}</div>` +
@@ -304,14 +305,16 @@ async function showSettings() {
   $("paused").checked = s.paused;
   $("autoSensitive").checked = s.autoSensitive;
   $("dwellSec").value = s.dwellSec;
+  $("indexTitles").checked = s.indexTitles;
   $("groupThreshold").value = s.groupThreshold;
   $("excludes").value = (s.excludes ?? DEFAULT_EXCLUDES).join("\n");
   const { skips = [] } = await chrome.storage.local.get("skips");
   $("skips").innerHTML = skips.slice(0, 40).map((k) => `<li><b>${esc(k.host)}</b> · ${esc(k.reason)} · ${ago(k.at)}</li>`).join("") || "<li>Nothing skipped yet.</li>";
   const c = await db.counts();
-  const { lastSweep } = await chrome.storage.local.get("lastSweep");
-  $("counts").textContent = `${c.pages.toLocaleString()} pages, ${c.chunks.toLocaleString()} passages.` +
-    (lastSweep ? ` Last checked against history ${ago(lastSweep.at)} (${lastSweep.deleted} removed).` : "");
+  const { lastSweep, lastTitleSync } = await chrome.storage.local.get(["lastSweep", "lastTitleSync"]);
+  $("counts").textContent = `${c.pages.toLocaleString()} pages read, ${c.titles.toLocaleString()} history titles, ${c.chunks.toLocaleString()} passages.` +
+    (lastSweep ? ` Last checked against history ${ago(lastSweep.at)} (${lastSweep.deleted} removed).` : "") +
+    (lastTitleSync ? ` Titles last synced ${ago(lastTitleSync.at)} (${lastTitleSync.written} added or changed).` : "");
   const est = await navigator.storage.estimate().catch(() => null);
   $("modelInfo").textContent = `SparseUp v2 (linkup-sparseup-embed-v2), int8 WebGPU pack, about 151 MB, kept in this browser's cache. State: ${model.state}.` +
     (est ? ` Extension storage in use: ${(est.usage / 1e6).toFixed(0)} MB.` : "");
@@ -330,6 +333,11 @@ $("gear").addEventListener("click", showSettings);
 $("closeSettings").addEventListener("click", hideSettings);
 $("paused").addEventListener("change", (e) => setSettings({ paused: e.target.checked }));
 $("autoSensitive").addEventListener("change", (e) => setSettings({ autoSensitive: e.target.checked }));
+$("indexTitles").addEventListener("change", async (e) => {
+  await setSettings({ indexTitles: e.target.checked });
+  if (e.target.checked) bg("sync-titles").then(showSettings).catch(() => {});
+  else { await bg("clear-titles"); showSettings(); }
+});
 $("dwellSec").addEventListener("change", (e) => setSettings({ dwellSec: Math.max(2, Math.min(300, +e.target.value || 10)) }));
 $("groupThreshold").addEventListener("change", (e) => setSettings({ groupThreshold: +e.target.value }));
 const parseExcludes = () => [...new Set($("excludes").value.split("\n").map(cleanPattern).filter(Boolean))];
@@ -356,7 +364,7 @@ $("indexCurrent").addEventListener("click", async () => {
 });
 $("sweepNow").addEventListener("click", async () => { await bg("sweep"); showSettings(); });
 $("clearIndex").addEventListener("click", async () => {
-  if (confirm("Delete every indexed page? Browser history is not touched.")) { await bg("clear-index"); showSettings(); }
+  if (confirm("Delete every indexed page and title? Browser history is not touched. History titles are added again at the next sync unless that setting is off.")) { await bg("clear-index"); showSettings(); }
 });
 $("removeModel").addEventListener("click", async () => {
   if (!confirm("Remove the downloaded model (about 151 MB)? It downloads again the next time it is needed.")) return;
