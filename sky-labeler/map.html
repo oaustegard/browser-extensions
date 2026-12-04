@@ -11,7 +11,7 @@
   <h1>Thread map</h1>
   <form id="go" class="row"><input type="text" id="link" placeholder="Paste a Bluesky post link" spellcheck="false"><button>Map</button></form>
   <span id="status" class="muted small"></span>
-  <button id="stopCrawl" hidden>Stop</button>
+  <button id="stopCrawl" hidden title="Stop fetching and map the posts fetched so far">Stop</button>
   <button id="refresh" hidden title="Fetch the thread again from Bluesky">Refresh</button>
   <span id="env" class="muted small"></span>
 </header>
@@ -26,7 +26,7 @@
       <div id="labelState" class="small muted"></div>
       <div class="row small" id="labelBtns">
         <button id="trainNow" title="t">Train now</button>
-        <button id="stopTrain" hidden>Stop</button>
+        <button id="stopTrain" hidden title="Stop training this label">Stop training</button>
         <button id="leastSure" title="u: the post the label is least sure about; before it trains, a random one">Next to answer</button>
         <button id="editLabel">Edit</button>
       </div>
@@ -40,7 +40,7 @@
       <div id="breakdown"></div>
     </section>
     <section class="small">
-      <label><input type="checkbox" id="showNoAuth"> show posts from accounts that hide them from logged-out visitors</label>
+      <label><input type="checkbox" id="showNoAuth"> read and label posts from accounts that hide them from logged-out visitors</label>
       <p class="muted" id="noAuthNote"></p>
       <div class="row"><button id="copyLog">Copy log</button><span id="logNote" class="muted"></span></div>
     </section>
@@ -67,14 +67,14 @@
   </section>
 
   <aside id="right">
-    <section id="card"><p class="muted small">Click a dot to read a post. Keys: <kbd>u</kbd> next to answer, <kbd>j</kbd>/<kbd>k</kbd> next / previous post in the conversation, <kbd>y</kbd>/<kbd>n</kbd> or <kbd>1</kbd>–<kbd>9</kbd> answer, <kbd>x</kbd> clear, <kbd>[</kbd>/<kbd>]</kbd> label, <kbd>t</kbd> train, <kbd>Esc</kbd> close.</p></section>
+    <section id="card"><p class="muted small">Click a dot to read a post. Keys: <kbd>u</kbd> next to answer, <kbd>j</kbd>/<kbd>k</kbd> next / previous post in the conversation, <kbd>y</kbd>/<kbd>n</kbd> or <kbd>1</kbd>–<kbd>9</kbd> answer, <kbd>x</kbd> clear, <kbd>[</kbd>/<kbd>]</kbd> label, <kbd>t</kbd> train, <kbd>/</kbd> search, <kbd>f</kbd> reset view, <kbd>Space</kbd> play, <kbd>Esc</kbd> clear.</p></section>
     <h2>Conversations, largest first</h2>
     <div id="convs"></div>
   </aside>
 </main>
 
 <section id="start" hidden>
-  <p>Paste the link of a Bluesky post above, or press <kbd>m</kbd> on a post in the Sky Labeler sidebar. The map shows the whole conversation the post belongs to: its thread, every quote post of it, and the replies and quote posts under those.</p>
+  <p>Paste the link of a Bluesky post above, or press <kbd>m</kbd> on bsky.app with the Sky Labeler sidebar open, to map the post in focus. The map shows the whole discussion the post belongs to: its thread, every quote post of it, and the replies and quote posts under those. Each conversation in it, the thread or a quote post with its replies, is one disc.</p>
   <h2>Recent maps</h2>
   <div id="recent"></div>
 </section>

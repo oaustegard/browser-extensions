@@ -376,7 +376,7 @@ function renderCard() {
   const L = colorL(), N = G.nodes;
   const ctxN = n.parent >= 0 ? N[n.parent] : null;
   let body;
-  if (hidden(n)) body = `<div class="text muted">This account limits its posts to logged-in users, so the map does not show the text. Tick "show posts from accounts that hide them" on the left to read and label it.</div>`;
+  if (hidden(n)) body = `<div class="text muted">This account limits its posts to logged-in users, so the map does not show the text. Tick "read and label posts from accounts that hide them" on the left to read and label it.</div>`;
   else body = `${ctxN && !hidden(ctxN) ? `<div class="ctx" data-go="${ctxN.i}" title="Go to this post">@${esc(ctxN.handle)}: ${esc(ctxN.state || "(no text)")}</div>` : ""}<div class="text">${esc(n.state || "This post has no text, so it is not labelled.")}</div>`;
   let opts = "";
   if (L && answerable(n)) {

@@ -32,6 +32,7 @@
       <tr><td><kbd>u</kbd></td><td>jump to the post the model is least sure about</td></tr>
       <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>previous / next label</td></tr>
       <tr><td><kbd>t</kbd></td><td>train the active label now</td></tr>
+      <tr><td><kbd>m</kbd></td><td>map the whole discussion of the post in focus, in a new tab</td></tr>
     </table>
     <div class="settings small">
       <label>Retrain after every <input type="number" id="setEvery" min="4" max="500"> new answers</label>
@@ -41,7 +42,7 @@
       <label title="Trains only the decision head on a frozen encoder: much faster on a weak GPU, and less accurate (on one benchmark 59% against 73% for LoRA at 64 examples)"><input type="checkbox" id="setFast"> fast training (final layer only: quicker, less accurate)</label>
     </div>
     <p class="small muted">Each label is a small add-on (a 0.5 MB LoRA "spike") to Ettin-17m, an 11 MB model that runs on your GPU. Posts are scored as they come near the screen. Every fifth answer is held out to measure the label; the rest train it, starting from a merge of seven general decision spikes. A label needs 8 answers that are not all the same before it can train, and is usually rough until around 60.</p>
-    <p class="small muted">The extension asks the public Bluesky API for the text of the posts on screen, and downloads the model and the seven starting spikes from austegard.com once. Labels, answers and spikes stay in this browser.</p>
+    <p class="small muted">The extension asks the public Bluesky API for the text of the posts on screen, and downloads the model and the seven starting spikes from austegard.com once. The thread map also asks Constellation (constellation.microcosm.blue), a public index of links between Bluesky posts, for the replies in a thread. Labels, answers and spikes stay in this browser.</p>
     <div class="row small"><button id="copyLog">Copy log</button><span id="logNote" class="muted"></span></div>
   </details>
 </main>

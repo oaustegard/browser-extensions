@@ -65,7 +65,8 @@ a change depends on the live response shape, say that in the commit's
 
 Sky Labeler puts a sidebar of labels beside bsky.app and a row of label chips
 and answer buttons under each post; you answer posts and each label trains on
-your answers.
+your answers. A thread map page (`map.html`, opened with `m`) draws a whole
+discussion as dots colored by a label, and takes answers to the same labels.
 
 ```bash
 node .claude/skills/verify/sky-labeler.mjs            # about 35 s
@@ -87,8 +88,9 @@ runs on SwiftShader, Chromium's software GPU
 training is slow.
 
 Terms in the table: the *card* is the sidebar's panel for the post in focus;
-a *spike* is a label's trained LoRA adapter; *head-only* trains just the final
-layer; a post's *ref* is `handle/rkey` from its URL.
+a *spike* is a label's trained LoRA adapter; *head-only* (the extension's
+"fast training" setting) trains just the final layer; Sentiment, Sarcasm,
+Shitpost and Topic are labels the extension starts with; a post's *ref* is `handle/rkey` from its URL.
 
 | check | |
 |---|---|
@@ -102,7 +104,7 @@ layer; a post's *ref* is `handle/rkey` from its URL.
 | reload | answers survive a page reload |
 | thread | the open post of a thread gets its ref from the URL |
 | map | `m` on that post opens `map.html` in a new tab on the post's thread root, and the map paints its dots |
-| map answers | `1` in the map saves an answer to the shared label, the sidebar sees it, and the selection moves on |
+| map answers | `1` in the map saves an answer to the label (the map and the sidebar share labels), the sidebar sees it, and the map moves to the next post to answer |
 | map tools | a search for the first post's author finds posts; a click on the timeline cuts the map to that time |
 | `--train` | 13 Shitpost answers train a head-only spike; posts get scores and the card shows percentages |
 
