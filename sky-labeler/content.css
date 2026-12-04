@@ -1,0 +1,37 @@
+/* Sky Labeler on bsky.app: the sidebar frame, and the row it adds under each post. */
+#skl-host { box-sizing: border-box; position: fixed; top: 0; right: 0; z-index: 2147483000; width: 340px; height: 100vh; height: 100dvh;
+  border-left: 1px solid rgba(110, 125, 140, .3); box-shadow: -4px 0 16px rgba(0, 0, 0, .06); }
+#skl-host iframe { display: block; width: 100%; height: 100%; border: 0; background: transparent; color-scheme: normal; }
+#skl-host[data-collapsed="1"] { width: 0; border: 0; box-shadow: none; }
+#skl-host[data-collapsed="1"] iframe { visibility: hidden; }   /* hidden, not removed: the model stays loaded */
+#skl-host .skl-open { display: none; position: absolute; right: 0; top: 45%; writing-mode: vertical-rl; transform: rotate(180deg);
+  font: 600 12px/1 system-ui, sans-serif; padding: 10px 5px; border: 1px solid rgba(110, 125, 140, .35); border-right: 0;
+  border-radius: 0 6px 6px 0; background: #1083fe; color: #fff; cursor: pointer; }
+#skl-host[data-collapsed="1"] .skl-open { display: block; }
+
+html:not([data-skl-on]) .skl-row { display: none; }
+.skl-row { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin: 4px 0 2px; cursor: default;
+  font: 12px/18px system-ui, -apple-system, "Segoe UI", sans-serif; color: #42576c; }
+.skl-row:empty { display: none; }
+.skl-chips, .skl-lab { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.skl-chip { border-radius: 9px; padding: 0 7px; background: #eef1f5; border: 1px solid transparent; white-space: nowrap; }
+.skl-chip.unsure { border-style: dashed; border-color: #8a99a8; }
+.skl-chip.off { opacity: .5; }
+.skl-chip.gated { text-decoration: line-through; opacity: .6; }
+.skl-chip.wait { color: #8a99a8; }
+.skl-chip[data-c=positive] { color: #2e7d4f; } .skl-chip[data-c=negative] { color: #b3452f; } .skl-chip[data-c=mixed] { color: #8a5bb0; }
+.skl-chip.yes { color: #a86a00; font-weight: 600; }
+.skl-tag { color: #8a99a8; }
+.skl-lab button { font: inherit; color: inherit; background: transparent; border: 1px solid #d4dbe2; border-radius: 9px; padding: 0 7px; margin: 0; cursor: pointer; }
+.skl-lab button:hover { border-color: #1083fe; }
+.skl-lab button.on { background: #1083fe; border-color: #1083fe; color: #fff; }
+.skl-k { margin-left: 4px; font: 10px ui-monospace, monospace; opacity: .6; }
+html[data-skl-on] [data-skl-focus] { box-shadow: inset 3px 0 0 #1083fe; }
+
+html[data-skl-dark="1"] .skl-row { color: #aebbc9; }
+html[data-skl-dark="1"] .skl-chip { background: #1e2936; }
+html[data-skl-dark="1"] .skl-lab button { border-color: #2e3c4b; }
+html[data-skl-dark="1"] .skl-chip[data-c=positive] { color: #6cc08f; }
+html[data-skl-dark="1"] .skl-chip[data-c=negative] { color: #e8846c; }
+html[data-skl-dark="1"] .skl-chip[data-c=mixed] { color: #c29be0; }
+html[data-skl-dark="1"] .skl-chip.yes { color: #e0a84a; }

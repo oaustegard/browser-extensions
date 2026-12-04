@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Sky Labeler",
+  "version": "0.1.0",
+  "description": "Labels Bluesky posts as you scroll with a small decision model on your GPU, and trains each label from the answers you give it.",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage"],
+  "host_permissions": ["https://bsky.app/*", "https://public.api.bsky.app/*", "https://austegard.com/*"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_title": "Show or hide the Sky Labeler sidebar",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
+  },
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "content_scripts": [{ "matches": ["https://bsky.app/*"], "js": ["content.js"], "css": ["content.css"], "run_at": "document_idle" }],
+  "web_accessible_resources": [{ "resources": ["sidebar.html"], "matches": ["https://bsky.app/*"] }]
+}

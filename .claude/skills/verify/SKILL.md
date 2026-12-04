@@ -1,21 +1,24 @@
 ---
 name: verify
-description: Load the Claude Usage Monitor extension unpacked in headless Chromium, open claude.ai, and check that the usage badge appears with the right text, colour and tooltip. Run before every commit that touches claude-usage-extension/, and whenever a change to it is called done.
+description: Load an extension from this repo unpacked in headless Chromium and check it works. Claude Usage Monitor (claude-usage.mjs) against a stubbed claude.ai; Sky Labeler (sky-labeler.mjs) against the live bsky.app. Run the matching script before every commit that touches claude-usage-extension/ or sky-labeler/, and whenever a change to either is called done.
 ---
 
-# Verify: Claude Usage Monitor
+# Verify
 
-Run from the repo root:
+Run the script for the extension you changed, from the repo root. Each exits 0
+and prints `OK: n/n` when the extension works.
+
+## Claude Usage Monitor
 
 ```bash
 node .claude/skills/verify/claude-usage.mjs
 ```
 
-It exits 0 and prints `OK: 3/3` when the extension works. It takes about 1.5 s.
+It prints `OK: 3/3` in about 1.5 s.
 To check a copy of the extension somewhere else, pass its folder:
 `node .claude/skills/verify/claude-usage.mjs path/to/claude-usage-extension`.
 
-## What it does
+### What it does
 
 1. Launches the Chromium that Playwright ships, in its new headless mode
    (`channel: 'chromium'`), with the extension loaded unpacked through
@@ -33,7 +36,7 @@ To check a copy of the extension somewhere else, pass its folder:
 4. Reads the badge text, the badge colour, the tooltip and the cached org id
    through `chrome.action` and `chrome.storage`.
 
-## Scenarios
+### Scenarios
 
 | scenario | checks |
 |---|---|
@@ -41,7 +44,7 @@ To check a copy of the extension somewhere else, pass its folder:
 | weekly usage far over pace | badge `7%`, red, the tooltip says "over pace" |
 | a good poll, then the session expires (401) | badge cleared, the error tooltip shown, the cached org id removed |
 
-## Stress test (2026-11-18)
+### Stress test (2026-11-18)
 
 - 30 sequential runs: 30/30 passed, 51 s in total.
 - 4 runners at once, 5 runs each: 20/20 passed.
@@ -50,7 +53,7 @@ To check a copy of the extension somewhere else, pass its folder:
   that never turns red, an error state that keeps the old badge, and a 401
   that keeps the cached org. Each one fails at least one scenario.
 
-## Limits
+### Limits
 
 The stubs encode the API shape as of the code in `background.js`. If
 claude.ai changes `/api/bootstrap` or `/usage`, this check still passes, and
@@ -62,4 +65,46 @@ a change depends on the live response shape, say that in the commit's
 
 Copy `claude-usage.mjs` to `<extension>.mjs`, keep the launch block (new
 headless, `--load-extension`, `--host-resolver-rules` for each host it calls,
-`context.route` stubs), and add a row and command here.
+`context.route` stubs), and add a section with its command here. Stub the site
+unless the site's own markup is what the extension depends on, as with Sky
+Labeler below.
+
+## Sky Labeler
+
+```bash
+node .claude/skills/verify/sky-labeler.mjs            # about 30 s
+node .claude/skills/verify/sky-labeler.mjs --train    # adds head-only training and scoring, about 5 min
+```
+
+Pass a folder to check a copy elsewhere, as with the other script. Both need
+Playwright and its full Chromium (the headless shell cannot load extensions).
+
+Sky Labeler finds posts in bsky.app's markup, which is the likeliest thing to
+break, so this script does not stub the site. It opens the live
+`https://bsky.app/` logged out (Discover), dismisses the sign-up splash, and
+needs the network: `bsky.app`, `public.api.bsky.app` (the Bluesky API the
+sidebar reads post text from), and with `--train` `austegard.com` for the
+model. A failure can therefore be Bluesky changing, not the extension. WebGPU
+runs on SwiftShader, Chromium's software GPU
+(`--enable-unsafe-webgpu --use-webgpu-adapter=swiftshader`), which is why
+training is slow.
+
+Terms in the table: the *card* is the sidebar's panel for the post in focus;
+a *spike* is a label's trained LoRA adapter; *head-only* trains just the final
+layer; a post's *ref* is `handle/rkey` from its URL.
+
+| check | |
+|---|---|
+| sidebar | the iframe loads and sits 340 px wide on the right |
+| posts | at least 10 found; 80% or more get their text from the Bluesky API, keyed by a `did:` post URI |
+| rows | every visible feed item has a row right after its action bar |
+| keys | `1` answers the focused post and moves on; `k` back and `x` clears; `]` switches the label the rows show |
+| clicks | a row button records the answer and the page does not navigate |
+| hide | `»` collapses the sidebar and hides the rows; the tab on the window's right edge brings both back |
+| theme | dark color scheme reaches the page rows and the sidebar |
+| reload | answers survive a page reload |
+| thread | the open post of a thread gets its ref from the URL |
+| `--train` | 13 Shitpost answers train a head-only spike; posts get scores and the card shows percentages |
+
+Full LoRA training is not in the script: on SwiftShader it takes about 5
+minutes for 9 answers (one epoch on the 10-option Topic label).
