@@ -61,15 +61,11 @@ only the extension loaded in Oskar's logged-in Chrome would show the break. When
 a change depends on the live response shape, say that in the commit's
 `Verified:` line.
 
-## Adding another extension
-
-Copy `claude-usage.mjs` to `<extension>.mjs`, keep the launch block (new
-headless, `--load-extension`, `--host-resolver-rules` for each host it calls,
-`context.route` stubs), and add a section with its command here. Stub the site
-unless the site's own markup is what the extension depends on, as with Sky
-Labeler below.
-
 ## Sky Labeler
+
+Sky Labeler puts a sidebar of labels beside bsky.app and a row of label chips
+and answer buttons under each post; you answer posts and each label trains on
+your answers.
 
 ```bash
 node .claude/skills/verify/sky-labeler.mjs            # about 30 s
@@ -77,7 +73,7 @@ node .claude/skills/verify/sky-labeler.mjs --train    # adds head-only training 
 ```
 
 Pass a folder to check a copy elsewhere, as with the other script. Both need
-Playwright and its full Chromium (the headless shell cannot load extensions).
+the Playwright package and its Chromium (`npx playwright install chromium`).
 
 Sky Labeler finds posts in bsky.app's markup, which is the likeliest thing to
 break, so this script does not stub the site. It opens the live
@@ -96,7 +92,7 @@ layer; a post's *ref* is `handle/rkey` from its URL.
 | check | |
 |---|---|
 | sidebar | the iframe loads and sits 340 px wide on the right |
-| posts | at least 10 found; 80% or more get their text from the Bluesky API, keyed by a `did:` post URI |
+| posts | at least 10 found; 80% or more get their text from the Bluesky API with a full post URI (`at://did:…`); the rest fall back to the text on screen |
 | rows | every visible feed item has a row right after its action bar |
 | keys | `1` answers the focused post and moves on; `k` back and `x` clears; `]` switches the label the rows show |
 | clicks | a row button records the answer and the page does not navigate |
@@ -106,5 +102,14 @@ layer; a post's *ref* is `handle/rkey` from its URL.
 | thread | the open post of a thread gets its ref from the URL |
 | `--train` | 13 Shitpost answers train a head-only spike; posts get scores and the card shows percentages |
 
-Full LoRA training is not in the script: on SwiftShader it takes about 5
-minutes for 9 answers (one epoch on the 10-option Topic label).
+Full LoRA training (the default when fast training is off) is not in the
+script, because it would add another 5 minutes or more. It was run once by
+hand on SwiftShader: 9 answers on the Topic label, one epoch, 323 s.
+
+## Adding another extension
+
+Copy `claude-usage.mjs` to `<extension>.mjs`, keep the launch block (new
+headless, `--load-extension`, `--host-resolver-rules` for each host it calls,
+`context.route` stubs), and add a section with its command here. Stub the site
+unless the site's own markup is what the extension depends on, as with Sky
+Labeler above.

@@ -616,4 +616,4 @@ let ready = false;
 })();
 
 // test hook
-globalThis.__sky = { labels: () => labels, posts, get order() { return order; }, get focus() { return focusRef; }, get training() { return training; }, settings, loadModel, queueTrain, setLabel, active, jumpUnsure };
+globalThis.__sky = { labels: () => labels, posts, get order() { return order; }, get focus() { return focusRef; }, get training() { return training; }, settings, loadModel, queueTrain, setLabel, active, jumpUnsure, goto: (ref) => send({ t: "focus", ref }) };

@@ -29,13 +29,15 @@ On first use the sidebar downloads the model from austegard.com; the browser cac
 - **Answering**: the buttons under a post, the option buttons on the sidebar's card, or the keys. The
   post in focus has a blue bar on its left; focus follows your scrolling, and `j`/`k` move it.
 - **Training**: a label can train once it has 8 answers that are not all the same. After that it
-  retrains every 16 new answers (adjustable under Settings), or on `t`. Every fifth answer is held
-  out, and the line under the tabs shows the spike's accuracy on those next to the accuracy of always
-  giving the most common answer.
+  retrains every 16 new answers (adjustable under Settings), or on `t`. "Fast training" under Settings
+  trains only the model's final layer: much quicker on a weak GPU, and less accurate. Every fifth
+  answer is held out, and the line under the tabs shows the spike's accuracy on those next to the
+  accuracy of always giving the most common answer.
 - **Chips**: each trained label puts a chip under every post. A dashed border means the model is unsure;
   a struck-through chip means its gating label said yes.
-- **Export, Cases, import**: the buttons under the tabs. Export saves a label with its answers and
-  spike as one JSON file, in the same format as the web page; `import` in the tab row loads one, so
+- **Export, Cases, import**: Export and Cases are buttons under the tabs, and `import` is at the end
+  of the tab row. Export saves a label with its answers and spike as one JSON file, in the same format
+  as the web page; `import` loads one, so
   labels move between browsers and between the page and the extension. Cases saves the answers as a
   dataset for the [spike creator page](https://austegard.com/experiments/decider-lora-creator/web/),
   which trains and evaluates spikes with more control.
@@ -55,10 +57,11 @@ Keys do nothing while you type, while a Bluesky dialog is open, or while the sid
 
 ## What leaves the browser
 
-The extension asks the public Bluesky API (`public.api.bsky.app`) for the posts on screen, so the model
-reads the same text as the web page: the post, image and video alt text, a link card's title and
-description, and a quoted post. From `austegard.com` it downloads the model and seven general
-decision spikes; each label starts training from their merge. Labels, answers and spikes stay in the extension's storage in this browser.
+The extension asks the public Bluesky API (`public.api.bsky.app`) for the posts on screen, to get the
+full text the model reads: the post, image and video alt text, a link card's title and description,
+and a quoted post. From `austegard.com` it downloads the model and seven pretrained spikes for general
+decisions; each new label starts training from their merge. Labels, answers and spikes stay in the
+extension's storage in this browser.
 
 ## How it is built
 
@@ -79,5 +82,6 @@ decision spikes; each label starts training from their merge. Labels, answers an
 
 - Bluesky can change its markup. If rows stop appearing, `node .claude/skills/verify/sky-labeler.mjs`
   from the repo root (needs Playwright) checks the extension against the live site.
-- Tested in headless Chromium with a software GPU, logged out. Logged-in use and training speed on a
-  real GPU are untested.
+- Tested in headless Chromium with a software GPU, logged out: head-only training and scoring in the
+  verify script, and full LoRA training once by hand (9 answers, 5 minutes). Logged-in use and
+  training on a real GPU are untested.

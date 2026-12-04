@@ -60,7 +60,10 @@ try {
   // keys: Sentiment is the first label, a choice; 1 answers "positive" and moves on
   await S(() => globalThis.__sky.settings.active = 'sentiment');
   await page.keyboard.press(']'); await page.keyboard.press('[');
-  const f0 = await until(() => S(() => globalThis.__sky.focus), 5000);
+  // focus the first post that has text (posts without any are not labelled)
+  const f0 = await S(() => { const s = globalThis.__sky, r = s.order.find((r) => s.posts.get(r)?.state); s.goto(r); return r; });
+  await until(() => S((f) => globalThis.__sky.focus === f, f0), 5000);
+  await page.waitForTimeout(1000);   // let the scroll to it settle
   await page.keyboard.press('1');
   const k1 = await until(() => S((f) => { const s = globalThis.__sky, p = s.posts.get(f), L = s.active(); const c = L.cases.find((x) => x.id === p.uri); return c && s.focus !== f && { gold: c.gold.sentiment, moved: s.focus }; }, f0), 5000);
   check('key 1 answers the focused post and moves focus on', k1?.gold === 'positive', JSON.stringify(k1));
