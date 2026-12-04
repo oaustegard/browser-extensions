@@ -103,8 +103,15 @@ function extractPage() {
   };
   let text = "";
   try {
+    // Readability serializes and re-parses its copy (page.innerHTML on a retry pass). Chrome checks inline
+    // handlers against the page's CSP whenever markup is parsed, even in a detached document, so a page with
+    // a nonce CSP (Google search) logs a violation per handler. Cloning doesn't parse; strip on* attributes first.
+    const doc = document.cloneNode(true);
+    for (const el of doc.querySelectorAll("*")) {
+      for (const a of [...el.attributes]) if (a.name.startsWith("on")) el.removeAttribute(a.name);
+    }
     // eslint-disable-next-line no-undef
-    const art = new Readability(document.cloneNode(true), { charThreshold: 300 }).parse();
+    const art = new Readability(doc, { charThreshold: 300 }).parse();
     if (art?.content) text = textOf(new DOMParser().parseFromString(art.content, "text/html").body);
   } catch (e) { /* fall through to the body text */ }
   if (text.length < 200) text = (document.body?.innerText || "").replace(/[ \t ]+/g, " ").replace(/\n\s*\n+/g, "\n").trim();
