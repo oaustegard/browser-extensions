@@ -83,9 +83,25 @@ function recordRequest(d, blocked) {
     if (!o.types.includes(d.type)) o.types.push(d.type);
   }
   if (origin.startsWith("http:") && !state.verdicts[origin]) rememberVerdict(origin, null);
+  associate(new URL(d.url).hostname, t.site);
   saveSession();
   if (d.type === "main_frame") updateBadge(d.tabId);
-  if (state.autoInspect && !blocked) queueAutoInspect(origin);
+  if (state.autoInspect && !blocked) queueAutoInspect(origin, t.site);
+}
+
+const MAX_SITES_PER_SERVER = 50;
+let associateTimer = null;
+// Notes that a blocked server was used, or would have been, by a page of `site`, so the popup can
+// list the blocked servers that matter on the site in front of the user.
+function associate(host, site) {
+  const entry = state.blocked[host];
+  if (!entry || !site || (entry.sites && entry.sites[site])) return;
+  const sites = { ...(entry.sites || {}), [site]: true };
+  const names = Object.keys(sites);
+  if (names.length > MAX_SITES_PER_SERVER) delete sites[names[0]];
+  state.blocked = { ...state.blocked, [host]: { ...entry, sites } };
+  clearTimeout(associateTimer);
+  associateTimer = setTimeout(() => chrome.storage.local.set({ blocked: state.blocked }).catch(() => {}), 1000);
 }
 
 chrome.webRequest.onBeforeRequest.addListener((d) => { ready.then(() => recordRequest(d, false)); }, { urls: ["<all_urls>"] });
@@ -193,7 +209,8 @@ async function probeOne(origin) {
 
 let inspecting = 0;
 // Checks the origins whose verdicts are missing or stale (all of them when force is set).
-async function inspect(origins, force = false) {
+// sitesOf maps an origin to the sites whose pages used it, for automatic blocking.
+async function inspect(origins, force = false, sitesOf = {}) {
   await ready;
   const now = Date.now();
   const todo = [...new Set(origins)].filter((o) => {
@@ -222,36 +239,38 @@ async function inspect(origins, force = false) {
       inspecting--;
     }
   }
-  if (state.autoBlock) await autoBlock(origins);
+  if (state.autoBlock) await autoBlock(origins, sitesOf);
   await syncRules();
   updateAllBadges();
 }
 
-async function autoBlock(origins) {
+async function autoBlock(origins, sitesOf) {
   const blocked = { ...state.blocked };
   let changed = false;
   for (const o of origins) {
     const host = new URL(o).hostname;
     const v = verdictFor(o);
     if (!v || v.pq || blocked[host] || state.allowed[host] || (state.exemptLocal && isLocal(host))) continue;
-    blocked[host] = { since: new Date().toISOString(), reason: v.reason, auto: true };
+    const sites = Object.fromEntries([...(sitesOf[o] || [])].map((site) => [site, true]));
+    blocked[host] = { since: new Date().toISOString(), reason: v.reason, auto: true, sites };
     note({ kind: "auto-block", host, reason: v.reason });
     changed = true;
   }
   if (changed) await save({ blocked });
 }
 
-let autoQueue = new Set();
+let autoQueue = new Map(); // origin -> Set of sites
 let autoTimer = null;
-function queueAutoInspect(origin) {
+function queueAutoInspect(origin, site) {
   const e = state.verdicts[origin];
   if (e && Date.now() - e.at < VERDICT_TTL_MS) return;
-  autoQueue.add(origin);
+  if (!autoQueue.has(origin)) autoQueue.set(origin, new Set());
+  if (site) autoQueue.get(origin).add(site);
   clearTimeout(autoTimer);
   autoTimer = setTimeout(() => {
-    const batch = [...autoQueue];
-    autoQueue = new Set();
-    inspect(batch);
+    const batch = autoQueue;
+    autoQueue = new Map();
+    inspect([...batch.keys()], false, Object.fromEntries(batch));
   }, 2000);
 }
 
@@ -354,7 +373,15 @@ async function status(tabId) {
     : [];
   origins.sort((a, b) => (b.main - a.main) || ((a.verdict?.pq ?? 0.5) - (b.verdict?.pq ?? 0.5)) || a.origin.localeCompare(b.origin));
   const site = t ? t.site : null;
+  const pageHosts = new Set(origins.map((o) => new URL(o.origin).hostname));
+  const blockedHere = site
+    ? Object.entries(state.blocked)
+        .filter(([host, e]) => host !== site && (pageHosts.has(host) || (e.sites && e.sites[site])))
+        .map(([host, e]) => ({ host, reason: e.reason, auto: !!e.auto, since: e.since }))
+        .sort((a, b) => a.host.localeCompare(b.host))
+    : [];
   return {
+    blockedHere,
     site, mainOrigin, origins, blockedPage: !!(t && t.blockedPage),
     siteBlocked: !!(site && state.blocked[site]), siteAllowed: !!(site && state.allowed[site]),
     strict: !!(site && state.strictSites[site]),
@@ -383,7 +410,7 @@ const handlers = {
   status: (m) => status(m.tabId),
   async inspect(m) {
     const t = await tabInfo(m.tabId);
-    if (t) await inspect(Object.keys(t.origins), !!m.force);
+    if (t) await inspect(Object.keys(t.origins), !!m.force, Object.fromEntries(Object.keys(t.origins).map((o) => [o, [t.site]])));
     return status(m.tabId);
   },
   async verdict(m) {
@@ -392,7 +419,8 @@ const handlers = {
   },
   async block(m) {
     const v = verdictFor(originKey(`https://${m.host}`)) || verdictFor(originKey(`http://${m.host}`));
-    await save({ blocked: { ...state.blocked, [m.host]: { since: new Date().toISOString(), reason: v ? v.reason : "added by hand" } }, allowed: without(state.allowed, m.host) });
+    const sites = { ...(state.blocked[m.host]?.sites || {}), ...(m.site ? { [m.site]: true } : {}) };
+    await save({ blocked: { ...state.blocked, [m.host]: { since: new Date().toISOString(), reason: v ? v.reason : "added by hand", sites } }, allowed: without(state.allowed, m.host) });
     note({ kind: "block", host: m.host });
     await syncRules();
     if (m.tabId != null && m.reload) await reloadTab(m.tabId);
@@ -413,8 +441,15 @@ const handlers = {
     await syncRules();
     return true;
   },
-  async strict(m) {
-    await save({ strictSites: m.on ? { ...state.strictSites, [m.site]: { since: new Date().toISOString() } } : without(state.strictSites, m.site) });
+  // What a site's pages may load: "strict" blocks requests to servers whose check failed,
+  // "allowed" blocks nothing (the block list included), "default" applies only the block list.
+  async siteMode(m) {
+    const since = { since: new Date().toISOString() };
+    await save({
+      strictSites: m.mode === "strict" ? { ...state.strictSites, [m.site]: since } : without(state.strictSites, m.site),
+      allowed: m.mode === "allowed" ? { ...state.allowed, [m.site]: since } : without(state.allowed, m.site),
+    });
+    note({ kind: "site-mode", site: m.site, mode: m.mode });
     await syncRules();
     if (m.tabId != null && m.reload) await reloadTab(m.tabId);
     return true;

@@ -37,15 +37,18 @@ async function render(s) {
   if (s.site) {
     if (s.siteBlocked) actions.push(act("Unblock this site and reload", { type: "unblock", host: s.site }, "primary"));
     else if (!s.siteAllowed) actions.push(act("Block this site", { type: "block", host: s.site }, main?.verdict && !main.verdict.pq ? "primary" : ""));
+    const mode = (m) => ({ type: "siteMode", site: s.site, mode: m });
     if (s.siteAllowed) {
-      const b = act("Forget this site", { type: "forget", host: s.site });
-      b.title = "Removes the site from the allowed list; it is neither blocked nor allowed afterwards";
+      const b = act("Stop allowing this site", mode("default"));
+      b.title = "The block list applies to this site's pages again";
       actions.push(b);
-    }
-    if (!s.siteBlocked && !s.siteAllowed) {
-      actions.push(s.strict
-        ? act("Allow non-PQC requests here again", { type: "strict", site: s.site, on: false })
-        : act("Block non-PQC requests on this site", { type: "strict", site: s.site, on: true }));
+    } else if (!s.siteBlocked) {
+      if (!s.strict) actions.push(act("Block non-PQC requests on this site", mode("strict")));
+      if (s.strict || s.blockedHere.length) {
+        const b = act("Allow non-PQC requests on this site", mode("allowed"), "primary");
+        b.title = "Nothing this site's pages load is blocked, servers on the block list included";
+        actions.push(b);
+      }
     }
   }
   $("actions").replaceChildren(...actions);
@@ -66,17 +69,26 @@ async function render(s) {
   for (const k of ["inspectOnOpen", "autoInspect", "autoBlock", "exemptLocal"]) $(k).checked = s.settings[k];
   $("mode").value = s.settings.mode;
 
-  const list = (id, obj, label, msgFor) => {
+  const list = (id, obj, label, msgFor, tip) => {
     const entries = Object.entries(obj).sort(([a], [b]) => a.localeCompare(b));
     $(id).replaceChildren(...(entries.length
       ? entries.map(([host, meta]) => el("li", { title: meta.reason ? `${meta.reason}${meta.auto ? " (added automatically)" : ""}` : `since ${meta.since}` },
           el("span", { textContent: host }),
-          el("button", { textContent: label, title: "Takes the site off this list; it is neither blocked nor allowed afterwards", onclick: async () => { await send(msgFor(host)); render(); } })))
+          el("button", { textContent: label, title: tip, onclick: async () => { await send(msgFor(host)); render(); } })))
       : [el("li", { className: "muted", textContent: "None" })]));
   };
-  list("blocked", s.blocked, "Remove", (host) => ({ type: "forget", host }));
-  list("strict", s.strictSites, "Remove", (site) => ({ type: "strict", site, on: false }));
-  list("allowed", s.allowed, "Remove", (host) => ({ type: "forget", host }));
+  $("here").replaceChildren(...(s.blockedHere.length
+    ? s.blockedHere.map((b) => el("li", { title: `${b.reason}${b.auto ? " (added automatically)" : ""}` },
+        el("span", { textContent: b.host }),
+        el("button", { textContent: "Unblock", title: "Takes the server off the block list, marks it allowed and reloads the page", onclick: async () => {
+          await send({ type: "unblock", host: b.host, tabId, reload: true });
+          render();
+        } })))
+    : [el("li", { className: "muted", textContent: "None" })]));
+  $("all-count").textContent = `(${Object.keys(s.blocked).length} on block list, ${Object.keys(s.strictSites).length} blocking non-PQC, ${Object.keys(s.allowed).length} allowed)`;
+  list("blocked", s.blocked, "Remove", (host) => ({ type: "forget", host }), "Takes the server off the block list");
+  list("strict", s.strictSites, "Remove", (site) => ({ type: "siteMode", site, mode: "default" }), "The site's non-PQC requests are no longer blocked");
+  list("allowed", s.allowed, "Remove", (host) => ({ type: "forget", host }), "Takes the site off the allowed list; the block list applies to it again");
 }
 
 async function runInspect(force) {

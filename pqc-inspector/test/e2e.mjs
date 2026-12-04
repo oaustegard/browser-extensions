@@ -104,6 +104,16 @@ try {
   check("the PQC frame still loads", got("C", "/frame").length >= 2);
   await pop.close().catch(() => {});
 
+  // 3b. "Allow non-PQC requests on this site" lets the image through again.
+  let imgBefore = got("B", "/pixel.svg").length;
+  pop = await popupFor(page);
+  await pop.click("text=Allow non-PQC requests on this site");
+  await sleep(800);
+  await page.reload({ waitUntil: "load" });
+  await sleep(300);
+  check("allowing non-PQC requests lets the classical image load again", got("B", "/pixel.svg").length > imgBefore);
+  await pop.close().catch(() => {});
+
   // 4. Block a classical site: later visits never reach it.
   await page.goto("https://127.0.0.1:8444/secret");
   pop = await popupFor(page);
@@ -140,6 +150,27 @@ try {
   check("automatic blocking leaves a PQC site alone", page.url() === "https://localhost:8443/again", page.url().slice(0, 80));
   const auto = await lists();
   check("the classical image server joined the block list too", !!auto.blocked["127.0.0.1"] && !auto.blocked["localhost"], Object.keys(auto.blocked).join(","));
+  check("the block list records the sites that used the server", !!auto.blocked["127.0.0.1"]?.sites?.localhost, JSON.stringify(auto.blocked["127.0.0.1"]?.sites));
+
+  // 7. The popup lists only the blocked servers seen on this site, and allowing the site unblocks them here.
+  await store({ blocked: { ...auto.blocked, "elsewhere.example": { since: "2026-01-01", reason: "test", sites: { "other.example": true } } } });
+  await sleep(300);
+  imgBefore = got("B", "/pixel.svg").length;
+  await page.reload({ waitUntil: "load" });
+  await sleep(300);
+  check("the auto-blocked image server is blocked on the PQC site", got("B", "/pixel.svg").length === imgBefore);
+  pop = await popupFor(page);
+  await pop.waitForFunction(() => document.querySelectorAll("#here li span").length > 0, null, { timeout: 5000 }).catch(() => {});
+  const here = await pop.$$eval("#here li span", (ss) => ss.map((x) => x.textContent));
+  check("the popup lists only the blocked servers seen on this site", here.length === 1 && here[0] === "127.0.0.1", here.join(","));
+  await pop.click("text=Allow non-PQC requests on this site");
+  await sleep(800);
+  await page.reload({ waitUntil: "load" });
+  await sleep(300);
+  check("allowing the site lets the auto-blocked image load there", got("B", "/pixel.svg").length > imgBefore);
+  const final = await lists();
+  check("allowing the site leaves the server on the block list", !!final.blocked["127.0.0.1"] && !!final.allowed["localhost"]);
+  await pop.close().catch(() => {});
 
   const log = await sw.evaluate(() => chrome.storage.session.get("log"));
   const errors = (log.log || []).filter((l) => l.kind === "error");

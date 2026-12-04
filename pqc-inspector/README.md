@@ -32,14 +32,21 @@ The extension can see every request's address, and it stores its settings, lists
   by a block page before the request is sent, and anything other sites load from it is blocked.
 - **Block non-PQC requests on this site.** On pages of this site, requests to servers whose last check failed are
   blocked. Servers that have not been checked are not blocked, so check the page first.
+- **Allow non-PQC requests on this site.** Puts the site on the allowed list: nothing its pages load is blocked, servers
+  on the block list included, and those servers stay blocked on other sites. "Stop allowing this site" takes it off
+  again.
+- **Blocked servers seen on this site** lists the block-list entries this site's pages used or tried to use, each with
+  an Unblock button that removes the server from the block list, marks it allowed and reloads the page. Every entry on
+  the block list records the sites it was seen on. The complete lists (blocked, blocking non-PQC requests, allowed) are
+  folded under "All sites and servers".
 - **Unblock this site and reload**, on the block page or in the popup, removes the site from the block list and marks
   it allowed: nothing its pages load is blocked, and automatic blocking leaves it alone.
 - **Automatic checking and blocking** are off by default. With "Check every server the sites I visit use" on, each new
   server is checked two seconds after it first appears. With "Add servers whose check fails to the block list" on,
   a failed check puts that server's hostname on the block list, whether it served the page or an image on it.
-  Localhost and private network addresses are never blocked unless "Never block localhost…" is turned off.
 
-The block list and the allowed list match exact hostnames: blocking `example.com` does not block `www.example.com`.
+Localhost and private network addresses are left out of automatic blocking and of blocking non-PQC requests unless
+"Never block localhost…" is turned off; "Block this site" still blocks them. The block list and the allowed list match exact hostnames: blocking `example.com` does not block `www.example.com`.
 Blocking non-PQC requests on `example.com` also covers pages on its subdomains.
 
 ## How a check works
@@ -68,7 +75,7 @@ browsing with the popup closed and automatic checking off shows no bar.
 | `manifest.json` | Manifest V3; permissions `debugger`, `declarativeNetRequest`, `storage`, `tabs`, `webRequest` |
 | `background.js` | recording each tab's servers, checks, automatic blocking, the block rules, messages |
 | `lib/policy.js` | verdict rules: ML-KEM group names, TLS signature codepoints, site and origin keys |
-| `popup.html`, `popup.js` | the page's servers and their results, block and unblock, settings, the three lists |
+| `popup.html`, `popup.js` | the page's servers and their results, block and unblock, the blocked servers seen on this site, settings, the full lists |
 | `blocked.html`, `blocked.js` | block page with the last check and "Unblock this site and reload" |
 | `test/policy.test.mjs` | unit tests for `policy.js` |
 | `test/e2e.mjs` | runs the extension in Chromium against local HTTPS servers pinned to `X25519MLKEM768` or `X25519` |

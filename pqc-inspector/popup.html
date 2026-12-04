@@ -17,6 +17,7 @@
   label { display: block; margin: 4px 0; }
   select { max-width: 100%; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  summary { margin-top: 14px; cursor: pointer; }
   #origins-wrap { max-height: 220px; overflow: auto; }
 </style>
 </head>
@@ -33,6 +34,9 @@
     <button id="recheck" title="Check every server again, even those checked in the last seven days">Check again</button>
   </div>
 
+  <h2>Blocked servers seen on this site</h2>
+  <ul id="here"></ul>
+
   <h2>Settings</h2>
   <label>Count as post-quantum
     <select id="mode">
@@ -47,12 +51,15 @@
   <p class="muted">Chrome shows "PQC Inspector started debugging this browser" while a check runs; the bar goes away
   about a second after the check ends.</p>
 
-  <h2>Block list</h2>
-  <ul id="blocked"></ul>
-  <h2>Sites where non-PQC (non-post-quantum) requests are blocked</h2>
-  <ul id="strict"></ul>
-  <h2>Allowed sites</h2>
-  <ul id="allowed"></ul>
+  <details>
+    <summary>All sites and servers <span id="all-count" class="muted"></span></summary>
+    <h2>Block list</h2>
+    <ul id="blocked"></ul>
+    <h2>Sites blocking non-PQC requests</h2>
+    <ul id="strict"></ul>
+    <h2>Allowed sites</h2>
+    <ul id="allowed"></ul>
+  </details>
   <div class="row">
     <button id="copylog" title="Copies the last 300 checks, blocks and errors as JSON lines">Copy diagnostic log</button>
   </div>
