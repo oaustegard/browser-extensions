@@ -4,7 +4,7 @@
 // Ported from oaustegard.github.io/bsky/sky-labeler.html; labels export and import between the two.
 import {
   hooks, LOG, settings, setSetting, store, labels, byId, optNames, optText, optKey, loadLabels,
-  stateOf, xrpc, didOf, ML, loadModel, scoreRecs, caseOf, answer, trainable, uncertainty, T, queueTrain,
+  stateOf, xrpc, didOf, ML, loadModel, scoreRecs, caseOf, answer, trainable, uncertainty, T, queueTrain, isMulti, goldOf, scoreText,
   labelStatus, exportLabel, exportCases, importLabel, logHead, esc, pct,
 } from "./core.js";
 import { openLabelDlg as labelDlg } from "./labeldlg.js";
@@ -125,7 +125,7 @@ function chipsOf(p) {
       if (!yes && !settings.showOff) return null;
       return { text: `${L.name} ${pct(r.probs.true)}`, cls: (yes ? "yes" : "off") + unsure, title };
     }
-    return { text: `${r.top} ${pct(r.conf)}`, cls: unsure.trim() + (gated ? " gated" : ""), c: r.top, title };
+    return { text: scoreText(L, r), cls: unsure.trim() + (gated ? " gated" : ""), c: r.top, title };
   }).filter(Boolean);
 }
 let port = null;
@@ -136,9 +136,9 @@ function sendView() {
   const items = {};
   for (const ref of order) {
     const p = posts.get(ref), c = p?.uri && idx.get(p.uri);
-    items[ref] = { chips: chipsOf(p), gold: c?.gold?.[L.id] ?? null, held: c?.split === "test", nostate: p.state !== undefined && !p.state };
+    items[ref] = { chips: chipsOf(p), gold: L && c ? goldOf(L, c) : [], held: c?.split === "test", nostate: p.state !== undefined && !p.state };
   }
-  send({ t: "view", toUnsure: settings.toUnsure, items, active: L && { id: L.id, name: L.name, type: L.type, spike: !!L.spike,
+  send({ t: "view", toUnsure: settings.toUnsure, items, active: L && { id: L.id, name: L.name, type: L.type, multi: isMulti(L), spike: !!L.spike,
     opts: optNames(L).map((o, i) => ({ o, text: optText(L, o), key: optKey(L, o, i), title: L.criteria[o] })) } });
 }
 let viewT = 0;
@@ -169,15 +169,15 @@ function renderPanel() {
 function renderCard() {
   const L = active(), p = posts.get(focusRef);
   if (!p) { $("card").innerHTML = `<p class="muted small" style="margin:0">Scroll Bluesky, or press <kbd>j</kbd>, to pick a post to answer.</p>`; return; }
-  const c = L && caseOf(L, p), g = c?.gold?.[L.id], r = L && p.res[L.id], scored = r && r.v === L.ver;
+  const c = L && caseOf(L, p), g = c ? goldOf(L, c) : [], r = L && p.res[L.id], scored = r && r.v === L.ver;
   const text = p.state === undefined ? "Loading the post…" : p.state || "This post has no text, so it is not labelled.";
   let opts = "";
   if (L && p.state) opts = `<p class="q">${esc(L.instructions)}</p>` + optNames(L).map((o, i) => {
     const pr = scored ? r.probs[o] : null;
-    return `<button class="opt${g === o ? " on" : ""}" data-o="${esc(o)}" title="${esc(L.criteria[o])}">${pr != null ? `<span class="fill" style="width:${(100 * pr).toFixed(1)}%"></span>` : ""}<span class="name">${esc(optText(L, o))}</span><span class="p">${pr != null ? pct(pr) : ""}</span><kbd>${esc(optKey(L, o, i))}</kbd></button>`;
+    return `<button class="opt${g.includes(o) ? " on" : ""}" data-o="${esc(o)}" title="${esc(L.criteria[o])}">${pr != null ? `<span class="fill" style="width:${(100 * pr).toFixed(1)}%"></span>` : ""}<span class="name">${esc(optText(L, o))}</span><span class="p">${pr != null ? pct(pr) : ""}</span>${optKey(L, o, i) ? `<kbd>${esc(optKey(L, o, i))}</kbd>` : ""}</button>`;
   }).join("");
-  const foot = g ? `<button data-o="" title="Clear (x)">Clear</button>${c.split === "test" ? "<span>held out: this answer measures the spike</span>" : ""}`
-    : L?.spike && !scored && p.state ? "<span>scoring…</span>" : "";
+  const foot = (g.length ? `<button data-o="" title="Clear (x)">Clear</button>${c.split === "test" ? "<span>held out: this answer measures the spike</span>" : ""}`
+    : L?.spike && !scored && p.state ? "<span>scoring…</span>" : "") + (isMulti(L) && p.state ? "<span>Pick every option that fits, then <kbd>j</kbd> for the next post.</span>" : "");
   $("card").innerHTML = `<div class="who"><span>@${esc(p.author ?? p.handle)}</span>${p.fromDom ? '<span title="The AppView had no copy, so the label reads the text on screen">(text from the page)</span>' : ""}<a href="https://bsky.app/profile/${esc(p.handle)}/post/${esc(p.rkey)}" target="_blank" rel="noopener">open</a></div>
     <div class="text">${esc(text)}</div>${opts}<div class="foot">${foot}</div>`;
 }
@@ -214,7 +214,7 @@ $("card").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-o]"), p = posts.get(focusRef);
   if (!b || !p) return;
   setLabel(p, b.dataset.o);
-  if (b.dataset.o) { if (settings.toUnsure && active()?.spike) jumpUnsure(); else send({ t: "advance" }); }
+  if (b.dataset.o && !isMulti(active())) { if (settings.toUnsure && active()?.spike) jumpUnsure(); else send({ t: "advance" }); }
 });
 $("hide").onclick = () => send({ t: "collapse" });
 function onKey(k) {
@@ -228,7 +228,7 @@ function onKey(k) {
 // Keys typed while the sidebar has focus go to the page, which owns the post order and the focus.
 document.addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, textarea, select, dialog")) return;
-  if (/^([jkynxutm?[\]]|[1-9])$/.test(e.key)) { e.preventDefault(); send({ t: "key", k: e.key }); }
+  if (/^([jkynxutm?[\]]|[0-9=-])$/.test(e.key)) { e.preventDefault(); send({ t: "key", k: e.key }); }
 });
 
 // ---------- messages from the page ----------

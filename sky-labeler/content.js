@@ -162,8 +162,8 @@
     if (it?.chips?.length) html += `<span class="skl-chips">${it.chips.map(chipHtml).join("")}</span>`;
     if (A && it && !it.nostate) {
       html += `<span class="skl-lab"><span class="skl-tag">${esc(A.name)}</span>` + A.opts.map((o) =>
-        `<button type="button" data-o="${esc(o.o)}" class="${it.gold === o.o ? "on" : ""}" title="${esc(o.title)}">${esc(o.text)}<span class="skl-k">${esc(o.key)}</span></button>`).join("")
-        + (it.gold ? `<button type="button" data-o="" title="Clear (x)">×</button>${it.held ? '<span class="skl-tag">held out</span>' : ""}` : "") + "</span>";
+        `<button type="button" data-o="${esc(o.o)}" class="${it.gold?.includes(o.o) ? "on" : ""}" title="${esc(o.title)}">${esc(o.text)}${o.key ? `<span class="skl-k">${esc(o.key)}</span>` : ""}</button>`).join("")
+        + (it.gold?.length ? `<button type="button" data-o="" title="Clear (x)">×</button>${it.held ? '<span class="skl-tag">held out</span>' : ""}` : "") + "</span>";
     }
     if (row.__html !== html) { row.innerHTML = html; row.__html = html; }
   }
@@ -194,7 +194,7 @@
   }
   function answer(ref, o, advance = true) {
     send({ t: "answer", ref, o });
-    if (!advance || !o) return;
+    if (!advance || !o || view?.active?.multi) return;   // a multi label waits for more options; j moves on
     if (view?.toUnsure && view.active?.spike) send({ t: "key", k: "u" });
     else move(1);
   }
@@ -204,7 +204,7 @@
     const A = view?.active;
     if (k === "j" || k === "k") { move(k === "j" ? 1 : -1); return true; }
     if ((k === "y" || k === "n") && A?.type === "noul" && focusRef) { answer(focusRef, k === "y" ? "true" : "false"); return true; }
-    if (/^[1-9]$/.test(k) && A?.type === "choice" && focusRef) { const o = A.opts[+k - 1]; if (!o) return false; answer(focusRef, o.o); return true; }
+    if (/^[0-9=-]$/.test(k) && A?.type === "choice" && focusRef) { const o = A.opts.find((x) => x.key === k); if (!o) return false; answer(focusRef, o.o); return true; }
     if (k === "x" && focusRef) { answer(focusRef, ""); return true; }
     if (["u", "t", "m", "[", "]", "?"].includes(k)) { send({ t: "key", k }); return true; }
     return false;

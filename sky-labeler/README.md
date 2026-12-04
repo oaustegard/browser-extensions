@@ -28,11 +28,20 @@ On first use the sidebar downloads the model from austegard.com; the browser cac
   its chip is struck through when the post is probably sarcastic.
 - **Answering**: the buttons under a post, the option buttons on the sidebar's card, or the keys. The
   post in focus has a blue bar on its left; focus follows your scrolling, and `j`/`k` move it.
+- **Several options a post**: Topic takes every topic that fits a post, so a news story about an AI
+  company is news, AI and business. Its options are politics, news, AI, tech (other than AI),
+  business, science, culture, sports, personal, humor, Bluesky and other. Press or click each option
+  that fits; a second press takes it back out. The post stays in focus until you move on with `j` or
+  `u`. The model learns an answer of several topics as an even split between them, and a post's chip
+  lists every topic the model gives at least half the weight of its top one ("ai + news"). Any choice
+  label can work this way: tick "A post can take more than one option" when you make or edit it.
 - **Training**: a label can train once it has 8 answers that are not all the same. After that it
   retrains every 16 new answers (adjustable under Settings), or on `t`. "Fast training" under Settings
   trains only the model's final layer: much quicker on a weak GPU, and less accurate. Every fifth
   answer is held out, and the line under the tabs shows the spike's accuracy on those next to the
-  accuracy of always giving the most common answer.
+  accuracy of always giving the most common answer. On a label that takes several options, a held-out
+  post counts as right when the spike's top option is one of yours, and the baseline always gives the
+  option that most answers include.
 - **Chips**: each trained label puts a chip under every post. A dashed border means the model is unsure;
   a struck-through chip means its gating label said yes.
 - **Export, Cases, import**: Export and Cases are buttons under the tabs, and `import` is at the end
@@ -47,7 +56,7 @@ On first use the sidebar downloads the model from austegard.com; the browser cac
 |---|---|
 | `j` `k` | next / previous post |
 | `y` `n` | yes / no for a yes-no label |
-| `1`–`9` | an option of a choice label |
+| `1`–`0`, `-`, `=` | an option of a choice label, the first twelve in order |
 | `x` | clear the post's answer |
 | `u` | jump to the post the model is least sure about |
 | `[` `]` | previous / next label |
@@ -71,14 +80,17 @@ opened without a post lists them, and `Refresh` fetches one again.
   its first three; tick others in the legend to swap them in. Its other options share a mid gray. A
   yes/no label colors its yes posts and leaves its no posts gray. Posts not scored yet, or without
   text, are paler still. Click an option in the legend to pick its posts out: the other dots fade. A
-  ring marks a post you answered.
+  ring marks a post you answered. On a label that takes several options, such as Topic, a post whose
+  answer or score has two or three of the colored options is a dot split between their colors, and
+  the legend counts it under each of its options.
 - **Break down by** adds a table that counts the posts by two labels at once: the options of the label
   with more options run down the side, and the other label's across the top. Click a number to pick
   those posts out.
 - **Answering** works as in the sidebar, with the buttons on the card in the right-hand panel or with
-  `y`/`n`, `1`–`9`, `x`. The map and the sidebar share their labels and answers. After each answer the
-  map moves to the next post to answer: the one the label is least sure about, or a random one before
-  the label has trained. A search or a picked-out group limits where it looks. `+ label` makes a new
+  `y`/`n`, `1`–`0`, `-`, `=`, `x`. The map and the sidebar share their labels and answers. After each
+  answer the map moves to the next post to answer: the one the label is least sure about, or a random one before
+  the label has trained. On a label that takes several options it waits for `u` instead, so you can
+  pick a second one. A search or a picked-out group limits where it looks. `+ label` makes a new
   label, such as the two sides of one argument; like every label, it also appears in the sidebar.
 - **The timeline** under the map counts posts per hour (or longer periods for a long discussion),
   stacked by the color label. Click it to show the map up to that time; Play runs the discussion from
@@ -92,7 +104,7 @@ opened without a post lists them, and `Refresh` fetches one again.
 |---|---|
 | `u` | the next post to answer |
 | `j` `k` | next / previous post in the same conversation (disc) |
-| `y` `n`, `1`–`9`, `x` | answer, clear |
+| `y` `n`, `1`–`0` `-` `=`, `x` | answer, clear |
 | `[` `]` | previous / next label |
 | `t` | train the label now |
 | `/` | search handles and text |
@@ -140,3 +152,9 @@ extension's storage in this browser.
 - The map scores the posts for the color label on the GPU, starting with the selected conversation
   and the posts on screen. On a software GPU that is about one post every few seconds, so a big map
   stays mostly pale there. Scoring speed on a real GPU is untested.
+- The [web page](https://austegard.com/bsky/sky-labeler.html)'s Topic label takes one topic per post.
+  An exported label with answers of more than one option imports there, but the page marks no option
+  on those posts and will not save an edit to the label. The spike creator page reads such answers.
+- A Topic label from version 0.2.0 or earlier (one topic per post, with AI under tech) moves to the
+  current options when it loads and retrains at its next answer. Its posts answered tech may be about
+  AI: in the map, color by Topic and click tech in the legend to pick them out.

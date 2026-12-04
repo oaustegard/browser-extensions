@@ -48,15 +48,27 @@ export const TEMPLATES = [
     criteria: { true: "The post is sarcastic or ironic: it means something different from, often the opposite of, what it literally says.", false: "The post means what it says." } },
   { id: "shitpost", name: "Shitpost", type: "noul", instructions: "Is this Bluesky post a shitpost?",
     criteria: { true: "A shitpost: deliberately absurd, silly or low-effort, posted for laughs rather than to inform or argue.", false: "Not a shitpost: the post means to inform, argue, share or connect." } },
-  { id: "topic", name: "Topic", type: "choice", instructions: "What is this Bluesky post mainly about?",
-    criteria: { politics: "Politics, government, elections, policy or activism.", news: "Current events, disasters, crime or business that are not mainly political.",
-      tech: "Software, AI, gadgets or the internet.", science: "Science, medicine, nature, space or research.",
-      culture: "Books, film, TV, music, games, art or fandom.", sports: "Sports, fitness or the outdoors.",
-      personal: "The author's own life: family, work, health, pets, food or a day out.", humor: "Jokes, memes or wordplay with no other main subject.",
+  { id: "topic", name: "Topic", type: "choice", multi: true, instructions: "What is this Bluesky post about? Pick every topic that fits.",
+    criteria: { politics: "Politics, government, elections, policy or activism.", news: "A current event or a news story, on any subject.",
+      ai: "Artificial intelligence: chatbots and language models, AI image or video generators, AI companies, AI research, or arguments about AI.",
+      tech: "Software, gadgets, the internet or other technology besides AI.", business: "Business and the economy: companies, markets, money, jobs or trade.",
+      science: "Science, medicine, nature, space or research.", culture: "Books, film, TV, music, games, art or fandom.", sports: "Sports, fitness or the outdoors.",
+      personal: "The author's own life: family, work, health, pets, food or a day out.", humor: "Jokes, memes or wordplay.",
       bluesky: "Bluesky itself, other social media, or the people on it.", other: "None of the above." } },
   { id: "ragebait", name: "Rage bait", type: "noul", instructions: "Is this Bluesky post rage bait?",
     criteria: { true: "Rage bait: written to provoke outrage or pile-ons, by exaggerating, misrepresenting or picking a fight.", false: "Not rage bait, even if it is angry or critical." } },
 ];
+
+// Earlier wordings of the templates. A label that still has one of them was never edited, so it is
+// moved to the current wording when it loads (see upgrade). Answers keep their option names.
+const RETIRED = {
+  topic: [{ type: "choice", instructions: "What is this Bluesky post mainly about?",
+    criteria: { politics: "Politics, government, elections, policy or activism.", news: "Current events, disasters, crime or business that are not mainly political.",
+      tech: "Software, AI, gadgets or the internet.", science: "Science, medicine, nature, space or research.",
+      culture: "Books, film, TV, music, games, art or fandom.", sports: "Sports, fitness or the outdoors.",
+      personal: "The author's own life: family, work, health, pets, food or a day out.", humor: "Jokes, memes or wordplay with no other main subject.",
+      bluesky: "Bluesky itself, other social media, or the people on it.", other: "None of the above." } }],
+};
 
 // ---------- storage: IndexedDB for labels (spikes are binary), localStorage for settings ----------
 export const store = {
@@ -110,12 +122,39 @@ bc.onmessage = async ({ data }) => {
 };
 
 // ---------- labels ----------
-export const labels = [];   // [{ id, name, type, instructions, criteria, gatedBy, cases: [{ id, state, gold, split? }], spike, ver, stats, newSince }]
+export const labels = [];   // [{ id, name, type, multi?, instructions, criteria, gatedBy, cases: [{ id, state, gold, split? }], spike, ver, stats, newSince }]
 export const byId = (id) => labels.find((L) => L.id === id);
 export const qOf = (L) => ({ type: L.type, instructions: L.instructions, criteria: L.criteria });
 export const optNames = (L) => (L.type === "noul" ? ["true", "false"] : Object.keys(L.criteria));
 export const optText = (L, o) => (L.type === "noul" ? (o === "true" ? "yes" : "no") : o);
-export const optKey = (L, o, i) => (L.type === "noul" ? (o === "true" ? "y" : "n") : String(i + 1));
+// The number row answers a choice: 1-9, 0, - and = are its first twelve options; later options have no key.
+export const KEYS = "1234567890-=";
+export const optKey = (L, o, i) => (L.type === "noul" ? (o === "true" ? "y" : "n") : KEYS[i] ?? "");
+export const optOfKey = (L, k) => (k.length === 1 && KEYS.includes(k) ? optNames(L)[KEYS.indexOf(k)] : undefined);
+// A choice label with multi set takes any number of its options per post: a news story about AI is news and ai.
+// Its answer is stored as the option's name when there is one, else as { option: 1, ... }, which the
+// trainer reads as an even split between them.
+export const isMulti = (L) => L?.type === "choice" && !!L.multi;
+export function goldOpts(L, g) {
+  if (g == null || g === "") return [];
+  if (typeof g === "string") return [g];
+  return optNames(L).filter((o) => g[o] > 0);
+}
+export const goldOf = (L, c) => goldOpts(L, c?.gold?.[L.id]);
+// The options a score picks, most likely first: the top one, and for a multi label every option at least
+// half as likely as the top one and over 15%. A post the spike reads as half news, half ai is both.
+export function picks(L, r) {
+  if (!r) return [];
+  if (!isMulti(L)) return [r.top];
+  if (r.picks) return r.picks;   // the map asks for every dot on every frame
+  const cut = Math.max(0.15, r.conf / 2);
+  return (r.picks = optNames(L).filter((o) => o === r.top || r.probs[o] >= cut).sort((a, b) => r.probs[b] - r.probs[a]));
+}
+// A score as a chip reads: "news 82%", or for a post with several options "ai + news".
+export function scoreText(L, r) {
+  const os = picks(L, r);
+  return os.length > 1 ? os.map((o) => optText(L, o)).join(" + ") : `${optText(L, r.top)} ${pct(r.conf)}`;
+}
 export const nextPos = () => labels.reduce((m, L) => Math.max(m, L.pos ?? 0), -1) + 1;
 export function newLabel(t) { return { ...structuredClone(t), cases: [], spike: null, ver: 0, stats: null, newSince: 0, nAdded: 0, pos: nextPos() }; }
 
@@ -130,9 +169,22 @@ export async function loadLabels() {
     for (const f of starters) { try { await importLabel(await fetch(STARTERS + f).then((r) => r.json())); } catch (e) { console.warn("starter", f, e); } }
     for (const L of labels) store.put(L);
   }
-  for (const L of labels) { L.ver ??= 0; L.newSince ??= 0; L.nAdded ??= L.cases.length; }
+  for (const L of labels) { L.ver ??= 0; L.newSince ??= 0; L.nAdded ??= L.cases.length; upgrade(L); }
   labels.sort((a, b) => (a.pos ?? 0) - (b.pos ?? 0));   // IndexedDB returns them by id
   return labels;
+}
+
+// A label still worded as an earlier template takes the current wording. Its spike learned the old
+// wording, so it retrains at the next answer.
+function upgrade(L) {
+  const t = TEMPLATES.find((x) => x.id === L.id), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  if (!t || L.type !== t.type || (L.instructions === t.instructions && same(L.criteria, t.criteria))) return;
+  if (!(RETIRED[L.id] ?? []).some((w) => w.type === L.type && w.instructions === L.instructions && same(w.criteria, L.criteria))) return;
+  L.instructions = t.instructions; L.criteria = structuredClone(t.criteria);
+  if (t.multi) L.multi = true;
+  if (L.spike) L.newSince = Math.max(L.newSince, settings.every);
+  console.log("label", L.id, "moved to the current template wording");
+  store.put(L);
 }
 
 // ---------- Bluesky ----------
@@ -200,14 +252,20 @@ export function batches(seqs) {
   if (cur.length) out.push(cur);
   return out;
 }
+// One scoring call at a time on the engine: it holds one spike, and engine.score reads the spike's head
+// after its GPU readback, so a second caller (a page's scoring, training's held-out check) waits its turn.
+let engineLock = Promise.resolve();
+function withEngine(fn) { const p = engineLock.then(fn); engineLock = p.catch(() => {}); return p; }
 // Scores records ({ state, res }) with a label's spike; each gets res[L.id] = { v, probs, top, conf }.
 export async function scoreRecs(L, recs) {
   const { C, M } = ML;
   const q = qOf(L), opts = C.optionsOf(q), names = opts.map(([o]) => o), T = L.spike.sm.temps?.[L.type] ?? 1, ver = L.ver;
-  if (M.current !== `${L.id}#${ver}`) { M.engine.setSpike(L.spike.sm, L.spike.bytes); M.current = `${L.id}#${ver}`; }
   const seqs = recs.map((rec) => ({ rec, ...M.tok.build(L.type, L.instructions, opts, rec.state) }));
   for (const b of batches(seqs)) {
-    const z = await M.engine.score(b);
+    const z = await withEngine(() => {
+      if (M.current !== `${L.id}#${ver}`) { M.engine.setSpike(L.spike.sm, L.spike.bytes); M.current = `${L.id}#${ver}`; }
+      return M.engine.score(b);
+    });
     b.forEach((s, i) => {
       const p = C.softmax(z[i], T), top = p.indexOf(Math.max(...p));
       s.rec.res[L.id] = { v: ver, probs: Object.fromEntries(names.map((o, j) => [o, p[j]])), top: names[top], conf: p[top] };
@@ -217,15 +275,21 @@ export async function scoreRecs(L, recs) {
 
 // ---------- answers ----------
 export const caseOf = (L, p) => (p?.uri ? L.cases.find((x) => x.id === p.uri) : undefined);
-// Records (or with o empty, clears) the answer o to label L for post p ({ uri, state }), and queues
-// training when enough new answers have come in.
+// Records the answer o to label L for post p ({ uri, state }), and queues training when enough new answers
+// have come in. o is an option, "" to clear, or a list of options. On a multi label one option is added to
+// the answer, or taken out of it when it is there.
 export function answer(L, p, o) {
   if (!L || !p?.state || !p.uri) return;
   let c = caseOf(L, p);
-  if (!o) { if (c) L.cases.splice(L.cases.indexOf(c), 1); }
-  else if (c) { if (c.gold[L.id] !== o) { c.gold[L.id] = o; L.newSince++; } }
+  let os = Array.isArray(o) ? o : o ? [o] : [];
+  if (isMulti(L) && !Array.isArray(o) && o) { const had = goldOf(L, c); os = had.includes(o) ? had.filter((x) => x !== o) : [...had, o]; }
+  os = optNames(L).filter((x) => os.includes(x));
+  if (!isMulti(L)) os = os.slice(0, 1);
+  const g = os.length > 1 ? Object.fromEntries(os.map((x) => [x, 1])) : os[0];
+  if (!g) { if (c) L.cases.splice(L.cases.indexOf(c), 1); }
+  else if (c) { if (JSON.stringify(c.gold[L.id]) !== JSON.stringify(g)) { c.gold[L.id] = g; L.newSince++; } }
   else {
-    c = { id: p.uri, state: p.state, gold: { [L.id]: o } };
+    c = { id: p.uri, state: p.state, gold: { [L.id]: g } };
     if (L.nAdded % 5 === 4) c.split = "test";   // every fifth answer is held out to measure the spike
     L.nAdded++; L.newSince++;
     L.cases.push(c);
@@ -236,7 +300,7 @@ export function answer(L, p, o) {
 }
 export function trainable(L) {
   const tr = L.cases.filter((c) => c.split !== "test");
-  const kinds = new Set(tr.map((c) => c.gold[L.id]));
+  const kinds = new Set(tr.map((c) => goldOf(L, c).join("+")));   // ai and ai + news are different answers
   if (tr.length < MIN_TRAIN) return { ok: false, why: `${MIN_TRAIN - tr.length} more to train` };
   if (kinds.size < 2) return { ok: false, why: "needs at least two different answers" };
   return { ok: true };
@@ -245,7 +309,12 @@ export function trainable(L) {
 export function uncertainty(L, r) {
   if (!r) return -1;
   if (L.type === "noul") return 1 - Math.abs(2 * r.probs.true - 1);
-  return 1 - r.conf;
+  if (!isMulti(L)) return 1 - r.conf;
+  // a multi label is torn when an option sits near the line between picked and not picked
+  const cut = Math.max(0.15, r.conf / 2);
+  let d = 1;
+  for (const o of optNames(L)) if (o !== r.top) d = Math.min(d, Math.abs(r.probs[o] - cut) / cut);
+  return Math.max(0, Math.min(1, 1 - d));
 }
 
 // ---------- training ----------
@@ -311,6 +380,7 @@ async function nextTrain() {
     L.ver++;
     L.stats = { test: res.test?.accuracy ?? null, nTest: res.test?.n ?? 0, prior: res.prior?.accuracy ?? null, val: res.val?.accuracy ?? null,
       nTrain: data.train.length, nVal: data.val.length, bestEpoch: res.bestEpoch, mode: head ? "head only" : "LoRA", ms: Math.round(performance.now() - t0), at: Date.now() };
+    if (isMulti(L) && sp.test.length) Object.assign(L.stats, await multiScore(L, sp).catch((e) => { console.warn("held-out check", e); return {}; }));
     console.log("trained", L.id, JSON.stringify(L.stats), "bs", bs);
     store.put(L);
   } catch (e) { hooks.error(e); }
@@ -319,12 +389,25 @@ async function nextTrain() {
   nextTrain();
 }
 
+// The trainer scores a held-out post right when its top option is the answer's top option, which for an
+// answer of news and ai is whichever comes first. For a multi label, right is the top option being any
+// of the answer's options, and the baseline always gives the option most answers have.
+async function multiScore(L, sp) {
+  const recs = sp.test.map((c) => ({ state: c.state, res: {}, c }));
+  await scoreRecs(L, recs);
+  const n = new Map();
+  for (const c of [...sp.train, ...sp.val]) for (const o of goldOf(L, c)) n.set(o, (n.get(o) ?? 0) + 1);
+  const common = [...n].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const hit = (o, c) => goldOf(L, c).includes(o);
+  return { test: recs.filter((r) => hit(r.res[L.id].top, r.c)).length / recs.length, prior: recs.filter((r) => hit(common, r.c)).length / recs.length, nTest: recs.length };
+}
+
 // A one-line account of a label's state, for the panel under the tabs.
 export function labelStatus(L) {
   const t = trainable(L), s = L.stats, tr = T.training?.L === L ? T.training : null;
   const nTest = L.cases.filter((c) => c.split === "test").length;
   if (tr) return tr.step ? `Training: step ${tr.step} of ${tr.of}, epoch ${tr.epoch}.` : `Preparing to train: ${tr.phase ?? "waiting"}…`;
-  if (s) return `Held out: ${s.nTest ? `${pct(s.test)} right on ${s.nTest} posts, against ${pct(s.prior)} for always giving the most common answer` : "no held-out posts yet"}. Trained (${s.mode ?? "LoRA"}) on ${s.nTrain} in ${(s.ms / 1000).toFixed(0)} s. ${L.newSince} new since.`;
+  if (s) return `Held out: ${s.nTest ? `${pct(s.test)} right on ${s.nTest} posts${isMulti(L) ? " (the top option is one of yours)" : ""}, against ${pct(s.prior)} for always giving the most common ${isMulti(L) ? "option" : "answer"}` : "no held-out posts yet"}. Trained (${s.mode ?? "LoRA"}) on ${s.nTrain} in ${(s.ms / 1000).toFixed(0)} s. ${L.newSince} new since.`;
   return t.ok ? `${L.cases.length} answered, ready to train.` : `${L.cases.length} answered (${nTest} held out), ${t.why}.`;
 }
 

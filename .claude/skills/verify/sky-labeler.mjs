@@ -93,11 +93,26 @@ try {
   check('follows Bluesky into dark mode', !!dark);
   await page.emulateMedia({ colorScheme: 'light' });
 
+  // a Topic label still worded as the first template (one topic per post, tech included AI) takes the current wording on load
+  await S(() => new Promise((res, rej) => {
+    const L = structuredClone(globalThis.__sky.labels().find((x) => x.id === 'topic'));
+    delete L.multi;
+    L.instructions = 'What is this Bluesky post mainly about?';
+    L.criteria = { politics: 'Politics, government, elections, policy or activism.', news: 'Current events, disasters, crime or business that are not mainly political.',
+      tech: 'Software, AI, gadgets or the internet.', science: 'Science, medicine, nature, space or research.',
+      culture: 'Books, film, TV, music, games, art or fandom.', sports: 'Sports, fitness or the outdoors.',
+      personal: "The author's own life: family, work, health, pets, food or a day out.", humor: 'Jokes, memes or wordplay with no other main subject.',
+      bluesky: 'Bluesky itself, other social media, or the people on it.', other: 'None of the above.' };
+    const r = indexedDB.open('sky-labeler', 1);
+    r.onsuccess = () => { const t = r.result.transaction('labels', 'readwrite'); t.objectStore('labels').put(L); t.oncomplete = res; t.onerror = rej; };
+  }));
   const before = await S(() => globalThis.__sky.labels().reduce((n, L) => n + L.cases.length, 0));
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.getByText('Explore the app').click({ timeout: 20000 }).catch(() => {});
   const after = await until(async () => { const f = sidebar(); return f && f.evaluate(() => globalThis.__sky?.labels().reduce((n, L) => n + L.cases.length, 0)); }, 20000);
   check('answers survive a reload', before === 1 && after === before, `${before} -> ${after}`);
+  const topic = await until(() => sidebar().evaluate(() => { const L = globalThis.__sky?.labels().find((x) => x.id === 'topic'); return L && { opts: Object.keys(L.criteria), multi: L.multi }; }), 10000);
+  check('an old Topic label gains AI and Business and takes several topics a post', topic?.opts[2] === 'ai' && topic.opts.includes('business') && topic.opts.length === 12 && topic.multi === true, JSON.stringify(topic));
 
   // the open post of a thread links only to its counts: its ref comes from the URL
   const thread = await page.evaluate(() => document.querySelector('[data-testid^="feedItem-by-"] a[data-tooltip][href*="/post/"]')?.getAttribute('href'));
@@ -135,6 +150,21 @@ try {
     const cut = await until(() => M(() => { const t = document.getElementById('tally').textContent; return /Up to the time picked/.test(t) && { cut: globalThis.__map.cut, tally: t }; }), 3000) || {};
     await mapPage.keyboard.press('Escape');
     check('search finds the first post\'s author and the timeline cuts the map', /found/.test(found ?? '') && cut.cut < Infinity, `${found}; ${JSON.stringify(cut)}`);
+
+    // Topic takes several options a post: 3 then 2 answers ai and news and stays on the post; 2 again takes news out
+    await mapPage.selectOption('#colorBy', 'topic');
+    const tp = await M(() => { const m = globalThis.__map, L = m.labels().find((x) => x.id === 'topic'), done = new Set(L.cases.map((c) => c.id));
+      const n = m.G.nodes.find((n) => n.state && !done.has(n.uri)); m.select(n.i); return n?.uri; });
+    const goldT = (u) => M((u) => globalThis.__map.labels().find((L) => L.id === 'topic').cases.find((c) => c.id === u)?.gold?.topic ?? null, u);
+    await mapPage.keyboard.press('3'); await mapPage.keyboard.press('2');
+    const both = await until(async () => { const g = await goldT(tp); return g && typeof g === 'object' && g; }, 3000);
+    const stayed = await M((u) => globalThis.__map.G.nodes[globalThis.__map.sel]?.uri === u, tp);
+    const leg = await until(() => M(() => { const n = (o) => +document.querySelector(`.leg[data-f="${o}"] .n`)?.textContent.replace(/,/g, ''); return n('ai') >= 1 && n('news') >= 1 && { ai: n('ai'), news: n('news') }; }), 3000);
+    await mapPage.keyboard.press('2');
+    const one = await until(async () => { const g = await goldT(tp); return g === 'ai' && g; }, 3000);
+    check('a Topic answer takes two topics, counts under both, and drops one on a second press',
+      both?.ai === 1 && both?.news === 1 && Object.keys(both).length === 2 && stayed && !!leg && one === 'ai', `${JSON.stringify(both)} stayed=${stayed} ${JSON.stringify(leg)} then ${one}`);
+    await mapPage.keyboard.press('x');
   }
 
   if (TRAIN) {
@@ -151,6 +181,14 @@ try {
     const scored = await until(() => S(() => [...globalThis.__sky.posts.values()].filter((p) => p.res.shitpost).length >= 8), 300000, 5000);
     const card = await S(() => document.querySelector('#card .opt .p')?.textContent);
     check('the spike scores the posts and the card shows its odds', !!scored && /%$/.test(card ?? ''), `${T()} ${card}`);
+
+    // Topic trains on answers of one topic and of two (an even split), and scores its held-out posts itself
+    const nT = await S(() => { const s = globalThis.__sky; s.settings.active = 'topic';
+      const sets = [['personal'], ['politics', 'news'], ['humor'], ['culture'], ['ai', 'tech'], ['bluesky'], ['personal'], ['politics'], ['sports'], ['news', 'business'], ['humor', 'bluesky'], ['other'], ['science'], ['culture', 'humor']];
+      const L = s.active(), ps = [...s.posts.values()].filter((p) => p.state && p.uri && !L.cases.some((c) => c.id === p.uri)).slice(0, sets.length);
+      ps.forEach((p, i) => s.setLabel(p, sets[i])); s.queueTrain(L); return ps.length; });
+    const topicT = await until(() => S(() => { const L = globalThis.__sky.active(); return !globalThis.__sky.training && L.id === 'topic' && (L.spike ? { ...L.stats, multiGold: L.cases.filter((c) => typeof c.gold.topic === 'object').length } : document.getElementById('err').textContent && { err: document.getElementById('err').textContent }); }), 400000, 5000);
+    check('Topic trains on answers with two topics and scores its held-out posts', nT >= 10 && topicT && !topicT.err && topicT.multiGold >= 3 && typeof topicT.test === 'number' && topicT.nTest >= 1, `${T()} ${nT} answers ${JSON.stringify(topicT)}`);
   }
 } catch (e) {
   fail++; console.log('FAIL', e.message);

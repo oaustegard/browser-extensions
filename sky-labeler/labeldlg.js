@@ -1,6 +1,6 @@
 // The new / edit label dialog, shared by the sidebar and the thread map. It builds its own markup on first
 // use; the page's stylesheet styles `dialog`.
-import { labels, byId, newLabel, store, settings, setSetting, trainable, queueTrain, esc } from "./core.js";
+import { labels, byId, newLabel, store, settings, setSetting, trainable, queueTrain, goldOf, esc } from "./core.js";
 
 let dlg = null, editing = null, onDone = null;
 const $ = (id) => dlg.querySelector("#" + id);
@@ -17,6 +17,7 @@ function build() {
     <label id="lYesL">Yes means <input type="text" id="lYes" placeholder="The post means the opposite of what it literally says."></label>
     <label id="lNoL">No means <input type="text" id="lNo" placeholder="The post means what it says."></label>
     <label id="lOptsL" hidden>Options <textarea id="lOpts" rows="5" placeholder="positive: Happy, pleased or approving.&#10;negative: Angry, sad or disapproving."></textarea></label>
+    <label id="lMultiL" hidden><input type="checkbox" id="lMulti"> A post can take more than one option, as a news story about AI is both news and AI</label>
     <label>Gated by <select id="lGate"><option value="">nothing</option></select></label>
     <p class="muted small">When the gating label says yes, this label's chip is struck through. For example, Sentiment is gated by Sarcasm.</p>
     <p id="lErr" class="small err"></p>
@@ -26,7 +27,7 @@ function build() {
   $("lType").onchange = syncType;
   $("labelForm").addEventListener("submit", submit);
 }
-function syncType() { const ch = $("lType").value === "choice"; $("lOptsL").hidden = !ch; $("lYesL").hidden = ch; $("lNoL").hidden = ch; }
+function syncType() { const ch = $("lType").value === "choice"; $("lOptsL").hidden = !ch; $("lMultiL").hidden = !ch; $("lYesL").hidden = ch; $("lNoL").hidden = ch; }
 
 // Opens the dialog on label L, or on a new label when L is null. done(L) runs after a save.
 export function openLabelDlg(L, done = () => {}) {
@@ -36,6 +37,7 @@ export function openLabelDlg(L, done = () => {}) {
   $("lName").value = L?.name ?? ""; $("lType").value = L?.type ?? "noul"; $("lInstr").value = L?.instructions ?? "";
   $("lYes").value = L?.type === "noul" ? L.criteria.true : ""; $("lNo").value = L?.type === "noul" ? L.criteria.false : "";
   $("lOpts").value = L?.type === "choice" ? Object.entries(L.criteria).map(([k, v]) => `${k}: ${v}`).join("\n") : "";
+  $("lMulti").checked = !!L?.multi;
   $("lGate").innerHTML = `<option value="">nothing</option>` + labels.filter((x) => x.type === "noul" && x !== L).map((x) => `<option value="${esc(x.id)}" ${L?.gatedBy === x.id ? "selected" : ""}>${esc(x.name)}</option>`).join("");
   $("lType").disabled = !!L?.cases.length;   // the answers already given name these options
   $("lErr").textContent = ""; syncType(); dlg.showModal();
@@ -52,20 +54,21 @@ function submit(e) {
       criteria = {};
       for (const line of $("lOpts").value.split("\n")) { const i = line.indexOf(":"); const k = (i > 0 ? line.slice(0, i) : line).trim().toLowerCase().replace(/[^\w-]/g, "_"); if (k) criteria[k] = (i > 0 ? line.slice(i + 1) : line).trim() || k; }
       if (Object.keys(criteria).length < 2) throw new Error("A choice needs at least two options.");
-      if (editing?.cases.length) { const used = new Set(editing.cases.map((c) => c.gold[editing.id])); const gone = [...used].filter((o) => !(o in criteria)); if (gone.length) throw new Error(`Posts are answered ${gone.join(", ")}; keep those options.`); }
+      if (editing?.cases.length) { const used = new Set(editing.cases.flatMap((c) => goldOf(editing, c))); const gone = [...used].filter((o) => !(o in criteria)); if (gone.length) throw new Error(`Posts are answered ${gone.join(", ")}; keep those options.`); }
     }
-    const gatedBy = $("lGate").value || undefined;
+    const gatedBy = $("lGate").value || undefined, multi = type === "choice" && $("lMulti").checked;
+    if (editing?.multi && !multi && editing.cases.some((c) => goldOf(editing, c).length > 1)) throw new Error("Some posts are answered with more than one option; keep \"more than one option\" ticked.");
     let L = editing;
     if (L) {
       const changed = L.instructions !== instructions || JSON.stringify(L.criteria) !== JSON.stringify(criteria);
-      Object.assign(L, { name, instructions, criteria, gatedBy });
+      Object.assign(L, { name, instructions, criteria, gatedBy, multi });
       if (changed && L.spike) L.newSince = Math.max(L.newSince, settings.every);   // the wording is part of the input: retrain
       store.put(L);
       if (changed && trainable(L).ok) queueTrain(L);
     } else {
       let id = name.toLowerCase().replace(/[^\w]+/g, "_").replace(/^_|_$/g, "") || "label";
       while (byId(id)) id += "_";
-      L = newLabel({ id, name, type, instructions, criteria, gatedBy });
+      L = newLabel({ id, name, type, multi, instructions, criteria, gatedBy });
       labels.push(L); store.put(L); setSetting("active", id);
     }
     onDone(L);

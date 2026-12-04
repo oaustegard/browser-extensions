@@ -2,7 +2,7 @@
 // those) drawn as discs of dots, colored by a label. You answer posts here as in the sidebar, the label
 // retrains in the background, and the map recolors. Labels are the same ones the sidebar uses (core.js).
 import {
-  hooks, LOG, settings, setSetting, store, labels, byId, optNames, optText, optKey, loadLabels,
+  hooks, LOG, settings, setSetting, store, labels, byId, optNames, optText, optKey, optOfKey, isMulti, goldOf, picks, scoreText, loadLabels,
   stateOf, xrpc, didOf, ML, loadModel, scoreRecs, answer, trainable, uncertainty, T, queueTrain,
   labelStatus, logHead, esc, pct,
 } from "./core.js";
@@ -28,8 +28,8 @@ hooks.trained = () => { $("trainbar").firstElementChild.style.width = "0"; hooks
 // ---------- state ----------
 let G = null;              // { root, nodes, convs, byHub, t0, hEnd, at, stats }
 let colorId = settings.mapColor, breakId = settings.mapBreak ?? "";
-let gold = new Map();      // uri -> the answer to the color label
-let goldB = new Map();     // uri -> the answer to the breakdown label
+let gold = new Map();      // uri -> the options of your answer to the color label
+let goldB = new Map();     // uri -> the options of your answer to the breakdown label
 let sel = -1, hover = -1, selConv = null;
 let filter = null;         // { a: option of the color label, b?: option of the breakdown label }
 let matches = null;        // Set of node indices that match the search, or null
@@ -47,19 +47,27 @@ function shownOf(L) {
 }
 function rebuildGold() {
   const L = colorL(), B = breakL();
-  gold = new Map((L?.cases ?? []).map((c) => [c.id, c.gold[L.id]]));
-  goldB = new Map((B?.cases ?? []).map((c) => [c.id, c.gold[B.id]]));
+  gold = new Map((L?.cases ?? []).map((c) => [c.id, goldOf(L, c)]));
+  goldB = new Map((B?.cases ?? []).map((c) => [c.id, goldOf(B, c)]));
 }
-// The class a post falls in for a label: an option (your answer first, else the spike's top answer),
-// "pending" (not scored yet), "none" (no text) or "hidden" (an account that hides from logged-out visitors).
+// The options a post has for a label: your answer first, else what the spike picks. On a multi label
+// (Topic) there can be several; none when the post is not scored, has no text or is hidden.
+function optsOf(n, L, g = gold) {
+  if (!L || !n.state || hidden(n)) return [];
+  const a = g.get(n.uri);
+  if (a?.length) return a;
+  const r = n.res[L.id];
+  return r && r.v === L.ver ? picks(L, r) : [];
+}
+// The class a post falls in for a label: an option (the first of its options that is colored, else its
+// first), "pending" (not scored yet), "none" (no text) or "hidden" (an account that hides from logged-out visitors).
 function classOf(n, L, g = gold) {
   if (!n.state) return "none";
   if (hidden(n)) return "hidden";
-  if (!L) return "pending";
-  const a = g.get(n.uri);
-  if (a) return a;
-  const r = n.res[L.id];
-  return r && r.v === L.ver ? r.top : "pending";
+  const os = optsOf(n, L, g);
+  if (os.length < 2) return os[0] ?? "pending";
+  const shown = shownOf(L);
+  return os.find((o) => shown.includes(o)) ?? os[0];
 }
 
 // ---------- colors ----------
@@ -224,8 +232,8 @@ function convAt(sx, sy) {
 const drawn = (n) => (n.t - G.t0) / HOUR <= cut;
 const lit = (n) => (!matches || matches.has(n.i)) && (!filter || passes(n));
 function passes(n) {
-  if (classOf(n, colorL()) !== filter.a) return false;
-  return filter.b === undefined || classOf(n, breakL(), goldB) === filter.b;
+  if (!optsOf(n, colorL()).includes(filter.a)) return false;
+  return filter.b === undefined || optsOf(n, breakL(), goldB).includes(filter.b);
 }
 
 let raf = 0;
@@ -247,17 +255,20 @@ function draw() {
   }
   ctx.fill();
   // dots, batched by style
-  const fills = new Map(), hollows = [], rings = [];
+  const fills = new Map(), hollows = [], rings = [], splits = [], shown = shownOf(L), multi = isMulti(L);
   for (const n of G.nodes) {
     if (!drawn(n)) continue;
     const [x, y] = toScreen(n.x, n.y), r = Math.max(0.9, n.r * s * 0.85);
     if (x + r < 0 || x - r > W || y + r < 0 || y - r > H) continue;
     const cls = classOf(n, L), col = colorOf(L, cls), on = lit(n);
     if (!col) { hollows.push([x, y, r, on]); continue; }
+    if (gold.has(n.uri) && on) rings.push([x, y, r]);
+    // a post with two or three colored options: a dot split between their colors
+    const sh = multi ? shown.filter((o) => optsOf(n, L).includes(o)) : [];
+    if (sh.length > 1) { splits.push([x, y, r, on, sh.map((o) => PAL.s[shown.indexOf(o)])]); continue; }
     const key = col + (on ? "" : "|dim");
     if (!fills.has(key)) fills.set(key, []);
     fills.get(key).push(x, y, r);
-    if (gold.has(n.uri) && on) rings.push([x, y, r]);
   }
   for (const [key, a] of fills) {
     const [col, dim] = key.split("|");
@@ -266,6 +277,13 @@ function draw() {
     ctx.beginPath();
     for (let i = 0; i < a.length; i += 3) { ctx.moveTo(a[i] + a[i + 2], a[i + 1]); ctx.arc(a[i], a[i + 1], a[i + 2], 0, 2 * Math.PI); }
     ctx.fill();
+  }
+  for (const [x, y, r, on, cols] of splits) {
+    ctx.globalAlpha = on ? 1 : 0.13;
+    cols.forEach((col, j) => {
+      const a0 = -Math.PI / 2 + (2 * Math.PI * j) / cols.length, a1 = a0 + (2 * Math.PI) / cols.length;
+      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r, a0, a1); ctx.closePath(); ctx.fill();
+    });
   }
   ctx.globalAlpha = 1;
   ctx.lineWidth = 1;
@@ -337,8 +355,8 @@ $("fit").onclick = fit;
 
 const tip = $("tip");
 function showTip(n, cx, cy) {
-  const L = colorL(), cls = classOf(n, L);
-  const lab = !L || ["pending", "none", "hidden"].includes(cls) ? "" : `<div>${esc(L.name)}: ${esc(optText(L, cls))}${gold.has(n.uri) ? " (your answer)" : n.res[L.id] ? ` ${pct(n.res[L.id].conf)}` : ""}</div>`;
+  const L = colorL(), os = optsOf(n, L);
+  const lab = !os.length ? "" : `<div>${esc(L.name)}: ${gold.has(n.uri) ? esc(os.map((o) => optText(L, o)).join(" + ")) + " (your answer)" : esc(scoreText(L, n.res[L.id]))}</div>`;
   tip.innerHTML = `<div class="h">@${esc(n.handle)} · ${when(n)} · ${fmtN(n.likes)} likes</div><div class="x">${hidden(n) ? "<i>Hidden: the account limits its posts to logged-in users.</i>" : esc(n.state || "(no text)")}</div>${lab}`;
   tip.hidden = false;
   const w = tip.offsetWidth, h = tip.offsetHeight;
@@ -383,10 +401,10 @@ function renderCard() {
     const r = n.res[L.id], scored = r && r.v === L.ver, g = gold.get(n.uri), c = L.cases.find((x) => x.id === n.uri);
     opts = `<p class="q">${esc(L.instructions)}</p>` + optNames(L).map((o, i) => {
       const pr = scored ? r.probs[o] : null;
-      return `<button class="opt${g === o ? " on" : ""}" data-o="${esc(o)}" title="${esc(L.criteria[o])}">${pr != null ? `<span class="fill" style="width:${(100 * pr).toFixed(1)}%"></span>` : ""}<span class="name">${esc(optText(L, o))}</span><span class="p">${pr != null ? pct(pr) : ""}</span><kbd>${esc(optKey(L, o, i))}</kbd></button>`;
-    }).join("") + `<div class="foot">${g ? `<button data-o="" title="x">Clear</button>${c?.split === "test" ? "<span>held out: this answer measures the label</span>" : ""}` : L.spike && !scored ? "<span>scoring…</span>" : ""}</div>`;
+      return `<button class="opt${g?.includes(o) ? " on" : ""}" data-o="${esc(o)}" title="${esc(L.criteria[o])}">${pr != null ? `<span class="fill" style="width:${(100 * pr).toFixed(1)}%"></span>` : ""}<span class="name">${esc(optText(L, o))}</span><span class="p">${pr != null ? pct(pr) : ""}</span>${optKey(L, o, i) ? `<kbd>${esc(optKey(L, o, i))}</kbd>` : ""}</button>`;
+    }).join("") + `<div class="foot">${g ? `<button data-o="" title="x">Clear</button>${c?.split === "test" ? "<span>held out: this answer measures the label</span>" : ""}` : L.spike && !scored ? "<span>scoring…</span>" : ""}${isMulti(L) ? `<span>Pick every option that fits, then <kbd>u</kbd> for the next post.</span>` : ""}</div>`;
   }
-  const chips = labels.filter((x) => x !== L && x.spike && n.res[x.id]?.v === x.ver).map((x) => `<span class="chip" title="${esc(x.name)}">${esc(x.name)}: ${esc(optText(x, n.res[x.id].top))} ${pct(n.res[x.id].conf)}</span>`).join("");
+  const chips = labels.filter((x) => x !== L && x.spike && n.res[x.id]?.v === x.ver).map((x) => `<span class="chip" title="${esc(x.name)}">${esc(x.name)}: ${esc(scoreText(x, n.res[x.id]))}</span>`).join("");
   const handle = hidden(n) ? "an account that hides from logged-out visitors" : `@${esc(n.handle)}${n.name ? ` · ${esc(n.name)}` : ""}`;
   const link = hidden(n) ? "" : `<a href="https://bsky.app/profile/${esc(n.did)}/post/${esc(n.uri.split("/").pop())}" target="_blank" rel="noopener">open</a>`;
   $("card").innerHTML = `<div class="who"><span>${handle}</span><span>${when(n)}</span><span>${fmtN(n.likes)} likes</span>${link}</div>
@@ -406,7 +424,7 @@ function answerSel(o) {
   const L = colorL(), n = G?.nodes[sel];
   if (!L || !n || !answerable(n)) return;
   answer(L, n, o);
-  if (o) nextToAnswer();
+  if (o && !isMulti(L)) nextToAnswer();   // a multi label waits for more options; u moves on
 }
 // The next post to answer: the one the label is least sure about, among the posts drawn (and matching the
 // search or filter, when one is set). Before the label has a spike, a random one.
@@ -467,21 +485,23 @@ $("copyLog").onclick = async () => {
   catch { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text])); a.download = "sky-labeler-map-log.txt"; a.click(); $("logNote").textContent = "Saved as a file."; }
 };
 
-// counts per class, over the posts drawn
-function counts(L, g, field = null) {
-  const out = new Map();
+// counts per option over the posts drawn (a post counts under each of its options), and of the posts
+// with no option, per class; labelled is the number of posts with an option
+function counts(L, g) {
+  const m = new Map(), add = (k) => m.set(k, (m.get(k) ?? 0) + 1);
+  let labelled = 0;
   for (const n of G.nodes) {
     if (!drawn(n)) continue;
-    const k = classOf(n, L, g);
-    out.set(k, (out.get(k) ?? 0) + 1);
+    const os = optsOf(n, L, g);
+    if (os.length) { labelled++; for (const o of os) add(o); } else add(classOf(n, L, g));
   }
-  return out;
+  return { m, labelled };
 }
 function renderLegend() {
   const L = colorL();
   if (!G || !L) { $("legend").innerHTML = ""; return; }
-  const c = counts(L, gold), shown = shownOf(L);
-  const opts = optNames(L), labelled = opts.reduce((s, o) => s + (c.get(o) ?? 0), 0);
+  const { m: c, labelled } = counts(L, gold), shown = shownOf(L);
+  const opts = optNames(L);
   const row = (o) => {
     const i = shown.indexOf(o), col = L.type === "noul" ? (o === "true" ? PAL.s[0] : PAL.other) : i >= 0 ? PAL.s[i] : PAL.other;
     const box = L.type === "noul" ? "<span></span>" : `<input type="checkbox" data-pick="${esc(o)}" ${i >= 0 ? "checked" : ""} ${i < 0 && shown.length >= MAX_SHOWN ? `disabled title="Three colors at most, so they stay tellable apart: untick one first"` : 'title="Color this option on the map"'}>`;
@@ -491,7 +511,7 @@ function renderLegend() {
   $("legend").innerHTML = opts.map(row).join("") +
     `<div class="leg" style="cursor:default"><span></span><span class="sw" style="background:${PAL.pending}"></span><span>${L.spike ? "not scored yet" : "not trained yet"}${none ? `, or no text (${fmtN(none)})` : ""}</span><span class="n">${fmtN(pend + none)}</span><span></span></div>` +
     (hid ? `<div class="leg" style="cursor:default"><span></span><span class="sw hollow"></span><span>hidden account</span><span class="n">${fmtN(hid)}</span><span></span></div>` : "") +
-    `<p class="leg-note">A ring marks a post you answered; its color is your answer. Percentages are of the labelled posts${cut < Infinity ? " shown up to the time picked below the map" : ""}.${L.type === "choice" && opts.length > MAX_SHOWN ? " Tick up to three options to color." : ""}</p>`;
+    `<p class="leg-note">A ring marks a post you answered; its color is your answer. Percentages are of the labelled posts${cut < Infinity ? " shown up to the time picked below the map" : ""}.${isMulti(L) ? " A post can have more than one option, so they add up to more than 100%; a dot with two colored options is split between them." : ""}${L.type === "choice" && opts.length > MAX_SHOWN ? " Tick up to three options to color." : ""}</p>`;
 }
 $("legend").addEventListener("click", (e) => {
   const L = colorL(); if (!L) return;
@@ -509,23 +529,23 @@ $("legend").addEventListener("click", (e) => {
 function renderBreakdown() {
   const L = colorL(), B = breakL();
   if (!G || !L || !B) { $("breakdown").innerHTML = B ? "" : `<p class="small muted">Pick a second label to count the posts of each of its options by the color label: a table of the map.</p>`; return; }
-  const aOpts = optNames(L), bOpts = optNames(B), m = new Map();
+  const aOpts = optNames(L), bOpts = optNames(B), m = new Map(), tot = new Map(), add = (M, k) => M.set(k, (M.get(k) ?? 0) + 1);
+  const flip = aOpts.length > bOpts.length;
   for (const n of G.nodes) {
     if (!drawn(n)) continue;
-    const a = classOf(n, L), b = classOf(n, B, goldB);
-    if (!aOpts.includes(a) || !bOpts.includes(b)) continue;
-    const k = a + "\u0000" + b;
-    m.set(k, (m.get(k) ?? 0) + 1);
+    const as = optsOf(n, L), bs = optsOf(n, B, goldB);
+    if (!as.length || !bs.length) continue;
+    for (const a of as) for (const b of bs) add(m, a + "\u0000" + b);
+    for (const r of flip ? as : bs) add(tot, r);   // a row's total counts each post once
   }
   const shown = shownOf(L), sw = (o) => { const i = shown.indexOf(o); return `<span class="sw" style="background:${L.type === "noul" ? (o === "true" ? PAL.s[0] : PAL.other) : i >= 0 ? PAL.s[i] : PAL.other}"></span>`; };
   // the label with more options runs down the side, so the table fits the panel
-  const flip = aOpts.length > bOpts.length;
   const [R, RO, C, CO] = flip ? [L, aOpts, B, bOpts] : [B, bOpts, L, aOpts];
   const cell = (r, c) => { const [a, b] = flip ? [r, c] : [c, r]; return [a, b, m.get(a + "\u0000" + b) ?? 0]; };
   const head = (X, o) => `${X === L ? sw(o) : ""}${esc(optText(X, o))}`;
   $("breakdown").innerHTML = `<table><tr><th>${esc(R.name)}</th>${CO.map((c) => `<th title="${esc(C.criteria[c])}">${head(C, c)}</th>`).join("")}<th>all</th></tr>` +
-    RO.map((r) => `<tr><td title="${esc(R.criteria[r])}">${head(R, r)}</td>${CO.map((c) => { const [a, b, v] = cell(r, c); return `<td class="c${filter?.a === a && filter?.b === b ? " on" : ""}" data-a="${esc(a)}" data-b="${esc(b)}">${fmtN(v)}</td>`; }).join("")}<td>${fmtN(CO.reduce((s, c) => s + cell(r, c)[2], 0))}</td></tr>`).join("") +
-    `</table><p class="small muted">Posts labelled by both. Columns: ${esc(C.name)}. Click a number to pick those posts out on the map.${B.spike ? "" : ` ${esc(B.name)} has no spike yet, so only your answers count.`}</p>`;
+    RO.map((r) => `<tr><td title="${esc(R.criteria[r])}">${head(R, r)}</td>${CO.map((c) => { const [a, b, v] = cell(r, c); return `<td class="c${filter?.a === a && filter?.b === b ? " on" : ""}" data-a="${esc(a)}" data-b="${esc(b)}">${fmtN(v)}</td>`; }).join("")}<td>${fmtN(tot.get(r) ?? 0)}</td></tr>`).join("") +
+    `</table><p class="small muted">Posts labelled by both. Columns: ${esc(C.name)}.${isMulti(L) || isMulti(B) ? " A post with more than one option counts under each." : ""} Click a number to pick those posts out on the map.${B.spike ? "" : ` ${esc(B.name)} has no spike yet, so only your answers count.`}</p>`;
 }
 $("breakdown").addEventListener("click", (e) => {
   const td = e.target.closest("td.c"); if (!td) return;
@@ -702,7 +722,7 @@ document.addEventListener("keydown", (e) => {
   if (k === "u") nextToAnswer();
   else if (k === "j" || k === "k") stepConv(k === "j" ? 1 : -1);
   else if ((k === "y" || k === "n") && L?.type === "noul") answerSel(k === "y" ? "true" : "false");
-  else if (/^[1-9]$/.test(k) && L?.type === "choice") { const o = optNames(L)[+k - 1]; if (o) answerSel(o); else used = false; }
+  else if (L?.type === "choice" && optOfKey(L, k)) answerSel(optOfKey(L, k));
   else if (k === "x") answerSel("");
   else if (k === "t") { if (L && trainable(L).ok) queueTrain(L); }
   else if (k === "[" || k === "]") { const i = labels.indexOf(L); colorId = labels[(i + (k === "]" ? 1 : -1) + labels.length) % labels.length].id; setSetting("mapColor", colorId); filter = null; hooks.labels(); }

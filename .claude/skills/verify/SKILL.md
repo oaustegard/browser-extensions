@@ -90,7 +90,8 @@ training is slow.
 Terms in the table: the *card* is the sidebar's panel for the post in focus;
 a *spike* is a label's trained LoRA adapter; *head-only* (the extension's
 "fast training" setting) trains just the final layer; Sentiment, Sarcasm,
-Shitpost and Topic are labels the extension starts with; a post's *ref* is `handle/rkey` from its URL.
+Shitpost and Topic are among the labels the extension starts with; a post *held out* is kept out of
+training to measure the spike; a post's *ref* is `handle/rkey` from its URL.
 
 | check | |
 |---|---|
@@ -102,11 +103,13 @@ Shitpost and Topic are labels the extension starts with; a post's *ref* is `hand
 | hide | `»` collapses the sidebar and hides the rows; the tab on the window's right edge brings both back |
 | theme | dark color scheme reaches the page rows and the sidebar |
 | reload | answers survive a page reload |
+| topic upgrade | a Topic label stored with the wording of version 0.2.0 (one topic per post, AI under tech) loads with the current 12 options, `ai` third (key `3`), `business` among them, and takes several topics a post |
 | thread | the open post of a thread gets its ref from the URL |
 | map | `m` on that post opens `map.html` in a new tab on the post's thread root, and the map paints its dots |
 | map answers | `1` in the map saves an answer to the label (the map and the sidebar share labels), the sidebar sees it, and the map moves to the next post to answer |
 | map tools | a search for the first post's author finds posts; a click on the timeline cuts the map to that time |
-| `--train` | 13 Shitpost answers train a head-only spike; posts get scores and the card shows percentages |
+| map multi | with Topic as the color label, `3` (ai) then `2` (news) answers a post with both without moving on, the legend counts it under both, and `2` again takes news back out, leaving ai |
+| `--train` | 13 Shitpost answers train a head-only spike; posts get scores and the card shows percentages. Then Topic answers on up to 14 unanswered posts, four of them with two topics, train Topic, and the posts held out from training get a score |
 
 Full LoRA training (the default when fast training is off) is not in the
 script, because it would add another 5 minutes or more. It was run once by
