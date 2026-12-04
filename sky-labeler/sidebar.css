@@ -71,5 +71,6 @@ dialog::backdrop { background: rgba(0, 0, 0, .35); }
 dialog h3 { margin: 0 0 4px; font-size: 15px; }
 dialog p { margin: 4px 0; }
 dialog label { display: block; margin: 7px 0 2px; font-size: 12px; }
+dialog label[hidden] { display: none; }
 dialog input[type=text], dialog textarea, dialog select { width: 100%; }
 dialog textarea { font: 12px/1.4 ui-monospace, monospace; }

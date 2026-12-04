@@ -68,7 +68,7 @@ and answer buttons under each post; you answer posts and each label trains on
 your answers.
 
 ```bash
-node .claude/skills/verify/sky-labeler.mjs            # about 30 s
+node .claude/skills/verify/sky-labeler.mjs            # about 35 s
 node .claude/skills/verify/sky-labeler.mjs --train    # adds head-only training and scoring, about 5 min
 ```
 
@@ -79,8 +79,9 @@ Sky Labeler finds posts in bsky.app's markup, which is the likeliest thing to
 break, so this script does not stub the site. It opens the live
 `https://bsky.app/` logged out (Discover), dismisses the sign-up splash, and
 needs the network: `bsky.app`, `public.api.bsky.app` (the Bluesky API the
-sidebar reads post text from), and with `--train` `austegard.com` for the
-model. A failure can therefore be Bluesky changing, not the extension. WebGPU
+sidebar reads post text from), `constellation.microcosm.blue` (the backlink
+index the thread map asks for replies), and with `--train` `austegard.com` for
+the model. A failure can therefore be Bluesky changing, not the extension. WebGPU
 runs on SwiftShader, Chromium's software GPU
 (`--enable-unsafe-webgpu --use-webgpu-adapter=swiftshader`), which is why
 training is slow.
@@ -100,6 +101,9 @@ layer; a post's *ref* is `handle/rkey` from its URL.
 | theme | dark color scheme reaches the page rows and the sidebar |
 | reload | answers survive a page reload |
 | thread | the open post of a thread gets its ref from the URL |
+| map | `m` on that post opens `map.html` in a new tab on the post's thread root, and the map paints its dots |
+| map answers | `1` in the map saves an answer to the shared label, the sidebar sees it, and the selection moves on |
+| map tools | a search for the first post's author finds posts; a click on the timeline cuts the map to that time |
 | `--train` | 13 Shitpost answers train a head-only spike; posts get scores and the card shows percentages |
 
 Full LoRA training (the default when fast training is off) is not in the

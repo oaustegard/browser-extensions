@@ -206,7 +206,7 @@
     if ((k === "y" || k === "n") && A?.type === "noul" && focusRef) { answer(focusRef, k === "y" ? "true" : "false"); return true; }
     if (/^[1-9]$/.test(k) && A?.type === "choice" && focusRef) { const o = A.opts[+k - 1]; if (!o) return false; answer(focusRef, o.o); return true; }
     if (k === "x" && focusRef) { answer(focusRef, ""); return true; }
-    if (["u", "t", "[", "]", "?"].includes(k)) { send({ t: "key", k }); return true; }
+    if (["u", "t", "m", "[", "]", "?"].includes(k)) { send({ t: "key", k }); return true; }
     return false;
   }
   addEventListener("keydown", (e) => {

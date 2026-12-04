@@ -106,6 +106,37 @@ try {
   const anchor = await until(() => page.evaluate((want) => { const it = [...document.querySelectorAll('[data-testid^="postThreadItem-by-"]')].find((e) => e.getAttribute('role') !== 'link'); return it?.querySelector('.skl-row')?.dataset.ref === want && want; }, want), 20000);
   check('a thread\'s open post is recognised', anchor === want, `${want}`);
 
+  // m on a post opens the thread map in a new tab; an answer given there reaches the sidebar
+  await until(() => S((want) => { const s = globalThis.__sky; const r = s.order.find((r) => r.toLowerCase() === want.toLowerCase()); if (r && s.posts.get(r)?.uri) { s.goto(r); return true; } }, want), 15000);
+  await page.waitForTimeout(500);
+  const rootUri = await S(() => { const p = globalThis.__sky.posts.get(globalThis.__sky.focus); return p?.root ?? p?.uri; });
+  const [mapPage] = await Promise.all([ctx.waitForEvent('page', { timeout: 15000 }).catch(() => null), page.keyboard.press('m')]);
+  const M = (fn, a) => mapPage.evaluate(fn, a);
+  const loaded = mapPage && await until(() => M(() => globalThis.__map?.G && { n: globalThis.__map.G.nodes.length, root: globalThis.__map.G.root, convs: globalThis.__map.G.convs.length }), 120000, 1000);
+  check('m opens the thread map on the post\'s thread', loaded?.n >= 1 && loaded.root === rootUri && /\/map\.html\?uri=/.test(mapPage.url()), `${T()} ${JSON.stringify(loaded)} ${rootUri}`);
+  if (loaded?.n >= 1) {
+    const drawnDots = await M(() => { const c = document.getElementById('map'), x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let k = 0; for (let i = 3; i < x.length; i += 16) if (x[i]) k++; return k; });
+    check('the map draws its dots', drawnDots > 50, `${drawnDots} painted samples`);
+    await M(() => globalThis.__map.settings.hideNoAuth = false);
+    const pick = await M(() => { const m = globalThis.__map, n = m.G.nodes.find((n) => n.state); m.select(n.i); return n.uri; });
+    await mapPage.keyboard.press('1');
+    const mapGold = await until(() => M((u) => globalThis.__map.labels().find((L) => L.id === globalThis.__map.colorId)?.cases.find((c) => c.id === u)?.gold, pick), 5000);
+    const color = await M(() => globalThis.__map.colorId);
+    const synced = await until(() => S(({ u, color }) => globalThis.__sky.labels().find((L) => L.id === color)?.cases.some((c) => c.id === u), { u: pick, color }), 8000);
+    check('an answer in the map is saved and reaches the sidebar', !!mapGold && !!synced, `${color} ${JSON.stringify(mapGold)} synced=${!!synced}`);
+    const moved = await M((u) => { const m = globalThis.__map; return m.sel >= 0 && m.G.nodes[m.sel].uri !== u; }, pick);
+    check('answering moves on to the next post to answer', !!moved || loaded.n < 3);
+    const q = await M(() => { const n = globalThis.__map.G.nodes[0]; return n.handle.slice(0, 6); });
+    await mapPage.fill('#search', q);
+    const found = await until(() => M(() => document.getElementById('searchN').textContent), 3000);
+    await mapPage.fill('#search', '');
+    const tl = await mapPage.locator('#tl').boundingBox();
+    await mapPage.mouse.click(tl.x + 3, tl.y + tl.height / 2);
+    const cut = await until(() => M(() => { const t = document.getElementById('tally').textContent; return /Up to the time picked/.test(t) && { cut: globalThis.__map.cut, tally: t }; }), 3000) || {};
+    await mapPage.keyboard.press('Escape');
+    check('search finds the first post\'s author and the timeline cuts the map', /found/.test(found ?? '') && cut.cut < Infinity, `${found}; ${JSON.stringify(cut)}`);
+  }
+
   if (TRAIN) {
     // head-only training on SwiftShader: about 1.5 min to train and 2 min for the first scores
     await page.goto('https://bsky.app/', { waitUntil: 'domcontentloaded' });

@@ -1,0 +1,360 @@
+// Sky Labeler's shared core: labels and answers (IndexedDB), the model on the GPU, scoring and training.
+// The sidebar (sidebar.js) and the thread map (map.js) both import it. Each page has its own copy of the
+// model; labels are shared through IndexedDB, and a BroadcastChannel tells the other pages when one changes.
+// A page plugs its UI in through `hooks`.
+
+export const EXP = "https://austegard.com/experiments/";          // model weights and library spikes (data)
+export const VENDOR = new URL("vendor/", import.meta.url).href;    // engine, trainer and tokenizer (code ships in the extension)
+export const API = "https://public.api.bsky.app/xrpc/";
+export const BASE = "base31";
+export const MODELS = EXP + "adapter-library/web/models/";
+const LIBRARY = ["workflows/agent_trace_observability", "workflows/customer_service", "workflows/invoice_processing",
+  "workflows/security_incidents", "everyday/transactions", "everyday/emails", "everyday/reviews"];
+const STARTERS = "https://austegard.com/bsky/sky-labeler/";
+export const LIMITS = { maxTokens: 4096, maxSeqs: 16, maxPos: 2048 };
+const LORA = { seqs: 16, rows: 16 * 512 };   // the WGSL trainer's buffer sizes; its option pool is seqs * 32
+export const MIN_TRAIN = 8;
+export const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+export const pct = (x) => (x == null ? "–" : Math.round(100 * x) + "%");
+
+// What a page does when the core has news. Pages replace these.
+export const hooks = {
+  env: (text) => {},                 // a one-line status of the model
+  error: (e) => console.error(e),
+  labels: () => {},                  // labels were added, removed, reloaded or answered
+  train: (L, t) => {},               // training progress: t = { L, phase, step, of, epoch }
+  trained: (L) => {},                // a training run ended (L.spike is new, or it failed)
+};
+
+// ---------- a log you can copy (the relay that austegard.com pages use needs that origin's token) ----------
+export const LOG = [];
+const t0 = performance.now();
+function log(level, ...a) {
+  const msg = a.map((x) => (x instanceof Error ? x.stack || x.message : typeof x === "string" ? x : JSON.stringify(x))).join(" ");
+  LOG.push(`${((performance.now() - t0) / 1000).toFixed(1)}s ${level} ${msg}`);
+  if (LOG.length > 500) LOG.shift();
+}
+for (const k of ["log", "warn", "error"]) { const f = console[k].bind(console); console[k] = (...a) => { log(k, ...a); f(...a); }; }
+addEventListener("error", (e) => log("uncaught", e.error ?? e.message));
+addEventListener("unhandledrejection", (e) => log("unhandled", e.reason));
+
+// ---------- the default labels (definitions only; they train from your answers) ----------
+export const TEMPLATES = [
+  { id: "sentiment", name: "Sentiment", type: "choice", gatedBy: "sarcasm",
+    instructions: "What feeling does the author of this Bluesky post express?",
+    criteria: { positive: "Happy, pleased, excited, grateful or approving.", negative: "Angry, sad, worried, annoyed or disapproving.",
+      neutral: "No clear feeling: information, a question or a plain statement.", mixed: "Both clearly positive and clearly negative feelings." } },
+  { id: "sarcasm", name: "Sarcasm", type: "noul", instructions: "Is this Bluesky post sarcastic or ironic?",
+    criteria: { true: "The post is sarcastic or ironic: it means something different from, often the opposite of, what it literally says.", false: "The post means what it says." } },
+  { id: "shitpost", name: "Shitpost", type: "noul", instructions: "Is this Bluesky post a shitpost?",
+    criteria: { true: "A shitpost: deliberately absurd, silly or low-effort, posted for laughs rather than to inform or argue.", false: "Not a shitpost: the post means to inform, argue, share or connect." } },
+  { id: "topic", name: "Topic", type: "choice", instructions: "What is this Bluesky post mainly about?",
+    criteria: { politics: "Politics, government, elections, policy or activism.", news: "Current events, disasters, crime or business that are not mainly political.",
+      tech: "Software, AI, gadgets or the internet.", science: "Science, medicine, nature, space or research.",
+      culture: "Books, film, TV, music, games, art or fandom.", sports: "Sports, fitness or the outdoors.",
+      personal: "The author's own life: family, work, health, pets, food or a day out.", humor: "Jokes, memes or wordplay with no other main subject.",
+      bluesky: "Bluesky itself, other social media, or the people on it.", other: "None of the above." } },
+  { id: "ragebait", name: "Rage bait", type: "noul", instructions: "Is this Bluesky post rage bait?",
+    criteria: { true: "Rage bait: written to provoke outrage or pile-ons, by exaggerating, misrepresenting or picking a fight.", false: "Not rage bait, even if it is angry or critical." } },
+];
+
+// ---------- storage: IndexedDB for labels (spikes are binary), localStorage for settings ----------
+export const store = {
+  _db: null,
+  async open() {
+    if (this._db !== null) return this._db;
+    this._db = await new Promise((res) => {
+      try {
+        const r = indexedDB.open("sky-labeler", 1);
+        r.onupgradeneeded = () => { r.result.createObjectStore("labels", { keyPath: "id" }); r.result.createObjectStore("kv"); };
+        r.onsuccess = () => res(r.result); r.onerror = () => res(false);
+      } catch { res(false); }
+    });
+    return this._db;
+  },
+  async req(name, mode, fn) {
+    const db = await this.open();
+    if (!db) return undefined;
+    return new Promise((res, rej) => { const t = db.transaction(name, mode), r = fn(t.objectStore(name)); t.oncomplete = () => res(r?.result); t.onerror = () => rej(t.error); });
+  },
+  all: () => store.req("labels", "readonly", (s) => s.getAll()),
+  get: (id) => store.req("labels", "readonly", (s) => s.get(id)),
+  put: (L) => store.req("labels", "readwrite", (s) => s.put(L)).then(() => bc.postMessage({ t: "label", id: L.id })).catch((e) => hooks.error(e)),
+  del: (id) => store.req("labels", "readwrite", (s) => s.delete(id)).then(() => bc.postMessage({ t: "del", id })),
+  kvGet: (k) => store.req("kv", "readonly", (s) => s.get(k)),
+  kvPut: (k, v) => store.req("kv", "readwrite", (s) => s.put(v, k)).catch(() => {}),
+};
+// Settings are shared by every page of the extension. A page writes only the keys it changes, so two
+// open pages do not undo each other's settings.
+const SETTINGS_KEY = "sky-labeler/settings";
+export const settings = { every: 16, epochs: 10, showOff: false, toUnsure: false, fast: false, active: "sentiment", hideNoAuth: true };
+const readSettings = () => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); } catch { return {}; } };
+Object.assign(settings, readSettings());
+export function setSetting(k, v) {
+  settings[k] = v;
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ ...readSettings(), [k]: v })); } catch { /* storage blocked */ }
+}
+
+// Every open page has its own copy of the labels. When one saves a label, the others reload it.
+const bc = new BroadcastChannel("sky-labeler");
+bc.onmessage = async ({ data }) => {
+  const i = labels.findIndex((L) => L.id === data.id);
+  if (data.t === "del") { if (i >= 0) labels.splice(i, 1); }
+  else {
+    const L = await store.get(data.id).catch(() => null);
+    if (!L || (i >= 0 && T.training?.L === labels[i])) return;   // mid-training here: this page's copy wins
+    if (i >= 0) labels.splice(i, 1, L); else labels.push(L);
+    if (ML.M) ML.M.current = null;
+  }
+  hooks.labels();
+};
+
+// ---------- labels ----------
+export const labels = [];   // [{ id, name, type, instructions, criteria, gatedBy, cases: [{ id, state, gold, split? }], spike, ver, stats, newSince }]
+export const byId = (id) => labels.find((L) => L.id === id);
+export const qOf = (L) => ({ type: L.type, instructions: L.instructions, criteria: L.criteria });
+export const optNames = (L) => (L.type === "noul" ? ["true", "false"] : Object.keys(L.criteria));
+export const optText = (L, o) => (L.type === "noul" ? (o === "true" ? "yes" : "no") : o);
+export const optKey = (L, o, i) => (L.type === "noul" ? (o === "true" ? "y" : "n") : String(i + 1));
+export const nextPos = () => labels.reduce((m, L) => Math.max(m, L.pos ?? 0), -1) + 1;
+export function newLabel(t) { return { ...structuredClone(t), cases: [], spike: null, ver: 0, stats: null, newSince: 0, nAdded: 0, pos: nextPos() }; }
+
+// Loads the labels from IndexedDB; on first use, the templates and any starter spikes.
+export async function loadLabels() {
+  labels.length = 0;
+  labels.push(...((await store.all().catch(() => null)) ?? []));
+  if (!labels.length) {
+    for (const t of TEMPLATES) labels.push(newLabel(t));
+    // starter spikes published next to the web page, when there are any
+    const starters = await fetch(STARTERS + "starters.json").then((r) => (r.ok ? r.json() : [])).catch(() => []);
+    for (const f of starters) { try { await importLabel(await fetch(STARTERS + f).then((r) => r.json())); } catch (e) { console.warn("starter", f, e); } }
+    for (const L of labels) store.put(L);
+  }
+  for (const L of labels) { L.ver ??= 0; L.newSince ??= 0; L.nAdded ??= L.cases.length; }
+  labels.sort((a, b) => (a.pos ?? 0) - (b.pos ?? 0));   // IndexedDB returns them by id
+  return labels;
+}
+
+// ---------- Bluesky ----------
+// The text the model reads: the post, image and video alt text, a link card, and a quoted post. Built the
+// same way on the web page, in the sidebar and in the map, so an answer given in one is the same case in all.
+export function stateOf(post) {
+  const r = post.record ?? {}, e = post.embed;
+  let s = (r.text ?? "").trim();
+  const media = e?.$type === "app.bsky.embed.recordWithMedia#view" ? e.media : e;
+  for (const im of media?.images ?? []) s += `\n[image${im.alt ? ": " + im.alt : ""}]`;
+  if (media?.$type === "app.bsky.embed.video#view") s += `\n[video${media.alt ? ": " + media.alt : ""}]`;
+  if (media?.external) s += `\n[link: ${media.external.title || media.external.uri}${media.external.description ? " - " + media.external.description : ""}]`;
+  const q = e?.$type === "app.bsky.embed.recordWithMedia#view" ? e.record?.record : e?.$type === "app.bsky.embed.record#view" ? e.record : null;
+  if (q?.value?.text) s += `\n[quoting @${q.author?.handle ?? "someone"}: ${q.value.text}]`;
+  return s.trim().slice(0, 1500);
+}
+
+export async function xrpc(m, params, { signal } = {}) {
+  const u = new URL(API + m);
+  for (const [k, v] of Object.entries(params)) for (const x of [v].flat()) if (x != null) u.searchParams.append(k, x);
+  const r = await fetch(u, { signal });
+  if (!r.ok) {
+    let msg = ""; try { msg = (await r.json()).message ?? ""; } catch { /* not JSON */ }
+    const e = new Error(`${m}: HTTP ${r.status} ${msg}`.trim()); e.status = r.status; throw e;
+  }
+  return r.json();
+}
+const dids = new Map();
+export async function didOf(h) {
+  if (h.startsWith("did:")) return h;
+  if (!dids.has(h)) dids.set(h, xrpc("com.atproto.identity.resolveHandle", { handle: h }).then((r) => r.did).catch(() => null));
+  return dids.get(h);
+}
+
+// ---------- the model: engine for scoring, trainer for training, both on one GPU device ----------
+// ML.C is creator.js, ML.Bk backends.js, ML.M the loaded base { manifest, weights, tok, device, engine }
+export const ML = { C: null, Bk: null, M: null, err: null, p: null };
+export function loadModel() {
+  return ML.p ??= (async () => {
+    if (!navigator.gpu) throw new Error("This browser has no WebGPU, so posts are not scored and labels cannot train here. You can still answer; the answers are kept.");
+    hooks.env("Loading the 11 MB model…");
+    [ML.C, ML.Bk] = await Promise.all([import(VENDOR + "decider-lora-creator/web/creator.js"), import(VENDOR + "decider-lora-creator/web/backends.js")]);
+    const [{ SpikeEngine }, tokMod] = await Promise.all([import(VENDOR + "adapter-library/web/engine.js"), import(VENDOR + "tokenizers/tokenizers.mjs")]);
+    const b = MODELS + BASE + "/";
+    const [manifest, weights, tok] = await Promise.all([fetch(b + "manifest.json").then((r) => r.json()),
+      fetch(b + "weights.bin").then((r) => r.arrayBuffer()), ML.C.loadTokenizer(b + "tokenizer.json", tokMod)]);
+    const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
+    if (!adapter) throw new Error("No WebGPU adapter is available on this device.");
+    const device = await adapter.requestDevice({ requiredLimits: { maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize, maxBufferSize: adapter.limits.maxBufferSize } });
+    device.lost.then((i) => { ML.err = new Error(`The GPU device was lost (${i.message}). Reload the page; your labels are kept.`); hooks.error(ML.err); });
+    const engine = await SpikeEngine.create(device, manifest, weights.slice(0), LIMITS);
+    ML.M = { manifest, weights, tok, device, engine, current: null, info: adapter.info };
+    hooks.env(`Model on ${adapter.info?.vendor || "GPU"} ${adapter.info?.architecture || ""}`.trim());
+    console.log("model loaded", adapter.info?.vendor, adapter.info?.architecture, adapter.info?.description);
+    return ML.M;
+  })().catch((e) => { ML.err = e; hooks.env("No model"); hooks.error(e); throw e; });
+}
+
+export function batches(seqs) {
+  const out = []; let cur = [], tk = 0, ps = 0;
+  for (const s of seqs) {
+    if (cur.length && (tk + s.ids.length > LIMITS.maxTokens || cur.length >= LIMITS.maxSeqs || ps + s.pos.length > LIMITS.maxPos)) { out.push(cur); cur = []; tk = 0; ps = 0; }
+    cur.push(s); tk += s.ids.length; ps += s.pos.length;
+  }
+  if (cur.length) out.push(cur);
+  return out;
+}
+// Scores records ({ state, res }) with a label's spike; each gets res[L.id] = { v, probs, top, conf }.
+export async function scoreRecs(L, recs) {
+  const { C, M } = ML;
+  const q = qOf(L), opts = C.optionsOf(q), names = opts.map(([o]) => o), T = L.spike.sm.temps?.[L.type] ?? 1, ver = L.ver;
+  if (M.current !== `${L.id}#${ver}`) { M.engine.setSpike(L.spike.sm, L.spike.bytes); M.current = `${L.id}#${ver}`; }
+  const seqs = recs.map((rec) => ({ rec, ...M.tok.build(L.type, L.instructions, opts, rec.state) }));
+  for (const b of batches(seqs)) {
+    const z = await M.engine.score(b);
+    b.forEach((s, i) => {
+      const p = C.softmax(z[i], T), top = p.indexOf(Math.max(...p));
+      s.rec.res[L.id] = { v: ver, probs: Object.fromEntries(names.map((o, j) => [o, p[j]])), top: names[top], conf: p[top] };
+    });
+  }
+}
+
+// ---------- answers ----------
+export const caseOf = (L, p) => (p?.uri ? L.cases.find((x) => x.id === p.uri) : undefined);
+// Records (or with o empty, clears) the answer o to label L for post p ({ uri, state }), and queues
+// training when enough new answers have come in.
+export function answer(L, p, o) {
+  if (!L || !p?.state || !p.uri) return;
+  let c = caseOf(L, p);
+  if (!o) { if (c) L.cases.splice(L.cases.indexOf(c), 1); }
+  else if (c) { if (c.gold[L.id] !== o) { c.gold[L.id] = o; L.newSince++; } }
+  else {
+    c = { id: p.uri, state: p.state, gold: { [L.id]: o } };
+    if (L.nAdded % 5 === 4) c.split = "test";   // every fifth answer is held out to measure the spike
+    L.nAdded++; L.newSince++;
+    L.cases.push(c);
+  }
+  store.put(L);
+  hooks.labels();
+  if (L.newSince >= settings.every && trainable(L).ok) queueTrain(L);
+}
+export function trainable(L) {
+  const tr = L.cases.filter((c) => c.split !== "test");
+  const kinds = new Set(tr.map((c) => c.gold[L.id]));
+  if (tr.length < MIN_TRAIN) return { ok: false, why: `${MIN_TRAIN - tr.length} more to train` };
+  if (kinds.size < 2) return { ok: false, why: "needs at least two different answers" };
+  return { ok: true };
+}
+// 0 when the spike is sure, 1 when it is torn; -1 for no score.
+export function uncertainty(L, r) {
+  if (!r) return -1;
+  if (L.type === "noul") return 1 - Math.abs(2 * r.probs.true - 1);
+  return 1 - r.conf;
+}
+
+// ---------- training ----------
+export const T = { training: null, stop: false, queue: [] };
+export function queueTrain(L) { if (T.training?.L !== L && !T.queue.includes(L)) T.queue.push(L); if (!T.training) nextTrain(); hooks.labels(); }
+async function libraryStart() {
+  const { C, Bk } = ML;
+  const cached = await store.kvGet("libstart").catch(() => null);
+  if (cached?.sm && cached?.bytes) return cached;
+  const sp = await Promise.all(LIBRARY.map(async (k) => {
+    const [set, id] = k.split("/"), base = `${MODELS}${set}/spikes/${id}`;
+    const [sm, b] = await Promise.all([fetch(base + ".json").then((r) => r.json()), fetch(base + ".bin").then((r) => r.arrayBuffer())]);
+    return C.unpackSpike(sm, new Uint8Array(b));
+  }));
+  const merged = Bk.truncateRank(C.mergeSpikes(sp), 8);
+  const start = C.packSpike(merged, { id: "library-merge", from: LIBRARY });
+  store.kvPut("libstart", start);
+  return start;
+}
+let trainer = null, headTrainer = null;
+async function nextTrain() {
+  const L = T.queue.shift();
+  if (!L) { T.training = null; hooks.labels(); return; }
+  const t = T.training = { L, step: 0, of: 1, epoch: 0 }; T.stop = false; hooks.labels();
+  try {
+    const phase = (x) => { t.phase = x; console.log("train:", L.id, x); hooks.train(L, t); };
+    phase("loading the model");
+    const M = await loadModel(), { C, Bk } = ML;
+    const t0 = performance.now();
+    phase("building the start spike");
+    const init = await libraryStart();
+    phase("loading the trainer");
+    const head = settings.fast;
+    let backend;
+    if (head) {
+      if (!headTrainer) headTrainer = await Bk.HeadBackend.create(M.device, M.manifest, M.weights.slice(0), { init });
+      else await headTrainer.loadSpike(init.sm, init.bytes);
+      backend = headTrainer;
+    } else {
+      if (!trainer) trainer = await Bk.LoraBackend.create(M.device, M.manifest, M.weights.slice(0), { module: VENDOR + "ettin-wgsl-train/web/train.js", init, pad: M.tok.pad, maxSeqs: LORA.seqs, maxRows: LORA.rows });
+      else await trainer.loadSpike(init.sm, init.bytes);
+      backend = trainer;
+    }
+    const decision = { id: L.id, description: L.name, questions: { [L.id]: qOf(L) } };
+    const sp = C.splitCases(C.normalizeCases(L.cases), { valFrac: 0.15, seed: 0 });
+    const ex = (cs) => C.examples(decision, cs, M.tok.build);
+    const data = { train: ex(sp.train), val: ex(sp.val), test: ex(sp.test) };
+    const nNew = L.newSince; L.newSince = 0;
+    const all = [...data.train, ...data.val, ...data.test];
+    if (head) await backend.warm(all, (d, n) => phase(`encoding ${d} of ${n} posts`));   // once per post; later runs reuse it
+    // The LoRA trainer takes each minibatch whole, padded to its longest post, so a long question
+    // (Topic: 10 options) overflows 16 rows of 512. Size the minibatch to the longest example instead.
+    const bs = head ? 16 : Math.max(1, Math.min(LORA.seqs,
+      Math.floor(LORA.rows / Math.max(...all.map((x) => x.ids.length))),
+      Math.floor(LORA.seqs * 32 / Math.max(...all.map((x) => x.pos.length)))));
+    phase("training");
+    let res = await C.train(backend, data, { epochs: settings.epochs, lr: head ? 8e-4 : 5e-4, bs, seed: 0 }, (e) => {
+      if (e.kind === "step") { t.step = e.step; t.of = e.of; t.epoch = e.epoch; hooks.train(L, t); }
+    }, () => T.stop);
+    if (res.paused) res = await C.finishRun(backend, data, res.checkpoint);
+    if (T.stop && !res.spike) { L.newSince += nNew; throw new Error("Training stopped."); }
+    L.spike = { sm: { ...res.spike.sm, id: L.id, description: L.name, questions: decision.questions, base: BASE }, bytes: res.spike.bytes };
+    L.ver++;
+    L.stats = { test: res.test?.accuracy ?? null, nTest: res.test?.n ?? 0, prior: res.prior?.accuracy ?? null, val: res.val?.accuracy ?? null,
+      nTrain: data.train.length, nVal: data.val.length, bestEpoch: res.bestEpoch, mode: head ? "head only" : "LoRA", ms: Math.round(performance.now() - t0), at: Date.now() };
+    console.log("trained", L.id, JSON.stringify(L.stats), "bs", bs);
+    store.put(L);
+  } catch (e) { hooks.error(e); }
+  T.training = null;
+  hooks.trained(L);
+  nextTrain();
+}
+
+// A one-line account of a label's state, for the panel under the tabs.
+export function labelStatus(L) {
+  const t = trainable(L), s = L.stats, tr = T.training?.L === L ? T.training : null;
+  const nTest = L.cases.filter((c) => c.split === "test").length;
+  if (tr) return tr.step ? `Training: step ${tr.step} of ${tr.of}, epoch ${tr.epoch}.` : `Preparing to train: ${tr.phase ?? "waiting"}…`;
+  if (s) return `Held out: ${s.nTest ? `${pct(s.test)} right on ${s.nTest} posts, against ${pct(s.prior)} for always giving the most common answer` : "no held-out posts yet"}. Trained (${s.mode ?? "LoRA"}) on ${s.nTrain} in ${(s.ms / 1000).toFixed(0)} s. ${L.newSince} new since.`;
+  return t.ok ? `${L.cases.length} answered, ready to train.` : `${L.cases.length} answered (${nTest} held out), ${t.why}.`;
+}
+
+// ---------- export / import ----------
+function b64(u8) { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+export function download(name, text) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+export function exportLabel(L) {
+  const { spike, ...rest } = L;
+  download(`${L.id}.label.json`, JSON.stringify({ format: "sky-labeler-label", v: 1, label: rest, spike: spike ? { sm: spike.sm, bin: b64(spike.bytes) } : null }));
+}
+export function exportCases(L) {
+  download(`${L.id}.dataset.json`, JSON.stringify({ decision: { id: L.id, description: L.name, questions: { [L.id]: qOf(L) } }, cases: L.cases }, null, 1));
+}
+// Adds or replaces a label from an exported file. confirm(old) decides whether to replace an existing one.
+export async function importLabel(j, confirm = async () => true) {
+  if (j.format !== "sky-labeler-label" || !j.label?.id) throw new Error("That file is not a label exported from Sky Labeler.");
+  const L = { ...newLabel({}), ...j.label, spike: j.spike ? { sm: j.spike.sm, bytes: Uint8Array.from(atob(j.spike.bin), (c) => c.charCodeAt(0)) } : null };
+  const old = byId(L.id);
+  if (old && !await confirm(old)) return null;
+  L.pos = old?.pos ?? nextPos();
+  if (old) labels.splice(labels.indexOf(old), 1, L); else labels.push(L);
+  L.ver = (old?.ver ?? 0) + (L.ver ?? 0) + 1;
+  store.put(L);
+  return L;
+}
+
+// The header of a copied log: what a bug report needs to know about this browser and these labels.
+export function logHead() {
+  const M = ML.M;
+  return [`Sky Labeler ${chrome.runtime.getManifest().version}`, navigator.userAgent, `WebGPU: ${!!navigator.gpu}`,
+    M ? `GPU: ${M.info?.vendor} ${M.info?.architecture} ${M.info?.description ?? ""}` : "model not loaded",
+    `labels: ${labels.map((L) => `${L.id} ${L.cases.length} answers${L.spike ? ` spike v${L.ver}` : ""}`).join("; ")}`];
+}

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Thread map · Sky Labeler</title>
+<link rel="stylesheet" href="map.css">
+<script type="module" src="map.js"></script>
+</head>
+<body>
+<header>
+  <h1>Thread map</h1>
+  <form id="go" class="row"><input type="text" id="link" placeholder="Paste a Bluesky post link" spellcheck="false"><button>Map</button></form>
+  <span id="status" class="muted small"></span>
+  <button id="stopCrawl" hidden>Stop</button>
+  <button id="refresh" hidden title="Fetch the thread again from Bluesky">Refresh</button>
+  <span id="env" class="muted small"></span>
+</header>
+<div id="crawlbar"><div></div></div>
+
+<main id="app" hidden>
+  <aside id="left">
+    <section id="rootCard"></section>
+    <section>
+      <h2>Color by</h2>
+      <div class="row"><select id="colorBy"></select><button id="newLabel" title="A label for this thread, such as the sides of the argument">+ label</button></div>
+      <div id="labelState" class="small muted"></div>
+      <div class="row small" id="labelBtns">
+        <button id="trainNow" title="t">Train now</button>
+        <button id="stopTrain" hidden>Stop</button>
+        <button id="leastSure" title="u: the post the label is least sure about; before it trains, a random one">Next to answer</button>
+        <button id="editLabel">Edit</button>
+      </div>
+      <div id="trainbar"><div></div></div>
+      <div id="legend"></div>
+      <div id="scoreState" class="small muted"></div>
+    </section>
+    <section>
+      <h2>Break down by</h2>
+      <select id="breakBy"></select>
+      <div id="breakdown"></div>
+    </section>
+    <section class="small">
+      <label><input type="checkbox" id="showNoAuth"> show posts from accounts that hide them from logged-out visitors</label>
+      <p class="muted" id="noAuthNote"></p>
+      <div class="row"><button id="copyLog">Copy log</button><span id="logNote" class="muted"></span></div>
+    </section>
+  </aside>
+
+  <section id="center">
+    <div id="mapwrap">
+      <canvas id="map" tabindex="0" aria-label="Map of the conversation: one dot per post, one disc per conversation"></canvas>
+      <div id="tip" hidden></div>
+      <div id="mapTools" class="row small">
+        <input type="search" id="search" placeholder="Search handles and text  ( / )" spellcheck="false">
+        <span id="searchN" class="muted"></span>
+        <button id="fit" title="f">Reset view</button>
+      </div>
+      <div id="tally" class="small"></div>
+    </div>
+    <div id="timeline">
+      <div class="row small">
+        <button id="play" title="Space">Play</button>
+        <span id="tlRead" class="muted"></span>
+      </div>
+      <canvas id="tl" aria-label="Posts per period, stacked by the color label; click to show the map up to that time"></canvas>
+    </div>
+  </section>
+
+  <aside id="right">
+    <section id="card"><p class="muted small">Click a dot to read a post. Keys: <kbd>u</kbd> next to answer, <kbd>j</kbd>/<kbd>k</kbd> next / previous post in the conversation, <kbd>y</kbd>/<kbd>n</kbd> or <kbd>1</kbd>–<kbd>9</kbd> answer, <kbd>x</kbd> clear, <kbd>[</kbd>/<kbd>]</kbd> label, <kbd>t</kbd> train, <kbd>Esc</kbd> close.</p></section>
+    <h2>Conversations, largest first</h2>
+    <div id="convs"></div>
+  </aside>
+</main>
+
+<section id="start" hidden>
+  <p>Paste the link of a Bluesky post above, or press <kbd>m</kbd> on a post in the Sky Labeler sidebar. The map shows the whole conversation the post belongs to: its thread, every quote post of it, and the replies and quote posts under those.</p>
+  <h2>Recent maps</h2>
+  <div id="recent"></div>
+</section>
+<div id="err"></div>
+</body>
+</html>

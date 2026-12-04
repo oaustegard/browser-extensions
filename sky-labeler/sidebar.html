@@ -46,23 +46,6 @@
   </details>
 </main>
 
-<dialog id="labelDlg">
-  <form method="dialog" id="labelForm">
-    <h3 id="labelDlgTitle">New label</h3>
-    <p class="muted small">A label is one question the model answers for every post: yes or no, or a choice between two or more options, given one per line as <code>name: description</code>.</p>
-    <label>Name <input type="text" id="lName" required placeholder="Sarcasm"></label>
-    <label>Kind <select id="lType"><option value="noul">yes / no</option><option value="choice">choice</option></select></label>
-    <label>Question <input type="text" id="lInstr" placeholder="Is this Bluesky post sarcastic?"></label>
-    <label id="lYesL">Yes means <input type="text" id="lYes" placeholder="The post means the opposite of what it literally says."></label>
-    <label id="lNoL">No means <input type="text" id="lNo" placeholder="The post means what it says."></label>
-    <label id="lOptsL" hidden>Options <textarea id="lOpts" rows="5" placeholder="positive: Happy, pleased or approving.&#10;negative: Angry, sad or disapproving."></textarea></label>
-    <label>Gated by <select id="lGate"><option value="">nothing</option></select></label>
-    <p class="muted small">When the gating label says yes, this label's chip is struck through. For example, Sentiment is gated by Sarcasm.</p>
-    <p id="lErr" class="small err"></p>
-    <div class="row end"><button value="cancel" formnovalidate>Cancel</button><button class="primary" value="ok">Save</button></div>
-  </form>
-</dialog>
-
 <dialog id="askDlg">
   <form method="dialog">
     <p id="askText"></p>

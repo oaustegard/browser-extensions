@@ -43,6 +43,43 @@ On first use the sidebar downloads the model from austegard.com; the browser cac
   which trains and evaluates spikes with more control.
 - **Copy log** (under Settings) copies the sidebar's recent log, for when something goes wrong.
 
+## Thread map
+
+`Map thread` in the sidebar, or `m`, opens the conversation of the post in focus in a new tab: its
+thread, every quote post of it, and the replies and quote posts under those, out to any depth. A thread
+with 7,000 posts loads in about 30 seconds, and the map keeps the last eight it fetched.
+
+- Each dot is one post; a larger dot has more likes. Each disc is one conversation: the original thread
+  in the middle, and one disc for each quote post with the replies under it. In a disc, later posts sit
+  farther out. A quote post's disc sits as close as it fits to the disc of the post it quotes.
+- **Color by** picks the label that colors the dots. Up to three of a choice label's options get a color
+  each; tick them in the legend. The rest share a neutral gray. Click an option in the legend to pick
+  its posts out on the map. A ring marks a post you answered.
+- **Break down by** adds a table: the posts of each option of a second label, counted by the color
+  label. Click a number to pick those posts out.
+- **Answering** works as in the sidebar: the buttons on the card, or `y`/`n`, `1`–`9`, `x`. Answers
+  go into the same labels, and the sidebar sees them. After each answer the map moves to the next post
+  to answer: the one the label is least sure about, or a random one before the label has trained. A
+  search or a picked-out group limits where it looks. `+ label` makes a new label, such as the sides of
+  the argument in this one thread.
+- **The timeline** under the map counts posts per hour (or longer periods for a long thread), stacked
+  by the color label. Click it to show the map up to that time; Play runs the conversation from the start.
+- Posts from accounts that ask Bluesky to hide them from logged-out visitors are hollow dots without
+  text, and are not labelled, unless you tick the box on the left. About 30% of the posts in a busy
+  thread can be such posts.
+
+| key | in the map |
+|---|---|
+| `u` | the next post to answer |
+| `j` `k` | next / previous post in the same conversation |
+| `y` `n`, `1`–`9`, `x` | answer, clear |
+| `[` `]` | previous / next label |
+| `t` | train the label now |
+| `/` | search handles and text |
+| `f` | fit the map to the window |
+| Space | play the timeline |
+| `Esc` | clear the picked-out posts, then the time, then the selection |
+
 | key | |
 |---|---|
 | `j` `k` | next / previous post |
@@ -52,6 +89,7 @@ On first use the sidebar downloads the model from austegard.com; the browser cac
 | `u` | jump to the post the model is least sure about |
 | `[` `]` | previous / next label |
 | `t` | train the active label now |
+| `m` | map the thread of the post in focus |
 
 Keys do nothing while you type, while a Bluesky dialog is open, or while the sidebar is hidden.
 
@@ -59,7 +97,10 @@ Keys do nothing while you type, while a Bluesky dialog is open, or while the sid
 
 The extension asks the public Bluesky API (`public.api.bsky.app`) for the posts on screen, to get the
 full text the model reads: the post, image and video alt text, a link card's title and description,
-and a quoted post. From `austegard.com` it downloads the model and seven pretrained spikes for general
+and a quoted post. The thread map asks the same API for the thread and its quote posts, and asks
+[Constellation](https://constellation.microcosm.blue), a public index of links between Bluesky
+records, for the replies in it: the Bluesky API leaves many out of a busy thread (191 of 592 direct
+replies to one post we tried). From `austegard.com` it downloads the model and seven pretrained spikes for general
 decisions; each new label starts training from their merge. Labels, answers and spikes stay in the
 extension's storage in this browser.
 
@@ -68,10 +109,14 @@ extension's storage in this browser.
 - `content.js` runs on bsky.app. It finds posts by Bluesky's `feedItem-by-*` and `postThreadItem-by-*`
   test ids, adds a row under each post's action bar, tracks focus and keys, and puts the sidebar in an
   iframe. The two talk over a `MessageChannel`, so the page never sees the traffic.
-- `sidebar.html` / `sidebar.js` is an extension page. It holds the labels (IndexedDB), fetches post text,
-  scores posts with adapter-library's `SpikeEngine`, and trains with decider-lora-creator's WGSL LoRA
-  trainer, or head-only under the fast setting. Each Bluesky tab has its own sidebar and its own copy
-  of the model on the GPU; a label saved in one tab reloads in the others.
+- `core.js` holds what the sidebar and the map share: the labels (IndexedDB), the post text the model
+  reads, scoring with adapter-library's `SpikeEngine`, and training with decider-lora-creator's WGSL
+  LoRA trainer, or head-only under the fast setting. Each page has its own copy of the model on the
+  GPU; a label saved in one page reloads in the others.
+- `sidebar.html` / `sidebar.js` is an extension page beside bsky.app: it fetches the text of the posts
+  on screen and scores them. `labeldlg.js` is the new / edit label dialog both pages use.
+- `map.html` / `map.js` is the thread map, an extension page in its own tab. `thread.js` crawls the
+  conversation and lays out the discs, with no DOM, so Node can run it.
 - `vendor/` holds the engine, trainer and tokenizer code, which an extension cannot load from the web:
   [oaustegard/experiments](https://github.com/oaustegard/experiments) (`decider-lora-creator`,
   `adapter-library`, `ettin-wgsl-train`, `_lib/wgsl`) and `@huggingface/tokenizers` 0.2.0 (Apache 2.0).
@@ -85,3 +130,6 @@ extension's storage in this browser.
 - Tested in headless Chromium with a software GPU, logged out: head-only training and scoring in the
   verify script, and full LoRA training once by hand (9 answers, 5 minutes). Logged-in use and
   training on a real GPU are untested.
+- The map scores the color label's posts on the GPU, the selected conversation and the posts on screen
+  first. On the software GPU that is about one post every few seconds, so a big map stays mostly gray
+  there; on a real GPU it should take well under a minute, but that is not measured yet.
