@@ -152,6 +152,17 @@ stay in the extension's storage in this browser.
   `./sync-vendor.sh` refreshes it; `vendor/SOURCE.txt` records when. The weights, unlike the code,
   download from austegard.com, so a change to the model format there needs a fresh `sync-vendor.sh`.
 
+## Spike size
+
+Each spike is a rank-8 LoRA adapter (358 KB) plus its own decision head (133 KB). Tested on the starter
+data in PyTorch, a spike trained at rank 2 scores as well at 222 KB, and a head trained on several labels,
+frozen and shared by all of them, ties each label's own head, which would leave a label at 90 KB of LoRA.
+The shared head works for new yes/no and four-option labels, and loses 12 points on a 12-option label it
+has never seen, such as Topic. The extension's trainer still runs at rank 8 with a head per label; rank 2
+in its own training path, which starts from an SVD cut of the library merge, is untested. Details:
+[sky-labeler-nested-rank](https://github.com/oaustegard/experiments/blob/main/sky-labeler-nested-rank/RESULTS.md)
+and the post [A Bluesky label you train yourself can fit in 90 KB](https://muninn.austegard.com/blog/a-bluesky-label-you-train-yourself-can-fit-in-90-kb.html).
+
 ## Limits
 
 - Bluesky can change its markup. If rows stop appearing, `node .claude/skills/verify/sky-labeler.mjs`
