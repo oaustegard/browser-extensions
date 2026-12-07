@@ -206,8 +206,9 @@ and the post [A Bluesky label you train yourself can fit in 90 KB](https://munin
 - The map scores the posts for the color label on the GPU, starting with the selected conversation
   and the posts on screen. On a software GPU that is about one post every few seconds, so a big map
   stays mostly pale there. Scoring speed on a real GPU is untested.
-- The [web page](https://austegard.com/bsky/sky-labeler.html) has the same labels, starters, rows
-  and merge import, and reads the same label files. It has no thread map, and it reads public feeds
+- The [web page](https://austegard.com/bsky/sky-labeler.html) has the same five starting labels with
+  their starters, the same row of labels under each post, and the same import with Merge, and reads
+  the same label files. It has no thread map, and it reads public feeds
   rather than the pages of bsky.app.
 - A starter's spike learned the label's question and options as published. Added to a label whose
   question or options you have changed, a starter brings only its answers, and the label retrains on
