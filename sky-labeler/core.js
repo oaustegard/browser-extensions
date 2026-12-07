@@ -8,11 +8,21 @@ export const VENDOR = new URL("vendor/", import.meta.url).href;    // engine, tr
 export const API = "https://public.api.bsky.app/xrpc/";
 export const BASE = "base31";
 export const MODELS = EXP + "adapter-library/web/models/";
+// The shared head: one decision head trained on the starter answers of all five default labels, then frozen
+// (oaustegard/experiments sky-labeler-nested-rank, Round 2, and sky-labeler-starters/run/train_shared.py).
+// A label trained against it stores only its rank-2 LoRA, 89,600 bytes, and names the head in
+// sm.sharedHead; withHead() attaches the head before the engine or the trainer reads the spike. The head
+// (133 KB) ships inside the extension, so a stored label can always find it, and it never changes: a new
+// head would get a new id. Spikes from Sky Labeler 0.4 carry a head of their own and still work.
+export const HEAD_ID = "sky-head-v1";
+const HEAD_URL = new URL(`heads/${HEAD_ID}`, import.meta.url).href;
+export const RANK = 2;   // rank 2 scores as well as rank 8 when trained from scratch (sky-labeler-nested-rank, Round 1)
 const LIBRARY = ["workflows/agent_trace_observability", "workflows/customer_service", "workflows/invoice_processing",
   "workflows/security_incidents", "everyday/transactions", "everyday/emails", "everyday/reviews"];
 // Starter labels: the default labels trained on answers a teacher model (Sonnet) gave to about a thousand
-// posts, published as data next to the model (oaustegard/experiments sky-labeler-starters).
-export const STARTERS = EXP + "sky-labeler-starters/out/";
+// posts, published as data next to the model (oaustegard/experiments sky-labeler-starters). v2 holds the
+// rank-2 spikes trained against the shared head; out/ itself keeps 0.4's rank-8 starters.
+export const STARTERS = EXP + "sky-labeler-starters/out/v2/";
 export const LIMITS = { maxTokens: 4096, maxSeqs: 16, maxPos: 2048 };
 const LORA = { seqs: 16, rows: 16 * 512 };   // the WGSL trainer's buffer sizes; its option pool is seqs * 32
 export const MIN_TRAIN = 8;
@@ -229,22 +239,28 @@ export async function didOf(h) {
 }
 
 // ---------- the model: engine for scoring, trainer for training, both on one GPU device ----------
-// ML.C is creator.js, ML.Bk backends.js, ML.M the loaded base { manifest, weights, tok, device, engine }
-export const ML = { C: null, Bk: null, M: null, err: null, p: null };
+// ML.C is creator.js, ML.Bk backends.js, ML.M the loaded base { manifest, weights, tok, device, engine },
+// ML.H the shared head { sm: { id, head }, bytes }
+export const ML = { C: null, Bk: null, M: null, H: null, err: null, p: null };
 export function loadModel() {
   return ML.p ??= (async () => {
     if (!navigator.gpu) throw new Error("This browser has no WebGPU, so posts are not scored and labels cannot train here. You can still answer; the answers are kept.");
     hooks.env("Loading the 11 MB model…");
     [ML.C, ML.Bk] = await Promise.all([import(VENDOR + "decider-lora-creator/web/creator.js"), import(VENDOR + "decider-lora-creator/web/backends.js")]);
-    const [{ SpikeEngine }, tokMod] = await Promise.all([import(VENDOR + "adapter-library/web/engine.js"), import(VENDOR + "tokenizers/tokenizers.mjs")]);
+    const [engineMod, tokMod] = await Promise.all([import(VENDOR + "adapter-library/web/engine.js"), import(VENDOR + "tokenizers/tokenizers.mjs")]);
+    const { SpikeEngine } = engineMod;
     const b = MODELS + BASE + "/";
-    const [manifest, weights, tok] = await Promise.all([fetch(b + "manifest.json").then((r) => r.json()),
-      fetch(b + "weights.bin").then((r) => r.arrayBuffer()), ML.C.loadTokenizer(b + "tokenizer.json", tokMod)]);
+    const [manifest, weights, tok, headSm, headBytes] = await Promise.all([fetch(b + "manifest.json").then((r) => r.json()),
+      fetch(b + "weights.bin").then((r) => r.arrayBuffer()), ML.C.loadTokenizer(b + "tokenizer.json", tokMod),
+      fetch(HEAD_URL + ".json").then((r) => r.json()), fetch(HEAD_URL + ".bin").then((r) => r.arrayBuffer())]);
+    if (headSm.id !== HEAD_ID) throw new Error(`The shared head file is ${headSm.id}, not ${HEAD_ID}.`);
+    ML.H = { sm: headSm, bytes: new Uint8Array(headBytes) };
     const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
     if (!adapter) throw new Error("No WebGPU adapter is available on this device.");
     const device = await adapter.requestDevice({ requiredLimits: { maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize, maxBufferSize: adapter.limits.maxBufferSize } });
     device.lost.then((i) => { ML.err = new Error(`The GPU device was lost (${i.message}). Reload the page; your labels are kept.`); hooks.error(ML.err); });
     const engine = await SpikeEngine.create(device, manifest, weights.slice(0), LIMITS);
+    ML.STACK = engineMod.STACK_RANK ?? 32;
     ML.M = { manifest, weights, tok, device, engine, current: null, info: adapter.info };
     hooks.env(`Model on ${adapter.info?.vendor || "GPU"} ${adapter.info?.architecture || ""}`.trim());
     console.log("model loaded", adapter.info?.vendor, adapter.info?.architecture, adapter.info?.description);
@@ -261,26 +277,51 @@ export function batches(seqs) {
   if (cur.length) out.push(cur);
   return out;
 }
-// One scoring call at a time on the engine: it holds one spike, and engine.score reads the spike's head
-// after its GPU readback, so a second caller (a page's scoring, training's held-out check) waits its turn.
+// One scoring call at a time on the engine: it holds one stack of spikes, and engine.score reads the stack's
+// heads after its GPU readback, so a second caller (a page's scoring, training's held-out check) waits its turn.
 let engineLock = Promise.resolve();
 function withEngine(fn) { const p = engineLock.then(fn); engineLock = p.catch(() => {}); return p; }
-// Scores records ({ state, res }) with a label's spike; each gets res[L.id] = { v, probs, top, conf }.
-export async function scoreRecs(L, recs) {
+// The engine holds every trained label's spike at once, side by side in its rank-32 LoRA buffer (16 labels
+// at rank 2; a 0.4 spike at rank 8 takes four times the room), and each sequence names its label's slot.
+// So scoring another label swaps nothing, and one batch can hold several labels. Labels that do not fit in
+// one stack form the next one.
+const slotKey = (L) => `${L.id}#${L.ver}`;
+function stacksOf() {
+  const out = [];
+  let cur = [], used = 0;
+  for (const L of labels.filter((x) => x.spike)) {
+    const r = L.spike.sm.layers[0].Wqkv.r;
+    if (cur.length && used + r > ML.STACK) { out.push(cur); cur = []; used = 0; }
+    cur.push(L); used += r;
+  }
+  if (cur.length) out.push(cur);
+  return out;
+}
+// Scores records for several labels: jobs = [{ L, recs }]; each record gets res[L.id] = { v, probs, top, conf }.
+export async function scoreMany(jobs) {
   const { C, M } = ML;
-  const q = qOf(L), opts = C.optionsOf(q), names = opts.map(([o]) => o), T = L.spike.sm.temps?.[L.type] ?? 1, ver = L.ver;
-  const seqs = recs.map((rec) => ({ rec, ...M.tok.build(L.type, L.instructions, opts, rec.state) }));
-  for (const b of batches(seqs)) {
-    const z = await withEngine(() => {
-      if (M.current !== `${L.id}#${ver}`) { M.engine.setSpike(L.spike.sm, L.spike.bytes); M.current = `${L.id}#${ver}`; }
-      return M.engine.score(b);
+  const stacks = stacksOf();
+  for (const st of stacks) {
+    const mine = jobs.filter((j) => j.L.spike && st.includes(j.L) && j.recs.length);
+    if (!mine.length) continue;
+    const key = st.map(slotKey).join(" ");
+    const seqs = mine.flatMap(({ L, recs }) => {
+      const opts = C.optionsOf(qOf(L)), slot = st.indexOf(L);
+      return recs.map((rec) => ({ rec, L, ver: L.ver, slot, names: opts.map(([o]) => o), ...M.tok.build(L.type, L.instructions, opts, rec.state) }));
     });
-    b.forEach((s, i) => {
-      const p = C.softmax(z[i], T), top = p.indexOf(Math.max(...p));
-      s.rec.res[L.id] = { v: ver, probs: Object.fromEntries(names.map((o, j) => [o, p[j]])), top: names[top], conf: p[top] };
-    });
+    for (const b of batches(seqs)) {
+      const z = await withEngine(() => {
+        if (M.current !== key) { M.engine.setStack(st.map((L) => C.withHead(L.spike, ML.H))); M.current = key; }
+        return M.engine.score(b);
+      });
+      b.forEach((s, i) => {
+        const p = C.softmax(z[i], s.L.spike.sm.temps?.[s.L.type] ?? 1), top = p.indexOf(Math.max(...p));
+        s.rec.res[s.L.id] = { v: s.ver, probs: Object.fromEntries(s.names.map((o, j) => [o, p[j]])), top: s.names[top], conf: p[top] };
+      });
+    }
   }
 }
+export const scoreRecs = (L, recs) => scoreMany([{ L, recs }]);
 
 // ---------- answers ----------
 export const caseOf = (L, p) => (p?.uri ? L.cases.find((x) => x.id === p.uri) : undefined);
@@ -331,6 +372,19 @@ export function uncertainty(L, r) {
 // ---------- training ----------
 export const T = { training: null, stop: false, queue: [] };
 export function queueTrain(L) { if (T.training?.L !== L && !T.queue.includes(L)) T.queue.push(L); if (!T.training) nextTrain(); hooks.labels(); }
+// Where a label's training starts, from sky-labeler-nested-rank Rounds 2 and 3 (a new label trained on 32 to 128
+// answers, against the start Sky Labeler 0.4 used for every label):
+//   the five default labels: the shared head, frozen, and a fresh rank-2 LoRA. The head was trained on them, and
+//     frozen it ties a head of their own; the label stores 90 KB.
+//   a new yes/no label: the shared head and a fresh rank-2 LoRA, both training (222 KB). On Shitpost and Sarcasm,
+//     with a head that had never seen them, it beat the 0.4 start by 0.17 AUC at 32 and at 64 answers and tied or
+//     led at 128; training the head beat freezing it.
+//   a new choice label: the 0.4 start, the mean of seven library spikes cut to rank 8 (491 KB). On Topic (12
+//     options) it led the shared head by 0.12 at 64 answers and by 0.13 at 128, and the same mean cut to rank 2
+//     scored lower.
+export const sharesHead = (L) => TEMPLATES.some((t) => t.id === L.id);
+export const startKind = (L) => (sharesHead(L) ? "shared" : L.type === "noul" ? "head" : "library");
+const freshStart = () => (ML.fresh ??= ML.C.freshSpike(ML.M.manifest, ML.H, { rank: RANK, seed: 0 }));
 async function libraryStart() {
   const { C, Bk } = ML;
   const cached = await store.kvGet("libstart").catch(() => null);
@@ -340,8 +394,7 @@ async function libraryStart() {
     const [sm, b] = await Promise.all([fetch(base + ".json").then((r) => r.json()), fetch(base + ".bin").then((r) => r.arrayBuffer())]);
     return C.unpackSpike(sm, new Uint8Array(b));
   }));
-  const merged = Bk.truncateRank(C.mergeSpikes(sp), 8);
-  const start = C.packSpike(merged, { id: "library-merge", from: LIBRARY });
+  const start = C.packSpike(Bk.truncateRank(C.mergeSpikes(sp), 8), { id: "library-merge", from: LIBRARY });
   store.kvPut("libstart", start);
   return start;
 }
@@ -355,18 +408,21 @@ async function nextTrain() {
     phase("loading the model");
     const M = await loadModel(), { C, Bk } = ML;
     const t0 = performance.now();
-    phase("building the start spike");
-    const init = await libraryStart();
+    const kind = startKind(L);
+    if (kind === "library") phase("building the start spike");
+    const init = kind === "library" ? await libraryStart() : freshStart(), rank = kind === "library" ? 8 : RANK;
     phase("loading the trainer");
-    const head = settings.fast;
+    // fast: the head alone trains on the start's frozen encoder, and the label keeps that head
+    const head = settings.fast, frozen = !head && kind === "shared";
     let backend;
     if (head) {
       if (!headTrainer) headTrainer = await Bk.HeadBackend.create(M.device, M.manifest, M.weights.slice(0), { init });
       else await headTrainer.loadSpike(init.sm, init.bytes);
       backend = headTrainer;
     } else {
-      if (!trainer) trainer = await Bk.LoraBackend.create(M.device, M.manifest, M.weights.slice(0), { module: VENDOR + "ettin-wgsl-train/web/train.js", init, pad: M.tok.pad, maxSeqs: LORA.seqs, maxRows: LORA.rows });
-      else await trainer.loadSpike(init.sm, init.bytes);
+      if (trainer && trainer.rank !== rank) { trainer.t?.destroy?.(); trainer = null; }   // one trainer on the GPU at a time
+      if (!trainer) trainer = await Bk.LoraBackend.create(M.device, M.manifest, M.weights.slice(0), { module: VENDOR + "ettin-wgsl-train/web/train.js", init, pad: M.tok.pad, maxSeqs: LORA.seqs, maxRows: LORA.rows, rank, freezeHead: frozen });
+      else { trainer.freezeHead = frozen; await trainer.loadSpike(init.sm, init.bytes); }
       backend = trainer;
     }
     const decision = { id: L.id, description: L.name, questions: { [L.id]: qOf(L) } };
@@ -388,10 +444,11 @@ async function nextTrain() {
     }, () => T.stop);
     if (res.paused) res = await C.finishRun(backend, data, res.checkpoint);
     if (T.stop && !res.spike) { L.newSince += nNew; throw new Error("Training stopped."); }
-    L.spike = { sm: { ...res.spike.sm, id: L.id, description: L.name, questions: decision.questions, base: BASE }, bytes: res.spike.bytes };
+    const sp1 = frozen ? C.stripHead(res.spike, HEAD_ID) : res.spike;   // the frozen head is not stored with the label
+    L.spike = { sm: { ...sp1.sm, id: L.id, description: L.name, questions: decision.questions, base: BASE }, bytes: sp1.bytes };
     L.ver++;
     L.stats = { test: res.test?.accuracy ?? null, nTest: res.test?.n ?? 0, prior: res.prior?.accuracy ?? null, val: res.val?.accuracy ?? null,
-      nTrain: data.train.length, nVal: data.val.length, bestEpoch: res.bestEpoch, mode: head ? "head only" : "LoRA", ms: Math.round(performance.now() - t0), at: Date.now() };
+      nTrain: data.train.length, nVal: data.val.length, bestEpoch: res.bestEpoch, mode: head ? "head only" : frozen ? "LoRA, shared head" : `LoRA r${rank}, own head`, ms: Math.round(performance.now() - t0), at: Date.now() };
     if (isMulti(L) && sp.test.length) Object.assign(L.stats, await multiScore(L, sp).catch((e) => { console.warn("held-out check", e); return {}; }));
     console.log("trained", L.id, JSON.stringify(L.stats), "bs", bs);
     store.put(L);
@@ -429,9 +486,16 @@ export function labelStatus(L) {
 // ---------- export / import ----------
 function b64(u8) { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
 export function download(name, text) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+// v 2: the spike may leave its head out and name it in sm.sharedHead (Sky Labeler 0.5 and later read it).
 export function exportLabel(L) {
   const { spike, ...rest } = L;
-  download(`${L.id}.label.json`, JSON.stringify({ format: "sky-labeler-label", v: 1, label: rest, spike: spike ? { sm: spike.sm, bin: b64(spike.bytes) } : null }));
+  download(`${L.id}.label.json`, JSON.stringify({ format: "sky-labeler-label", v: 2, label: rest, spike: spike ? { sm: spike.sm, bin: b64(spike.bytes) } : null }));
+}
+// A spike from a file, or null when it needs a shared head this version does not have (the label then retrains).
+function spikeFrom(j) {
+  if (!j?.sm || !j.bin) return null;
+  if (!j.sm.head && j.sm.sharedHead !== HEAD_ID) { console.warn("spike needs head", j.sm.sharedHead, "; have", HEAD_ID); return null; }
+  return { sm: j.sm, bytes: Uint8Array.from(atob(j.bin), (ch) => ch.charCodeAt(0)) };
 }
 export function exportCases(L) {
   const cases = L.cases.map((c) => (isTeacher(c) ? { ...c, source: "synthetic" } : c));   // the creator page's name for them
@@ -439,7 +503,7 @@ export function exportCases(L) {
 }
 
 // ---------- starters ----------
-// starters.json: { labels: [{ id, file, version, posts, test, prior, nTest }] }
+// starters.json: { head: { id, json, bin, sha256 }, labels: [{ id, file, version, posts, test, prior, nTest }] }
 let starterList = null;
 export function starters() {
   return starterList ??= fetch(STARTERS + "starters.json").then((r) => (r.ok ? r.json() : {})).then((j) => j.labels ?? []).catch(() => []);
@@ -461,25 +525,27 @@ export function addStarter(L, j, s = {}, { save = true } = {}) {
   L.cases = [...mine, ...teach];
   L.starter = { version: s.version ?? S.stats?.at ?? null, n: teach.length };
   const ownTrain = mine.filter((c) => c.split !== "test").length;
-  if (wording && j.spike) {
-    L.spike = { sm: j.spike.sm, bytes: Uint8Array.from(atob(j.spike.bin), (ch) => ch.charCodeAt(0)) };
+  const spike = wording ? spikeFrom(j.spike) : null;
+  if (spike) {
+    L.spike = spike;
     L.ver++;
     L.stats = { ...S.stats, starter: true, teacher: "Sonnet", nTrain: S.stats?.nTrain ?? teach.length };
     L.newSince = ownTrain;   // your answers are not in the starter's spike yet
   } else L.newSince = Math.max(L.newSince, settings.every);
   if (ML.M) ML.M.current = null;
-  console.log("starter", L.id, teach.length, "teacher answers", wording ? "with its spike" : "without its spike (the wording differs)");
+  console.log("starter", L.id, teach.length, "teacher answers", spike ? "with its spike" : wording ? "without its spike (it needs another head)" : "without its spike (the wording differs)");
   if (save) {
     store.put(L);
     hooks.labels();
     if (L.newSince >= settings.every && trainable(L).ok) queueTrain(L);
   }
-  return { n: teach.length, spike: wording && !!j.spike };
+  return { n: teach.length, spike: !!spike };
 }
 // Adds or replaces a label from an exported file. confirm(old) decides whether to replace an existing one.
 export async function importLabel(j, confirm = async () => true) {
   if (j.format !== "sky-labeler-label" || !j.label?.id) throw new Error("That file is not a label exported from Sky Labeler.");
-  const L = { ...newLabel({}), ...j.label, spike: j.spike ? { sm: j.spike.sm, bytes: Uint8Array.from(atob(j.spike.bin), (c) => c.charCodeAt(0)) } : null };
+  const L = { ...newLabel({}), ...j.label, spike: spikeFrom(j.spike) };
+  if (j.spike && !L.spike) L.newSince = Math.max(L.newSince ?? 0, settings.every);
   const old = byId(L.id);
   if (old && !await confirm(old)) return null;
   L.pos = old?.pos ?? nextPos();

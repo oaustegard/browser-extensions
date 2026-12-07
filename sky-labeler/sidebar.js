@@ -4,7 +4,7 @@
 // Ported from oaustegard.github.io/bsky/sky-labeler.html; labels export and import between the two.
 import {
   hooks, LOG, settings, setSetting, store, labels, byId, optNames, optText, optKey, loadLabels,
-  stateOf, xrpc, didOf, ML, loadModel, scoreRecs, caseOf, answer, trainable, uncertainty, T, queueTrain, isMulti, answerOf, yours, scoreText,
+  stateOf, xrpc, didOf, ML, loadModel, scoreMany, caseOf, answer, trainable, uncertainty, T, queueTrain, isMulti, answerOf, yours, scoreText,
   labelStatus, exportLabel, exportCases, importLabel, logHead, esc, pct,
 } from "./core.js";
 import { openLabelDlg as labelDlg, newStarterFor, takeStarter, starterTitle } from "./labeldlg.js";
@@ -74,13 +74,12 @@ async function wantScore() {
       for (;;) {
         let worked = false;
         const pri = [...order.filter((r) => near.has(r)), ...order.filter((r) => !near.has(r))].map((r) => posts.get(r));
-        for (const L of labels) {
-          if (!L.spike) continue;
-          const todo = pri.filter((p) => p?.state && p.res[L.id]?.v !== L.ver).slice(0, 16);
-          if (!todo.length) continue;
-          await scoreRecs(L, todo);
+        // every label's next posts in one call: the engine holds all the spikes and mixes labels in a batch
+        const jobs = labels.filter((L) => L.spike).map((L) => ({ L, recs: pri.filter((p) => p?.state && p.res[L.id]?.v !== L.ver).slice(0, 16) })).filter((j) => j.recs.length);
+        if (jobs.length) {
+          await scoreMany(jobs);
           worked = true;
-          wantView(); if (todo.some((p) => p.ref === focusRef)) renderCard();
+          wantView(); if (jobs.some((j) => j.recs.some((p) => p.ref === focusRef))) renderCard();
         }
         if (!worked) break;
       }

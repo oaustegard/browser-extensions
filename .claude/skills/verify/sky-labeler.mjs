@@ -1,9 +1,12 @@
 // Drive the Sky Labeler extension in headless Chromium on the live bsky.app (logged out, Discover).
 // Bluesky's markup is what breaks this extension, so this check runs against the real site and needs
 // the network: bsky.app, public.api.bsky.app and, with --train, austegard.com for the model.
-//   node .claude/skills/verify/sky-labeler.mjs [extension-dir] [--train]
+//   node .claude/skills/verify/sky-labeler.mjs [extension-dir] [--train [--v2 <label file>]]
+// --train also trains with LoRA at rank 2 against the shared head (about 10 minutes on a software GPU).
+// --v2 imports a published v2 label file (a 90 KB LoRA-only spike naming the shared head, such as
+// experiments/sky-labeler-starters/out/v2/sarcasm.label.json) and checks that it scores.
 import { createRequire } from 'node:module';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +19,8 @@ catch { ({ chromium } = require('/opt/node-tools/node_modules/playwright')); }
 const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const TRAIN = args.includes('--train');
-const EXT = resolve(args.find((a) => !a.startsWith('--')) || join(here, '../../../sky-labeler'));
+const V2 = args.includes('--v2') ? resolve(args[args.indexOf('--v2') + 1]) : null;
+const EXT = resolve(args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--v2') || join(here, '../../../sky-labeler'));
 const t0 = Date.now();
 const T = () => `${((Date.now() - t0) / 1000).toFixed(0)}s`;
 let pass = 0, fail = 0;
@@ -200,7 +204,8 @@ try {
   }
 
   if (TRAIN) {
-    // head-only training on SwiftShader: about 1.5 min to train and 2 min for the first scores
+    // head-only training on SwiftShader: Shitpost holds the Starter step's 30 teacher answers too, so it encodes
+    // 43 posts at about 6 s each (5 min) before it trains, then 2 min for the first scores
     await page.goto('https://bsky.app/', { waitUntil: 'domcontentloaded' });
     await page.getByText('Explore the app').click({ timeout: 20000 }).catch(() => {});
     await until(async () => { const f = sidebar(); return f && f.evaluate(() => globalThis.__sky?.posts.size > 12); }, 30000);
@@ -208,8 +213,12 @@ try {
     await page.keyboard.press(']'); await page.keyboard.press('[');
     for (const a of 'nynnynnnynnyn') { await page.keyboard.press(a); await page.waitForTimeout(500); }
     await page.keyboard.press('t');
-    const trained = await until(() => S(() => { const L = globalThis.__sky.active(); return !globalThis.__sky.training && (L.spike ? L.stats : document.getElementById('err').textContent && { err: document.getElementById('err').textContent }); }), 300000, 5000);
+    const trained = await until(() => S(() => { const L = globalThis.__sky.active(); return !globalThis.__sky.training && (L.spike ? L.stats : document.getElementById('err').textContent && { err: document.getElementById('err').textContent }); }), 900000, 5000);
     check('trains a spike from 13 answers (head only)', trained && !trained.err, `${T()} ${JSON.stringify(trained)}`);
+    if (!trained || trained.err) {   // what the sidebar was doing: its training phase and the end of its log
+      const diag = await S(async () => { const { LOG } = await import('./core.js'); return { training: globalThis.__sky.training && { ...globalThis.__sky.training, L: globalThis.__sky.training.L?.id }, log: LOG.slice(-25) }; }).catch((e) => ({ diagError: String(e) }));
+      console.log(JSON.stringify(diag, null, 1));
+    }
     const scored = await until(() => S(() => [...globalThis.__sky.posts.values()].filter((p) => p.res.shitpost).length >= 8), 300000, 5000);
     const card = await S(() => document.querySelector('#card .opt .p')?.textContent);
     check('the spike scores the posts and the card shows its odds', !!scored && /%$/.test(card ?? ''), `${T()} ${card}`);
@@ -219,8 +228,29 @@ try {
       const sets = [['personal'], ['politics', 'news'], ['humor'], ['culture'], ['ai', 'tech'], ['bluesky'], ['personal'], ['politics'], ['sports'], ['news', 'business'], ['humor', 'bluesky'], ['other'], ['science'], ['culture', 'humor']];
       const L = s.active(), ps = [...s.posts.values()].filter((p) => p.state && p.uri && !L.cases.some((c) => c.id === p.uri)).slice(0, sets.length);
       ps.forEach((p, i) => s.setLabel(p, sets[i])); s.queueTrain(L); return ps.length; });
-    const topicT = await until(() => S(() => { const L = globalThis.__sky.active(); return !globalThis.__sky.training && L.id === 'topic' && (L.spike ? { ...L.stats, multiGold: L.cases.filter((c) => typeof c.gold.topic === 'object').length } : document.getElementById('err').textContent && { err: document.getElementById('err').textContent }); }), 400000, 5000);
+    const topicT = await until(() => S(() => { const L = globalThis.__sky.active(); return !globalThis.__sky.training && L.id === 'topic' && (L.spike ? { ...L.stats, multiGold: L.cases.filter((c) => typeof c.gold.topic === 'object').length } : document.getElementById('err').textContent && { err: document.getElementById('err').textContent }); }), 900000, 5000);
     check('Topic trains on answers with two topics and scores its held-out posts', nT >= 10 && topicT && !topicT.err && topicT.multiGold >= 3 && typeof topicT.test === 'number' && topicT.nTest >= 1, `${T()} ${nT} answers ${JSON.stringify(topicT)}`);
+
+    // LoRA at rank 2 against the frozen shared head: the label keeps only its LoRA, 89,600 bytes
+    const nS = await S(() => { const s = globalThis.__sky; s.settings.fast = false; s.settings.epochs = 2; s.settings.active = 'sarcasm';
+      const L = s.active(), ps = [...s.posts.values()].filter((p) => p.state && p.uri && !L.cases.some((c) => c.id === p.uri)).slice(0, 12);
+      ps.forEach((p, i) => s.setLabel(p, i % 3 === 0 ? 'true' : 'false')); s.queueTrain(L); return ps.length; });
+    const lora = await until(() => S(() => { const L = globalThis.__sky.active(); return !globalThis.__sky.training && L.id === 'sarcasm' && (L.spike ? { mode: L.stats.mode, shared: L.spike.sm.sharedHead, ownHead: !!L.spike.sm.head, bytes: L.spike.bytes.length, test: L.stats.test, ms: L.stats.ms } : document.getElementById('err').textContent && { err: document.getElementById('err').textContent }); }), 900000, 5000);
+    check('LoRA trains at rank 2 against the shared head and stores 89,600 bytes', nS >= 10 && lora && !lora.err && lora.shared === 'sky-head-v1' && !lora.ownHead && lora.bytes === 89600 && lora.mode === 'LoRA, shared head', `${T()} ${JSON.stringify(lora)}`);
+    const scoredS = await until(() => S(() => [...globalThis.__sky.posts.values()].filter((p) => p.res.sarcasm?.v === globalThis.__sky.active().ver).length >= 8), 300000, 5000);
+    check('the LoRA-only spike scores with the shared head attached', !!scoredS, T());
+
+    if (V2) {
+      // a v2 label file imports with its LoRA-only spike and scores; renamed so it does not replace a label
+      const j = JSON.parse(readFileSync(V2, 'utf8'));
+      j.label.id = 'v2check'; j.label.name = 'V2 check'; j.label.pos = 99;
+      const tmp = join(profile, 'v2check.label.json');
+      writeFileSync(tmp, JSON.stringify(j));
+      await sidebar().setInputFiles('#importFile', tmp);
+      const imp = await until(() => S(() => { const L = globalThis.__sky.labels().find((x) => x.id === 'v2check'); return L?.spike && { shared: L.spike.sm.sharedHead, ownHead: !!L.spike.sm.head, bytes: L.spike.bytes.length }; }), 10000);
+      const scoredV = await until(() => S(() => [...globalThis.__sky.posts.values()].filter((p) => p.res.v2check).length >= 8), 300000, 5000);
+      check('a v2 label file imports its 90 KB spike and scores', imp?.shared === 'sky-head-v1' && !imp.ownHead && imp.bytes === 89600 && !!scoredV, `${T()} ${JSON.stringify(imp)} scored=${!!scoredV}`);
+    }
   }
 } catch (e) {
   fail++; console.log('FAIL', e.message);

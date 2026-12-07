@@ -1,1 +1,1 @@
-fetched 2026-12-04 from https://austegard.com/experiments and https://cdn.jsdelivr.net/npm/@huggingface/tokenizers@0.2.0
+copied 2026-12-07 from oaustegard/experiments@3209e1618d831ceb6701ee4107607925e2554c5b (the commit Pages serves at https://austegard.com/experiments); tokenizers: https://cdn.jsdelivr.net/npm/@huggingface/tokenizers@0.2.0

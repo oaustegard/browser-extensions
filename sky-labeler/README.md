@@ -2,8 +2,9 @@
 
 Labels Bluesky posts as you scroll, with labels you train yourself. A sidebar beside bsky.app holds the
 labels and a card for the post in focus. Under each post the extension adds the model's chips and buttons
-to answer the active label. Each label is a 0.5 MB LoRA adapter (a "spike") on Ettin-17m, an 11 MB
-decision model that runs on your GPU. The label retrains in the background as you answer.
+to answer the active label. Each label is a small LoRA adapter (a "spike", 90 KB for the five starting
+labels) on Ettin-17m, an 11 MB decision model that runs on your GPU. The label retrains in the background
+as you answer.
 
 This is the extension version of the [Sky Labeler page](https://austegard.com/bsky/sky-labeler.html).
 That page loads public feeds from the Bluesky API, logged out. The extension runs on bsky.app itself,
@@ -56,7 +57,10 @@ On first use the sidebar downloads the model from austegard.com; the browser cac
 - **Export, Cases, import**: Export and Cases are buttons under the tabs, and `import` is at the end
   of the tab row. Export saves a label with its answers and spike as one JSON file, in the same format
   as the web page; `import` loads one, so labels move between browsers and between the page and the
-  extension. Cases saves the answers as a
+  extension. A file exported from version 0.5 or later holds a starting label's spike without its
+  decision head (see Spike size). Versions 0.4 and earlier cannot score with such a spike: they import
+  the answers, and the label scores again once it retrains (`t`).
+  Cases saves the answers as a
   dataset for the [spike creator page](https://austegard.com/experiments/decider-lora-creator/web/),
   which trains and evaluates spikes with more control.
 - **Copy log** (under Settings) copies the sidebar's recent log, for when something goes wrong.
@@ -128,9 +132,9 @@ full text the model reads: the post, image and video alt text, a link card's tit
 and a quoted post. The thread map asks the same API for the thread and its quote posts, and asks
 [Constellation](https://constellation.microcosm.blue), a public index of links between Bluesky
 records, for the replies in it, because the Bluesky API leaves many out of a busy thread (in December
-2026 it returned 191 of the 592 direct replies to one post). From `austegard.com` the extension downloads the model and seven pretrained spikes for general
-decisions; each new label starts training from their merge. It also downloads the starters for the
-five starting labels (`austegard.com/experiments/sky-labeler-starters/`). Labels, answers and spikes
+2026 it returned 191 of the 592 direct replies to one post). From `austegard.com` the extension downloads the model and the starters for the five starting labels
+(`austegard.com/experiments/sky-labeler-starters/`). The first time a new choice label trains, it also
+downloads seven pretrained spikes for general decisions and starts from their merge. Labels, answers and spikes
 stay in the extension's storage in this browser.
 
 ## How it is built
@@ -142,6 +146,10 @@ stay in the extension's storage in this browser.
   reads, scoring with adapter-library's `SpikeEngine`, and training with decider-lora-creator's WGSL
   LoRA trainer, or head-only under the fast setting. Each sidebar (one per Bluesky tab) and each map
   tab has its own copy of the model on the GPU; a label saved in one reloads in the others.
+- The engine holds every trained label's spike at once, side by side in one rank-32 LoRA buffer (16
+  starting labels at rank 2), and each post in a batch names its label's slot, so one GPU pass scores
+  a post for every label (`scoreMany` in core.js; adapter-library's `setStack`). `heads/` holds the
+  decision head the starting labels share (`sky-head-v1`, 133 KB).
 - `sidebar.html` / `sidebar.js` is an extension page beside bsky.app: it fetches the text of the posts
   on screen and scores them. `labeldlg.js` is the new / edit label dialog both pages use.
 - `map.html` / `map.js` is the thread map, an extension page in its own tab. `thread.js` crawls the
@@ -154,12 +162,21 @@ stay in the extension's storage in this browser.
 
 ## Spike size
 
-Each spike is a rank-8 LoRA adapter (358 KB) plus its own decision head (133 KB). Tested on the starter
-data in PyTorch, a spike trained at rank 2 scores as well at 222 KB, and a head trained on several labels,
-frozen and shared by all of them, ties each label's own head, which would leave a label at 90 KB of LoRA.
-The shared head works for new yes/no and four-option labels, and loses 12 points on a 12-option label it
-has never seen, such as Topic. The extension's trainer still runs at rank 8 with a head per label; rank 2
-in its own training path, which starts from an SVD cut of the library merge, is untested. Details:
+A spike is a LoRA adapter (44.8 KB per unit of rank) and a decision head (133 KB) that turns the model's
+output into the label's options. Since 0.5 a label's size depends on how it started:
+
+| label | start | stored |
+|---|---|---|
+| Sentiment, Sarcasm, Shitpost, Topic, Rage bait | a rank-2 LoRA against a head shared by the five, which stays frozen | 90 KB (LoRA only) |
+| a new yes/no label | a rank-2 LoRA and the shared head, which trains with it | 222 KB |
+| a new choice label | the merge of seven pretrained spikes, cut to rank 8, with their averaged head | 491 KB |
+
+The shared head ships in `heads/`; a spike trained against it names it and stores only its LoRA. The
+rule comes from tests on the starter data in PyTorch: a head trained on the five labels and frozen ties
+each label's own head, rank 2 scores as well as rank 8, and with 32 to 128 answers the shared head is the
+better start for a new yes/no label, while a label with many options such as Topic does better from the
+pretrained merge. A label trained in 0.4 (rank 8 with its own head) keeps working and moves to the rule at
+its next retrain. "Fast training" keeps a head per label. Details:
 [sky-labeler-nested-rank](https://github.com/oaustegard/experiments/blob/main/sky-labeler-nested-rank/RESULTS.md)
 and the post [A Bluesky label you train yourself can fit in 90 KB](https://muninn.austegard.com/blog/a-bluesky-label-you-train-yourself-can-fit-in-90-kb.html).
 
@@ -167,9 +184,9 @@ and the post [A Bluesky label you train yourself can fit in 90 KB](https://munin
 
 - Bluesky can change its markup. If rows stop appearing, `node .claude/skills/verify/sky-labeler.mjs`
   from the repo root (needs Playwright) checks the extension against the live site.
-- Tested in headless Chromium with a software GPU, logged out: head-only training and scoring in the
-  verify script, and full LoRA training once by hand (9 answers, 5 minutes). Logged-in use and
-  training on a real GPU are untested.
+- Tested in headless Chromium with a software GPU, logged out: head-only training, rank-2 LoRA
+  training against the shared head, scoring, and importing a v2 file in the verify script. Logged-in
+  use and training on a real GPU are untested.
 - The map scores the posts for the color label on the GPU, starting with the selected conversation
   and the posts on screen. On a software GPU that is about one post every few seconds, so a big map
   stays mostly pale there. Scoring speed on a real GPU is untested.

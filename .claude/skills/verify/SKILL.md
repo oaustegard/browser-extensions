@@ -70,7 +70,10 @@ discussion as dots colored by a label, and takes answers to the same labels.
 
 ```bash
 node .claude/skills/verify/sky-labeler.mjs            # about 35 s
-node .claude/skills/verify/sky-labeler.mjs --train    # adds head-only training and scoring, about 5 min
+node .claude/skills/verify/sky-labeler.mjs --train    # adds head-only and LoRA training and scoring, about 35 min on SwiftShader
+# --v2 (only with --train) also imports a published v2 label file; this path assumes
+# oaustegard/experiments is cloned beside this repo
+node .claude/skills/verify/sky-labeler.mjs --train --v2 ../experiments/sky-labeler-starters/out/v2/sarcasm.label.json
 ```
 
 Pass a folder to check a copy elsewhere, as with the other script. Both need
@@ -88,8 +91,14 @@ runs on SwiftShader, Chromium's software GPU
 training is slow.
 
 Terms in the table: the *card* is the sidebar's panel for the post in focus;
-a *spike* is a label's trained LoRA adapter; *head-only* (the extension's
-"fast training" setting) trains just the final layer; Sentiment, Sarcasm,
+a *spike* is a label's trained model: a rank-2 LoRA adapter (89,600 bytes on this
+7-layer model) and a decision head, the final layer that turns the model's output
+into an answer. The *shared head* (`sky-head-v1`, in the extension's `heads/`
+folder) is one decision head that the five starting labels train against without
+changing it, so their spikes store only the LoRA and name the head; a label you
+make trains a head of its own. A *v2 label file* is an exported label whose spike
+may be LoRA-only in that way. *Head-only* (the extension's "fast training"
+setting) trains just a decision head, starting from the shared head; Sentiment, Sarcasm,
 Shitpost and Topic are among the labels the extension starts with; a post *held out* is kept out of
 training to measure the spike; a post's *ref* is `handle/rkey` from its URL.
 
@@ -110,11 +119,10 @@ training to measure the spike; a post's *ref* is `handle/rkey` from its URL.
 | map tools | a search for the first post's author finds posts; a click on the timeline cuts the map to that time |
 | map multi | with Topic as the color label, `3` (ai) then `2` (news) answers a post with both without moving on, the legend counts it under both, and `2` again takes news back out, leaving ai |
 | starter | the map's `Starter` button adds a Shitpost starter (30 answers, no spike, served from a fixture rather than austegard.com): the label gains the 30 as train-only starter answers, keeps your one answer, and the button hides; the sidebar's tab counts your answer only |
-| `--train` | 13 Shitpost answers train a head-only spike; posts get scores and the card shows percentages. Then Topic answers on up to 14 unanswered posts, four of them with two topics, train Topic, and the posts held out from training get a score |
-
-Full LoRA training (the default when fast training is off) is not in the
-script, because it would add another 5 minutes or more. It was run once by
-hand on SwiftShader: 9 answers on the Topic label, one epoch, 323 s.
+| `--train`: head-only | 13 Shitpost answers train a head-only spike; posts get scores and the card shows percentages |
+| `--train`: Topic | Topic answers on up to 14 unanswered posts, four of them with two topics, train Topic head-only, and the posts held out from training get a score |
+| `--train`: LoRA | 12 Sarcasm answers train with fast training off (2 epochs): the spike is a LoRA against the shared head, stored as 89,600 bytes with no head of its own, and it scores posts |
+| `--train --v2 <file>` | the v2 label file (such as a starter from `sky-labeler-starters/out/v2/`), imported under a new id so it does not replace the Sarcasm label, brings its 89,600-byte spike, which names `sky-head-v1`, and scores posts |
 
 ## Adding another extension
 
