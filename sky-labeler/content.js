@@ -1,6 +1,7 @@
-// Sky Labeler on bsky.app: finds the posts on screen, puts each label's chip and the active label's
-// answer buttons under them, and keeps the sidebar (an extension page in an iframe, where the model,
-// the trainer and the labels live) told which posts are there and which one has focus.
+// Sky Labeler on bsky.app: finds the posts on screen, puts every label under each of them (its score and
+// your answer, which a click sets), and keeps the sidebar (an extension page in an iframe, where the model,
+// the trainer and the labels live) told which posts are there and which one has focus. The rows stay when
+// the sidebar is hidden; the keys and the focus bar go with it.
 (() => {
   if (window.top !== window || document.getElementById("skl-host")) return;
 
@@ -14,6 +15,7 @@
   let port = null, view = null, focusRef = null, collapsed = false, quietUntil = 0;
   let order = [];                      // refs ("handle/rkey") in page order, one per post
   const els = new Map();               // ref -> [elements showing that post]
+  const more = new Set();              // "ref|label": a long choice label showing all its options on that post
   const infoCache = new WeakMap();     // element -> { tid, path, info }
 
   // ---------- the sidebar ----------
@@ -112,7 +114,7 @@
     order = next;
     els.clear();
     for (const [k, v] of map) els.set(k, v);
-    for (const ref of order) for (const el of els.get(ref)) renderRow(rowFor(el), ref);
+    for (const ref of order) renderRef(ref);
     markFocus();
     const key = JSON.stringify(list.map((p) => [p.ref, p.did, p.near]));
     if (key !== lastSent) {
@@ -141,10 +143,11 @@
     for (const ev of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend", "dblclick", "auxclick"]) row.addEventListener(ev, (e) => e.stopPropagation());
     row.addEventListener("click", (e) => {
       e.stopPropagation(); e.preventDefault();
-      const ref = row.dataset.ref, b = e.target.closest("button[data-o]");
+      const ref = row.dataset.ref, b = e.target.closest("button");
       if (!ref) return;
       setFocus(ref, false);
-      if (b) answer(ref, b.dataset.o, false);
+      if (b?.dataset.more) { const k = `${ref}|${b.dataset.more}`; more.has(k) ? more.delete(k) : more.add(k); renderRef(ref); }
+      else if (b?.dataset.l) answer(ref, b.dataset.o, false, b.dataset.l);
     });
     // under the action bar: the smallest box holding both the reply button and the "..." menu
     let bar = el.querySelector('[data-testid="replyBtn"]');
@@ -152,21 +155,47 @@
     if (bar && bar !== el) bar.after(row); else el.appendChild(row);
     return row;
   }
-  function chipHtml(c) {
-    return `<span class="skl-chip ${esc(c.cls ?? "")}"${c.c ? ` data-c="${esc(c.c)}"` : ""} title="${esc(c.title ?? "")}">${esc(c.text)}</span>`;
+  const pct = (x) => Math.round(100 * x) + "%";
+  const labelOf = (id) => view?.labels?.find((L) => L.id === id);
+  const LONG = 5;   // a choice label with more options than this shows only its picks and your answer, and + for the rest
+  // One label on one post. x: { g: your answer (options), held, s: null (no spike) | "wait" | the spike's score }.
+  function groupHtml(L, x, ref) {
+    if (!x) return "";
+    const act = L.id === view.active, s = x.s && x.s !== "wait" ? x.s : null, wait = x.s === "wait";
+    const mine = x.g.length ? `Your answer: ${x.g.map((o) => L.opts.find((y) => y.o === o)?.text ?? o).join(" + ")}${x.held ? " (held out: it measures the label)" : ""}` : "";
+    const head = `<span class="skl-g${act ? " act" : ""}" data-l="${esc(L.id)}">`;
+    if (L.type === "noul") {
+      // one button: unanswered, then yes, then no, then unanswered again
+      const ans = x.g[0], next = ans === "true" ? "false" : ans === "false" ? "" : "true";
+      const cls = ["skl-yn", s ? (s.yes >= 0.5 ? "yes" : "off") : wait ? "wait" : "", s?.unsure ? "unsure" : "", ans === "true" ? "on" : ans === "false" ? "no" : ""].filter(Boolean).join(" ");
+      const title = [s?.title ?? L.q, mine, `Click for ${next === "true" ? "yes" : next === "false" ? "no" : "no answer"}`].filter(Boolean).join("\n");
+      return head + `<button type="button" class="${cls}" data-l="${esc(L.id)}" data-o="${next}" title="${esc(title)}">${ans === "true" ? "✓ " : ans === "false" ? "✗ " : ""}${esc(L.name)}`
+        + `${s ? ` <span class="skl-p">${pct(s.yes)}</span>` : wait ? ' <span class="skl-p">…</span>' : ""}</button>${act ? '<span class="skl-k">y n</span>' : ""}</span>`;
+    }
+    const open = L.opts.length <= LONG || more.has(`${ref}|${L.id}`);
+    const shown = open ? L.opts : L.opts.filter((o) => x.g.includes(o.o) || s?.picks.includes(o.o));
+    const btns = shown.map((o) => {
+      const pick = !!s?.picks.includes(o.o), on = x.g.includes(o.o);
+      const cls = [pick ? "pick" : "", pick && s.unsure ? "unsure" : "", pick && s.gated ? "gated" : "", on ? "on" : ""].filter(Boolean).join(" ");
+      // a click on your single answer clears it; on a multi label core.js takes the option in or out
+      const v = on && !L.multi ? "" : o.o;
+      const title = [o.title, s ? s.title : "", mine].filter(Boolean).join("\n");
+      return `<button type="button" class="${cls}" data-l="${esc(L.id)}" data-o="${esc(v)}" data-c="${esc(o.o)}" title="${esc(title)}">${esc(o.text)}`
+        + `${pick ? ` <span class="skl-p">${pct(s.probs[o.o])}</span>` : ""}${act && o.key ? `<span class="skl-k">${esc(o.key)}</span>` : ""}</button>`;
+    }).join("");
+    const rest = L.opts.length - shown.length;
+    const tog = L.opts.length > LONG ? `<button type="button" class="skl-more" data-more="${esc(L.id)}" title="${open ? "Show only the picks and your answer" : `The other ${rest} options`}">${open ? "−" : `+${rest}`}</button>` : "";
+    return head + `<span class="skl-tag" title="${esc(L.q)}">${esc(L.name)}${wait ? " …" : ""}</span>${btns}${tog}</span>`;
   }
   function renderRow(row, ref) {
     if (!row) return;
-    const it = view?.items?.[ref], A = view?.active;
+    const it = view?.items?.[ref];
     let html = "";
-    if (it?.chips?.length) html += `<span class="skl-chips">${it.chips.map(chipHtml).join("")}</span>`;
-    if (A && it && !it.nostate) {
-      html += `<span class="skl-lab"><span class="skl-tag">${esc(A.name)}</span>` + A.opts.map((o) =>
-        `<button type="button" data-o="${esc(o.o)}" class="${it.gold?.includes(o.o) ? "on" : ""}" title="${esc(o.title)}">${esc(o.text)}${o.key ? `<span class="skl-k">${esc(o.key)}</span>` : ""}</button>`).join("")
-        + (it.gold?.length ? `<button type="button" data-o="" title="Clear (x)">×</button>${it.held ? '<span class="skl-tag">held out</span>' : ""}` : "") + "</span>";
-    }
+    if (it?.st === 1) html = '<span class="skl-g"><span class="skl-tag">no text, so not labelled</span></span>';
+    else if (it?.st === 2) html = view.labels.map((L) => groupHtml(L, it.l[L.id], ref)).join("");
     if (row.__html !== html) { row.innerHTML = html; row.__html = html; }
   }
+  const renderRef = (ref) => { for (const el of els.get(ref) ?? []) renderRow(rowFor(el), ref); };
 
   // ---------- focus: the post the keys and the sidebar's buttons answer ----------
   function markFocus() {
@@ -192,16 +221,18 @@
     const i = order.indexOf(focusRef);
     setFocus(order[i < 0 ? 0 : Math.max(0, Math.min(order.length - 1, i + d))]);
   }
-  function answer(ref, o, advance = true) {
-    send({ t: "answer", ref, o });
-    if (!advance || !o || view?.active?.multi) return;   // a multi label waits for more options; j moves on
-    if (view?.toUnsure && view.active?.spike) send({ t: "key", k: "u" });
+  // Answers label (the active one by default) for the post ref. Keys move on to the next post; clicks do not.
+  function answer(ref, o, advance = true, label = view?.active) {
+    send({ t: "answer", ref, o, label });
+    const A = labelOf(label);
+    if (!advance || !o || A?.multi) return;   // a multi label waits for more options; j moves on
+    if (view?.toUnsure && A?.spike) send({ t: "key", k: "u" });
     else move(1);
   }
 
   // ---------- keys ----------
   function onKey(k) {
-    const A = view?.active;
+    const A = labelOf(view?.active);
     if (k === "j" || k === "k") { move(k === "j" ? 1 : -1); return true; }
     if ((k === "y" || k === "n") && A?.type === "noul" && focusRef) { answer(focusRef, k === "y" ? "true" : "false"); return true; }
     if (/^[0-9=-]$/.test(k) && A?.type === "choice" && focusRef) { const o = A.opts.find((x) => x.key === k); if (!o) return false; answer(focusRef, o.o); return true; }
@@ -219,7 +250,7 @@
 
   // ---------- messages from the sidebar ----------
   function onMessage(m) {
-    if (m.t === "view") { view = m; for (const ref of order) for (const el of els.get(ref)) renderRow(rowFor(el), ref); }
+    if (m.t === "view") { view = m; for (const ref of order) renderRef(ref); }
     else if (m.t === "focus") setFocus(m.ref, true);
     else if (m.t === "advance") move(1);
     else if (m.t === "collapse") setCollapsed(true);

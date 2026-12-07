@@ -24,11 +24,12 @@
 
   <details id="settings">
     <summary>Settings and keys</summary>
+    <p class="small muted">Under each post is every label, with its score once it has a spike. Click a yes/no label to answer yes, again for no, and again to clear; click an option of a choice label to pick it (again to take it out), and <b>+</b> for a long label's other options. The rows stay when this sidebar is hidden. A post can have an answer for every label; each answer counts toward retraining its label.</p>
     <table class="keys small">
       <tr><td><kbd>j</kbd> <kbd>k</kbd></td><td>next / previous post</td></tr>
       <tr><td><kbd>y</kbd> <kbd>n</kbd></td><td>yes / no for a yes-no label</td></tr>
       <tr><td><kbd>1</kbd>–<kbd>0</kbd> <kbd>-</kbd> <kbd>=</kbd></td><td>pick an option of a choice label, the first twelve in order; on a label that takes several, such as Topic, press each that fits (again to take it out), then <kbd>j</kbd> to move on</td></tr>
-      <tr><td><kbd>x</kbd></td><td>clear the post's answer</td></tr>
+      <tr><td><kbd>x</kbd></td><td>clear the post's answer to the active label</td></tr>
       <tr><td><kbd>u</kbd></td><td>jump to the post the model is least sure about</td></tr>
       <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>previous / next label</td></tr>
       <tr><td><kbd>t</kbd></td><td>train the active label now</td></tr>
@@ -37,12 +38,12 @@
     <div class="settings small">
       <label>Retrain after every <input type="number" id="setEvery" min="4" max="500"> new answers</label>
       <label title="Passes over your answers per training run">Epochs <input type="number" id="setEpochs" min="1" max="50"></label>
-      <label><input type="checkbox" id="setOff"> show a chip when a yes/no label says no</label>
       <label><input type="checkbox" id="setUnsure"> after answering, jump to the least sure post</label>
       <label title="Trains only the decision head on a frozen encoder: much faster on a weak GPU, and less accurate (on one benchmark 59% against 73% for LoRA at 64 examples)"><input type="checkbox" id="setFast"> fast training (final layer only: quicker, less accurate)</label>
     </div>
-    <p class="small muted">Each label is a small add-on (a 0.5 MB LoRA "spike") to Ettin-17m, an 11 MB model that runs on your GPU. Posts are scored as they come near the screen. Every fifth answer is held out to measure the label; the rest train it, starting from a merge of seven general decision spikes. A label needs 8 answers that are not all the same before it can train, and is usually rough until around 60.</p>
-    <p class="small muted">The extension asks the public Bluesky API for the text of the posts on screen, and downloads the model and the seven starting spikes from austegard.com once. The thread map also asks Constellation (constellation.microcosm.blue), a public index of links between Bluesky posts, for the replies in a thread. Labels, answers and spikes stay in this browser.</p>
+    <p class="small muted">Each label is a small add-on (a LoRA "spike") to Ettin-17m, an 11 MB model that runs on your GPU. Posts are scored as they come near the screen. Every fifth answer is held out to measure the label; the rest train it. The five built-in labels start from a starter, Sonnet's answers on about 1,100 posts, and train a 90 KB spike through a decision head they share; a new yes/no label trains a copy of that head along with its LoRA (222 KB), and a new choice label starts from a merge of seven general decision spikes (491 KB). A new label needs 8 answers that are not all the same before it can train, and is usually rough until around 60.</p>
+    <p class="small muted"><b>import</b> takes one or more exported label files. A file for a label you have can be merged into it: your answers stay, the file's answers to other posts come in, and the label retrains on both. That is how answers you saved earlier join a starter.</p>
+    <p class="small muted">The extension asks the public Bluesky API for the text of the posts on screen, and downloads the model, the starters and, for a new choice label, seven starting spikes from austegard.com once. The thread map also asks Constellation (constellation.microcosm.blue), a public index of links between Bluesky posts, for the replies in a thread. Labels, answers and spikes stay in this browser.</p>
     <div class="row small"><button id="copyLog">Copy log</button><span id="logNote" class="muted"></span></div>
   </details>
 </main>
@@ -50,7 +51,7 @@
 <dialog id="askDlg">
   <form method="dialog">
     <p id="askText"></p>
-    <div class="row end"><button value="no">Cancel</button><button class="primary" value="yes">OK</button></div>
+    <div class="row end" id="askBtns"><button value="no">Cancel</button><button class="primary" value="yes">OK</button></div>
   </form>
 </dialog>
 </body>

@@ -63,13 +63,13 @@ a change depends on the live response shape, say that in the commit's
 
 ## Sky Labeler
 
-Sky Labeler puts a sidebar of labels beside bsky.app and a row of label chips
-and answer buttons under each post; you answer posts and each label trains on
+Sky Labeler puts a sidebar of labels beside bsky.app and a row under each post
+with every label, its score and your answer, which a click sets; you answer posts and each label trains on
 your answers. A thread map page (`map.html`, opened with `m`) draws a whole
 discussion as dots colored by a label, and takes answers to the same labels.
 
 ```bash
-node .claude/skills/verify/sky-labeler.mjs            # about 35 s
+node .claude/skills/verify/sky-labeler.mjs            # about 40 s
 node .claude/skills/verify/sky-labeler.mjs --train    # adds head-only and LoRA training and scoring, about 35 min on SwiftShader
 # --v2 (only with --train) also imports a published v2 label file; this path assumes
 # oaustegard/experiments is cloned beside this repo
@@ -107,9 +107,13 @@ training to measure the spike; a post's *ref* is `handle/rkey` from its URL.
 | sidebar | the iframe loads and sits 340 px wide on the right |
 | posts | at least 10 found; 80% or more get their text from the Bluesky API with a full post URI (`at://did:…`); the rest fall back to the text on screen |
 | rows | every visible feed item has a row right after its action bar |
-| keys | `1` answers the focused post and moves on; `k` back and `x` clears; `]` switches the label the rows show |
+| keys | `1` answers the focused post and moves on; `k` back and `x` clears |
 | clicks | a row button records the answer and the page does not navigate |
-| hide | `»` collapses the sidebar and hides the rows; the tab on the window's right edge brings both back |
+| all labels | every label has a group in the row; on one post, clicks answer Sentiment (negative), Sarcasm (yes) and Topic (ai and news, after `+` opens Topic's other options) while Sentiment stays the active label |
+| cycles | a second and third click on Sarcasm answer no and then clear it; a second click on a Topic option takes it out |
+| active label | `]` moves the outline and the key hints in the rows to Sarcasm |
+| hide | `»` collapses the sidebar and the rows stay; a click on Rage bait in a row records an answer while it is hidden; the tab on the window's right edge brings the sidebar back |
+| merge import | two files picked at once: a Rage bait file asks Merge, Replace or Cancel, and Merge keeps your answer where both answered a post, adds the file's two answers (its held-out one still held out) and one starter answer, leaves out an answer with an unknown option, keeps your label's wording and sets it to retrain; the other file adds a new label |
 | theme | dark color scheme reaches the page rows and the sidebar |
 | reload | answers survive a page reload |
 | topic upgrade | a Topic label stored with the wording of version 0.2.0 (one topic per post, AI under tech) loads with the current 12 options, `ai` third (key `3`), `business` among them, and takes several topics a post |

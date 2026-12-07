@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Sky Labeler",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Labels Bluesky posts as you scroll with a small decision model on your GPU, trains each label from your answers, and maps whole threads by label.",
   "minimum_chrome_version": "116",
   "permissions": ["storage"],

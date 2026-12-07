@@ -91,20 +91,77 @@ try {
 
   // a click on a row button answers that post and does not open it
   const url0 = page.url();
-  const ref = await page.evaluate(() => { const r = [...document.querySelectorAll('.skl-row')].filter((e) => e.getClientRects().length)[2]; r.querySelector('button[data-o="negative"]').click(); return r.dataset.ref; });
+  const rowN = await page.evaluate(() => { const rs = [...document.querySelectorAll('.skl-row')].filter((e) => e.getClientRects().length && e.querySelector('.skl-g[data-l="sentiment"]')); return rs.length; });
+  const ref = await page.evaluate(() => { const r = [...document.querySelectorAll('.skl-row')].filter((e) => e.getClientRects().length && e.querySelector('.skl-g[data-l="sentiment"]'))[2]; r.querySelector('.skl-g[data-l="sentiment"] button[data-c="negative"]').click(); return r.dataset.ref; });
   const clicked = await until(() => S((ref) => { const s = globalThis.__sky, p = s.posts.get(ref); return s.active().cases.find((x) => x.id === p.uri)?.gold.sentiment; }, ref), 5000);
   await page.waitForTimeout(800);
-  check('clicking a row button answers without opening the post', clicked === 'negative' && page.url() === url0, `${clicked} ${page.url()}`);
+  check('clicking a row button answers without opening the post', clicked === 'negative' && page.url() === url0, `${clicked} ${page.url()} rows=${rowN}`);
+
+  // every label is under the post, and clicks answer any of them on the same post: Sarcasm yes, Topic ai + news
+  const rowFor = (ref) => `.skl-row[data-ref="${ref}"]`;
+  const groups = await page.evaluate((sel) => [...document.querySelector(sel).querySelectorAll('.skl-g')].map((g) => g.dataset.l), rowFor(ref));
+  const goldsOf = (ref) => S((ref) => { const s = globalThis.__sky, p = s.posts.get(ref); return Object.fromEntries(s.labels().map((L) => [L.id, L.cases.find((x) => x.id === p.uri)?.gold[L.id] ?? null])); }, ref);
+  const clickIn = (ref, l, c) => page.evaluate(({ sel, l, c }) => { const b = document.querySelector(`${sel} .skl-g[data-l="${l}"] ${c}`); b?.click(); return !!b; }, { sel: rowFor(ref), l, c });
+  await clickIn(ref, 'sarcasm', 'button[data-l]');
+  await clickIn(ref, 'topic', 'button.skl-more');
+  await until(() => page.evaluate((sel) => !!document.querySelector(`${sel} .skl-g[data-l="topic"] button[data-c="news"]`), rowFor(ref)), 3000);
+  await clickIn(ref, 'topic', 'button[data-c="ai"]'); await page.waitForTimeout(300);
+  await clickIn(ref, 'topic', 'button[data-c="news"]');
+  const many = await until(async () => { const g = await goldsOf(ref); return g.sarcasm === 'true' && g.topic && typeof g.topic === 'object' && g; }, 5000);
+  const onBtns = await page.evaluate((sel) => [...document.querySelectorAll(`${sel} button.on`)].map((b) => b.dataset.c ?? b.dataset.l), rowFor(ref));
+  check('every label shows under a post, and clicks give one post answers to several (Sentiment, Sarcasm, Topic ai + news)',
+    ['sentiment', 'sarcasm', 'shitpost', 'topic', 'ragebait'].every((l) => groups.includes(l)) && many?.sentiment === 'negative' && many.topic.ai === 1 && many.topic.news === 1
+      && Object.keys(many.topic).length === 2 && (await S(() => globalThis.__sky.active().id)) === 'sentiment',
+    `${JSON.stringify(groups)} ${JSON.stringify(many)} on=${JSON.stringify(onBtns)}`);
+  // a yes/no label goes yes, no, unanswered; a second click on a multi option takes it out
+  await page.waitForTimeout(500);   // the row takes the new answer, so the button's next click is "no"
+  await clickIn(ref, 'sarcasm', 'button[data-l]');
+  const no = await until(async () => (await goldsOf(ref)).sarcasm === 'false', 3000);
+  await page.waitForTimeout(500);
+  await clickIn(ref, 'sarcasm', 'button[data-l]');
+  await clickIn(ref, 'topic', 'button[data-c="news"]'); await page.waitForTimeout(300);
+  await clickIn(ref, 'topic', 'button[data-c="ai"]');
+  const back = await until(async () => { const g = await goldsOf(ref); return g.sarcasm === null && g.topic === null && g; }, 5000);
+  check('a yes/no label cycles yes, no, unanswered, and a second click takes a topic out', !!no && back?.sentiment === 'negative', JSON.stringify(back));
 
   await page.keyboard.press(']');
-  const sw = await until(() => page.evaluate(() => { const t = document.querySelector('.skl-row .skl-tag')?.textContent; return t === 'Sarcasm' && t; }), 5000);
-  check('] switches the label the rows answer', sw === 'Sarcasm', String(sw));
+  const sw = await until(() => page.evaluate(() => { const g = document.querySelector('.skl-row .skl-g.act'); return g?.dataset.l === 'sarcasm' && getComputedStyle(g.querySelector('.skl-k')).display !== 'none' && g.dataset.l; }), 5000);
+  check('] switches the label the keys answer, marked in the rows', sw === 'sarcasm', String(sw));
+  await page.keyboard.press('[');
 
+  // hidden, the sidebar keeps the rows on the page, and a click there still answers
   await sidebar().click('#hide');
-  const hidden = await until(() => page.evaluate(() => document.getElementById('skl-host').dataset.collapsed === '1' && getComputedStyle(document.querySelector('.skl-row')).display === 'none'), 3000);
+  const hidden = await until(() => page.evaluate(() => document.getElementById('skl-host').dataset.collapsed === '1' && getComputedStyle(document.querySelector('.skl-row')).display !== 'none'), 3000);
+  const ref2 = await page.evaluate(() => { const r = [...document.querySelectorAll('.skl-row')].filter((e) => e.getClientRects().length && e.querySelector('.skl-g[data-l="ragebait"]'))[3]; r.querySelector('.skl-g[data-l="ragebait"] button').click(); return r.dataset.ref; });
+  const rb = await until(async () => (await goldsOf(ref2)).ragebait === 'true', 5000);
   await page.click('#skl-host .skl-open');
   const shown = await until(() => page.evaluate(() => document.getElementById('skl-host').dataset.collapsed === '0'), 3000);
-  check('hide and show the sidebar (rows hide with it)', !!hidden && !!shown);
+  check('hide and show the sidebar; the rows stay, and answer, while it is hidden', !!hidden && !!rb && !!shown, `hidden=${!!hidden} answered=${!!rb} shown=${!!shown}`);
+
+  // import merges a saved file into a label you have: yours stays where you both answered, the rest comes in;
+  // a second file in the same pick adds a new label
+  const rbUri = await S((r) => globalThis.__sky.posts.get(r).uri, ref2);
+  const fake = (i) => `at://did:plc:verify/app.bsky.feed.post/m${i}`;
+  const rbFile = { format: 'sky-labeler-label', v: 2, spike: null, label: { id: 'ragebait', name: 'Rage bait', type: 'noul', instructions: 'saved', criteria: { true: 'yes', false: 'no' },
+    cases: [{ id: rbUri, state: 'x', gold: { ragebait: 'false' } }, { id: fake(1), state: 'one', gold: { ragebait: 'true' } }, { id: fake(2), state: 'two', gold: { ragebait: 'false' }, split: 'test' },
+      { id: fake(3), state: 'three', gold: { ragebait: 'false' }, source: 'teacher' }, { id: rbUri, state: 'x', gold: { ragebait: 'false' }, source: 'teacher' }, { id: fake(4), state: 'four', gold: { ragebait: 'maybe' } }] } };
+  const newFile = { format: 'sky-labeler-label', v: 2, spike: null, label: { id: 'mergecheck', name: 'Merge check', type: 'noul', instructions: 'Is this a test?', criteria: { true: 'yes', false: 'no' },
+    cases: [{ id: fake(5), state: 'five', gold: { mergecheck: 'true' } }] } };
+  const f1 = join(profile, 'ragebait.label.json'), f2 = join(profile, 'mergecheck.label.json');
+  writeFileSync(f1, JSON.stringify(rbFile)); writeFileSync(f2, JSON.stringify(newFile));
+  await sidebar().setInputFiles('#importFile', [f1, f2]);
+  const asked = await until(() => S(() => document.getElementById('askDlg').open && [...document.querySelectorAll('#askBtns button')].map((b) => b.value).join()), 5000);
+  await sidebar().click('#askBtns button[value="merge"]');
+  const merged = await until(() => S((u) => { const s = globalThis.__sky, L = s.labels().find((x) => x.id === 'ragebait'), N = s.labels().find((x) => x.id === 'mergecheck');
+    if (!N) return null;
+    const by = (id) => L.cases.find((c) => c.id === id);
+    return { mine: by(u)?.gold.ragebait, mineSrc: by(u)?.source ?? null, own: L.cases.filter((c) => c.source !== 'teacher').length, teacher: L.cases.filter((c) => c.source === 'teacher').length,
+      held: by('at://did:plc:verify/app.bsky.feed.post/m2')?.split ?? null, skipped: !by('at://did:plc:verify/app.bsky.feed.post/m4'), newSince: L.newSince, wording: L.instructions,
+      other: N.cases.length, note: document.querySelector('#panel .stats')?.textContent };
+  }, rbUri), 8000);
+  check('import merges a saved label into yours and adds a new one from the same pick', asked === 'no,merge,replace' && merged?.mine === 'true' && !merged.mineSrc && merged.own === 3 && merged.teacher === 1
+    && merged.held === 'test' && merged.skipped && merged.newSince >= 16 && merged.wording !== 'saved' && merged.other === 1 && /merged 2 answers and 1 starter answer/.test(merged.note),
+    `${asked} ${JSON.stringify(merged)}`);
 
   await page.emulateMedia({ colorScheme: 'dark' });
   const dark = await until(async () => (await page.evaluate(() => document.documentElement.dataset.sklDark)) === '1' && (await S(() => document.documentElement.dataset.theme)) === 'dark', 8000);
@@ -128,7 +185,7 @@ try {
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.getByText('Explore the app').click({ timeout: 20000 }).catch(() => {});
   const after = await until(async () => { const f = sidebar(); return f && f.evaluate(() => globalThis.__sky?.labels().reduce((n, L) => n + L.cases.length, 0)); }, 20000);
-  check('answers survive a reload', before === 1 && after === before, `${before} -> ${after}`);
+  check('answers survive a reload', before >= 5 && after === before, `${before} -> ${after}`);
   const topic = await until(() => sidebar().evaluate(() => { const L = globalThis.__sky?.labels().find((x) => x.id === 'topic'); return L && { opts: Object.keys(L.criteria), multi: L.multi }; }), 10000);
   check('an old Topic label gains AI and Business and takes several topics a post', topic?.opts[2] === 'ai' && topic.opts.includes('business') && topic.opts.length === 12 && topic.multi === true, JSON.stringify(topic));
 

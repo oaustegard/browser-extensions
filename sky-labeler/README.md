@@ -1,8 +1,8 @@
 # Sky Labeler
 
 Labels Bluesky posts as you scroll, with labels you train yourself. A sidebar beside bsky.app holds the
-labels and a card for the post in focus. Under each post the extension adds the model's chips and buttons
-to answer the active label. Each label is a small LoRA adapter (a "spike", 90 KB for the five starting
+labels and a card for the post in focus. Under each post the extension adds a row with every label: the
+model's score for it and your answer, which a click sets. The rows stay when the sidebar is hidden. Each label is a small LoRA adapter (a "spike", 90 KB for the five starting
 labels) on Ettin-17m, an 11 MB decision model that runs on your GPU. The label retrains in the background
 as you answer.
 
@@ -24,18 +24,27 @@ On first use the sidebar downloads the model from austegard.com; the browser cac
 ## Use
 
 - **Labels**: pick the active label in the sidebar's tab row. It starts with Sentiment, Sarcasm,
-  Shitpost, Topic and Rage bait, all untrained. `+ label` adds one: a yes/no question, or a choice
+  Shitpost, Topic and Rage bait, each loaded with its starter (see Starters). `+ label` adds one: a yes/no question, or a choice
   with two or more options. A label can be gated by a yes/no label: Sentiment is gated by Sarcasm, so
-  its chip is struck through when the post is probably sarcastic.
-- **Answering**: the buttons under a post, the option buttons on the sidebar's card, or the keys. The
-  post in focus has a blue bar on its left; focus follows your scrolling, and `j`/`k` move it. After
-  a key answers a post, focus moves on to the next one.
+  its pick is struck through when the post is probably sarcastic.
+- **The row under each post** shows every label. A yes/no label is one button with the model's odds
+  ("Sarcasm 72%"): a click answers yes (✓), the next no (✗), the next takes the answer back. A choice
+  label shows its options, the model's pick in bold with its odds; a click picks an option and a second
+  click takes it out. A label with more than five options, such as Topic, shows only the model's picks
+  and your answer, and `+` opens the rest. So one post can be answered for every label: AI and news
+  under Topic, negative under Sentiment, yes to Shitpost and Sarcasm. Each answer counts toward its own
+  label's retraining, whichever label is active. A dashed border means the model is unsure; filled
+  blue is your answer. The rows stay, and take clicks, while the sidebar is hidden; the keys and the
+  focus bar work only while it is open.
+- **Answering by key**: the keys answer the active label, the one outlined in the rows and open in the
+  sidebar's card. The post in focus has a blue bar on its left; focus follows your scrolling, and
+  `j`/`k` move it. After a key answers a post, focus moves on to the next one.
 - **Several options per post**: Topic takes every topic that fits a post, so a news story about an AI
   company is news, AI and business. Its options are politics, news, AI, tech (other than AI),
   business, science, culture, sports, personal, humor, Bluesky and other. Press or click each option
   that fits; a second press takes it back out. The post stays in focus until you move on with `j` or
-  `u`. The model learns an answer of several topics as an even split between them, and a post's chip
-  lists every topic the model gives at least half the weight of its top one ("ai + news"). Any choice
+  `u`. The model learns an answer of several topics as an even split between them, and the row under a
+  post marks every topic the model gives at least half the weight of its top one. Any choice
   label can work this way: tick "A post can take more than one option" when you make or edit it.
 - **Training**: a label can train once it has 8 answers that are not all the same. After that it
   retrains every 16 new answers (adjustable under Settings), or on `t`. "Fast training" under Settings
@@ -44,8 +53,6 @@ On first use the sidebar downloads the model from austegard.com; the browser cac
   accuracy of always giving the most common answer. On a label that takes several options, a held-out
   post counts as right when the spike's top option is one of yours, and the baseline always gives the
   option that most answers include.
-- **Chips**: each trained label puts a chip under every post. A dashed border means the model is unsure;
-  a struck-through chip means its gating label said yes.
 - **Starters**: each of the five starting labels comes with a starter: about a thousand Bluesky posts
   that a larger model (Claude Sonnet) answered for that label, and a spike trained on those answers. A
   new install loads them, so the labels score posts from the start. On an install that already has
@@ -56,8 +63,13 @@ On first use the sidebar downloads the model from austegard.com; the browser cac
   yours, and your answer to one of its posts takes the place of the starter's.
 - **Export, Cases, import**: Export and Cases are buttons under the tabs, and `import` is at the end
   of the tab row. Export saves a label with its answers and spike as one JSON file, in the same format
-  as the web page; `import` loads one, so labels move between browsers and between the page and the
-  extension. A file exported from version 0.5 or later holds a starting label's spike without its
+  as the web page; `import` loads one or several, so labels move between browsers and between the page
+  and the extension. A file for a label you already have asks whether to merge or replace. Merge keeps
+  your label's wording, spike and answers, and adds the file's answers to the posts you have not
+  answered (taking the place of a starter's answer on such a post, and keeping the file's held-out
+  answers held out); the file's starter answers come in only on posts with no answer at all, and
+  answers with options your label does not have are left out. The label then retrains on both. This
+  is how answers you exported earlier join a fresh install's starters. A file exported from version 0.5 or later holds a starting label's spike without its
   decision head (see Spike size). Versions 0.4 and earlier cannot score with such a spike: they import
   the answers, and the label scores again once it retrains (`t`).
   Cases saves the answers as a
@@ -70,7 +82,7 @@ On first use the sidebar downloads the model from austegard.com; the browser cac
 | `j` `k` | next / previous post |
 | `y` `n` | yes / no for a yes-no label |
 | `1`–`0`, `-`, `=` | an option of a choice label, the first twelve in order |
-| `x` | clear the post's answer |
+| `x` | clear the post's answer to the active label |
 | `u` | jump to the post the model is least sure about |
 | `[` `]` | previous / next label |
 | `t` | train the active label now |

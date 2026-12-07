@@ -4,7 +4,7 @@
 // Ported from oaustegard.github.io/bsky/sky-labeler.html; labels export and import between the two.
 import {
   hooks, LOG, settings, setSetting, store, labels, byId, optNames, optText, optKey, loadLabels,
-  stateOf, xrpc, didOf, ML, loadModel, scoreMany, caseOf, answer, trainable, uncertainty, T, queueTrain, isMulti, answerOf, yours, scoreText,
+  stateOf, xrpc, didOf, ML, loadModel, scoreMany, caseOf, answer, trainable, uncertainty, T, queueTrain, isMulti, answerOf, yours, picks, isTeacher,
   labelStatus, exportLabel, exportCases, importLabel, logHead, esc, pct,
 } from "./core.js";
 import { openLabelDlg as labelDlg, newStarterFor, takeStarter, starterTitle } from "./labeldlg.js";
@@ -108,37 +108,38 @@ function openMap(p = posts.get(focusRef)) {
   chrome.runtime.sendMessage({ t: "map", uri: p.root ?? p.uri }).catch(showErr);
 }
 
-// ---------- what the page shows under each post ----------
-function chipsOf(p) {
-  if (p.state === undefined) return [];
-  if (!p.state) return [{ text: "no text", cls: "wait" }];
-  return labels.filter((L) => L.spike).map((L) => {
-    const r = p.res[L.id];
-    if (!r || r.v !== L.ver) return { text: `${L.name} …`, cls: "wait" };
-    const g = L.gatedBy && byId(L.gatedBy), gr = g?.spike && p.res[g.id];
-    const gated = gr && gr.v === g.ver && gr.probs.true >= 0.5;
-    const title = `${L.name}: ` + optNames(L).map((o) => `${optText(L, o)} ${pct(r.probs[o])}`).join(", ") + (gated ? ` · ${g.name} says yes, so this may be inverted` : "");
-    const unsure = uncertainty(L, r) > (L.type === "noul" ? 0.6 : 0.45) ? " unsure" : "";
-    if (L.type === "noul") {
-      const yes = r.probs.true >= 0.5;
-      if (!yes && !settings.showOff) return null;
-      return { text: `${L.name} ${pct(r.probs.true)}`, cls: (yes ? "yes" : "off") + unsure, title };
-    }
-    return { text: scoreText(L, r), cls: unsure.trim() + (gated ? " gated" : ""), c: r.top, title };
-  }).filter(Boolean);
+// ---------- what the page shows under each post: every label, your answer to it and its spike's score ----------
+// A label's score on post p: null with no spike, "wait" until it is scored, else what the row shows.
+function scoreOf(L, p) {
+  if (!L.spike) return null;
+  const r = p.res[L.id];
+  if (!r || r.v !== L.ver) return "wait";
+  const g = L.gatedBy && byId(L.gatedBy), gr = g?.spike && p.res[g.id];
+  const gated = !!(gr && gr.v === g.ver && gr.probs.true >= 0.5);
+  const title = `${L.name}: ` + optNames(L).map((o) => `${optText(L, o)} ${pct(r.probs[o])}`).join(", ") + (gated ? ` · ${g.name} says yes, so this may be inverted` : "");
+  const unsure = uncertainty(L, r) > (L.type === "noul" ? 0.6 : 0.45);
+  if (L.type === "noul") return { yes: r.probs.true, unsure, title };
+  return { picks: picks(L, r), probs: r.probs, unsure, gated, title };
 }
 let port = null;
 const send = (m) => port?.postMessage(m);
 function sendView() {
-  const L = active();
-  const idx = new Map((L?.cases ?? []).map((c) => [c.id, c]));
+  const idx = new Map(labels.map((L) => [L.id, new Map(L.cases.map((c) => [c.id, c]))]));
   const items = {};
   for (const ref of order) {
-    const p = posts.get(ref), c = p?.uri && idx.get(p.uri);
-    items[ref] = { chips: chipsOf(p), gold: L && c ? answerOf(L, c) : [], held: c?.split === "test", nostate: p.state !== undefined && !p.state };
+    const p = posts.get(ref);
+    if (!p || p.state === undefined) { items[ref] = { st: 0 }; continue; }   // still loading
+    if (!p.state) { items[ref] = { st: 1 }; continue; }                    // no text, so not labelled
+    const l = {};
+    for (const L of labels) {
+      const c = p.uri && idx.get(L.id).get(p.uri);
+      l[L.id] = { g: c ? answerOf(L, c) : [], held: c?.split === "test" && !isTeacher(c), s: scoreOf(L, p) };
+    }
+    items[ref] = { st: 2, l };
   }
-  send({ t: "view", toUnsure: settings.toUnsure, items, active: L && { id: L.id, name: L.name, type: L.type, multi: isMulti(L), spike: !!L.spike,
-    opts: optNames(L).map((o, i) => ({ o, text: optText(L, o), key: optKey(L, o, i), title: L.criteria[o] })) } });
+  send({ t: "view", toUnsure: settings.toUnsure, active: active()?.id ?? null, items,
+    labels: labels.map((L) => ({ id: L.id, name: L.name, type: L.type, multi: isMulti(L), spike: !!L.spike, q: L.instructions,
+      opts: optNames(L).map((o, i) => ({ o, text: optText(L, o), key: optKey(L, o, i), title: L.criteria[o] })) })) });
 }
 let viewT = 0;
 function wantView() { if (!viewT) viewT = setTimeout(() => { viewT = 0; sendView(); }, 50); }
@@ -149,7 +150,7 @@ function renderTabs() {
     const tr = T.training?.L === L, q = T.queue.includes(L);
     const acc = L.stats?.test != null ? `<span class="acc" title="held-out accuracy">${pct(L.stats.test)}</span>` : "";
     return `<button class="tab${L === active() ? " active" : ""}" data-id="${esc(L.id)}">${esc(L.name)} <span class="n">${yours(L).length}</span>${acc}${tr ? ' <span class="spin"></span>' : q ? ' <span class="n">queued</span>' : ""}</button>`;
-  }).join("") + `<button class="tab" id="addLabel" title="New label">+ label</button><label class="tab" title="Import a label exported from Sky Labeler">import<input type="file" id="importFile" accept=".json,application/json" hidden></label>`;
+  }).join("") + `<button class="tab" id="addLabel" title="New label">+ label</button><label class="tab" title="Import labels exported from Sky Labeler: a file for a label you have can be merged into it">import<input type="file" id="importFile" accept=".json,application/json" multiple hidden></label>`;
   renderPanel();
 }
 function renderPanel() {
@@ -189,13 +190,33 @@ $("tabs").addEventListener("click", (e) => {
   if (b.id === "addLabel") return openLabelDlg(null);
   if (b.dataset.id) setActive(b.dataset.id);
 });
+// Import takes several files at once. A file for a label you have asks whether to merge the two or replace yours.
+const counted = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+function answersIn(cases) { const t = cases.filter(isTeacher).length; return counted(cases.length - t, "answer") + (t ? ` and ${counted(t, "starter answer")}` : ""); }
 $("tabs").addEventListener("change", async (e) => {
   if (e.target.id !== "importFile") return;
-  try {
-    const L = await importLabel(JSON.parse(await e.target.files[0].text()), (old) => ask(`Replace your label ${old.name} (${yours(old).length} answers) with the imported one?`));
-    if (L) { setSetting("active", L.id); renderTabs(); refreshAll(); wantScore(); }
-  } catch (err) { showErr(err); }
+  const files = [...e.target.files], notes = [];
   e.target.value = "";
+  let last = null;
+  for (const f of files) {
+    try {
+      const j = JSON.parse(await f.text());
+      const r = await importLabel(j, (old, mergeable) => choose(
+        `You have a label ${old.name}, with ${answersIn(old.cases)}. ${f.name} holds ${answersIn(j.label.cases ?? [])}. ` + (mergeable
+          ? "Merge adds the file's answers to yours: where you both answered a post, yours stays. Replace swaps your label for the file's."
+          : "They are different kinds of label, so the file can only replace yours."),
+        mergeable ? [["merge", "Merge", true], ["replace", "Replace"]] : [["replace", "Replace", true]]));
+      if (!r) continue;
+      last = r.L;
+      const m = r.merged;
+      notes.push(m ? `${r.L.name}: merged ${counted(m.own, "answer")} and ${counted(m.teacher, "starter answer")} from ${f.name}` +
+        (m.kept ? `; kept yours on ${counted(m.kept, "post")} you both answered` : "") + (m.skipped ? `; left out ${m.skipped} with options this label does not have` : "") + "."
+        : `${r.L.name}: imported ${answersIn(r.L.cases)} from ${f.name}.`);
+    } catch (err) { showErr(err); }
+  }
+  if (last) { setSetting("active", last.id); renderTabs(); refreshAll(); wantScore(); }
+  const st = $("panel").querySelector(".stats");
+  if (st && notes.length) st.textContent = notes.join(" ");
 });
 function setActive(id) { setSetting("active", id); renderTabs(); refreshAll(); }
 $("panel").addEventListener("click", async (e) => {
@@ -247,7 +268,7 @@ function onMessage(m) {
     }
     resolvePosts(); wantView(); wantScore();
   } else if (m.t === "focus") { focusRef = m.ref; renderCard(); }
-  else if (m.t === "answer") { setLabel(posts.get(m.ref), m.o); if (focusRef === m.ref) renderCard(); }
+  else if (m.t === "answer") { answer(byId(m.label) ?? active(), posts.get(m.ref), m.o); if (focusRef === m.ref) renderCard(); }
   else if (m.t === "key") onKey(m.k);
   else if (m.t === "theme") document.documentElement.dataset.theme = m.dark ? "dark" : "light";
 }
@@ -260,21 +281,23 @@ addEventListener("message", (e) => {
   if (ready) { send({ t: "hello" }); sendView(); }
 });
 
-// confirm() is unreliable in a cross-origin frame, so questions use a dialog
-function ask(text) {
+// confirm() is unreliable in a cross-origin frame, so questions use a dialog. choose(text, [[value, text, primary]])
+// resolves to the value of the button pressed, or null for Cancel; ask(text) to whether OK was pressed.
+function choose(text, opts = [["yes", "OK", true]]) {
   return new Promise((res) => {
     $("askText").textContent = text;
-    $("askDlg").onclose = () => res($("askDlg").returnValue === "yes");
+    $("askBtns").innerHTML = `<button value="no">Cancel</button>` + opts.map(([v, t, primary]) => `<button value="${esc(v)}"${primary ? ' class="primary"' : ""}>${esc(t)}</button>`).join("");
+    $("askDlg").onclose = () => { const v = $("askDlg").returnValue; res(v && v !== "no" ? v : null); };
     $("askDlg").returnValue = ""; $("askDlg").showModal();
   });
 }
+const ask = async (text) => (await choose(text)) === "yes";
 
 // ---------- settings ----------
-$("setEvery").value = settings.every; $("setEpochs").value = settings.epochs; $("setOff").checked = settings.showOff;
+$("setEvery").value = settings.every; $("setEpochs").value = settings.epochs;
 $("setUnsure").checked = settings.toUnsure; $("setFast").checked = !!settings.fast;
 $("setEvery").onchange = () => setSetting("every", Math.max(4, +$("setEvery").value || 16));
 $("setEpochs").onchange = () => setSetting("epochs", Math.max(1, +$("setEpochs").value || 10));
-$("setOff").onchange = () => { setSetting("showOff", $("setOff").checked); wantView(); };
 $("setUnsure").onchange = () => { setSetting("toUnsure", $("setUnsure").checked); wantView(); };
 $("setFast").onchange = () => setSetting("fast", $("setFast").checked);
 $("copyLog").onclick = async () => {

@@ -514,11 +514,17 @@ export const fetchStarter = (s) => fetch(STARTERS + s.file).then((r) => { if (!r
 // spike comes too and L is ready to use; your answers retrain it at the usual count. When you have
 // changed the wording, the spike would read a question you no longer ask, so L retrains instead.
 // Returns { n, spike }.
+// Whether label S, from a file, asks the same question as L, so a spike trained on S reads L's question.
+const sameWording = (L, S) => L.type === S.type && L.instructions === S.instructions && JSON.stringify(L.criteria) === JSON.stringify(S.criteria) && isMulti(L) === !!S.multi;
+// A test of whether an answer from a file is one L can take: options L has, and several only on a multi label.
+function fitsOf(L) {
+  const names = optNames(L);
+  return (g) => { const os = typeof g === "string" ? [g] : Object.keys(g ?? {}); return os.length > 0 && os.every((o) => names.includes(o)) && (os.length === 1 || isMulti(L)); };
+}
 export function addStarter(L, j, s = {}, { save = true } = {}) {
-  const S = j.label, names = optNames(L), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const S = j.label;
   if (j.format !== "sky-labeler-label" || S?.id !== L.id) throw new Error("That is not a starter for this label.");
-  const wording = L.type === S.type && L.instructions === S.instructions && same(L.criteria, S.criteria) && isMulti(L) === !!S.multi;
-  const fits = (g) => { const os = typeof g === "string" ? [g] : Object.keys(g ?? {}); return os.length > 0 && os.every((o) => names.includes(o)) && (os.length === 1 || isMulti(L)); };
+  const wording = sameWording(L, S), fits = fitsOf(L);
   const mine = yours(L), answered = new Set(mine.map((c) => c.id));
   const teach = S.cases.filter((c) => !answered.has(c.id) && fits(c.gold?.[S.id]))
     .map((c) => ({ id: c.id, state: c.state, gold: { [L.id]: c.gold[S.id] }, source: "teacher" }));
@@ -541,18 +547,54 @@ export function addStarter(L, j, s = {}, { save = true } = {}) {
   }
   return { n: teach.length, spike: !!spike };
 }
-// Adds or replaces a label from an exported file. confirm(old) decides whether to replace an existing one.
-export async function importLabel(j, confirm = async () => true) {
+// Adds a label from an exported file. When a label with its id is here already, choose(old, mergeable)
+// decides: "merge" blends the file into it (see mergeLabel), "replace" (or true) swaps it for the file's,
+// anything else keeps it as it is. Returns { L, merged } (merged: mergeLabel's counts), or null.
+export async function importLabel(j, choose = async () => "replace") {
   if (j.format !== "sky-labeler-label" || !j.label?.id) throw new Error("That file is not a label exported from Sky Labeler.");
+  const old = byId(j.label.id);
+  const how = old ? await choose(old, old.type === j.label.type) : "replace";
+  if (how === "merge" && old.type === j.label.type) return { L: old, merged: mergeLabel(old, j) };
+  if (how !== "replace" && how !== true) return null;
   const L = { ...newLabel({}), ...j.label, spike: spikeFrom(j.spike) };
   if (j.spike && !L.spike) L.newSince = Math.max(L.newSince ?? 0, settings.every);
-  const old = byId(L.id);
-  if (old && !await confirm(old)) return null;
   L.pos = old?.pos ?? nextPos();
   if (old) labels.splice(labels.indexOf(old), 1, L); else labels.push(L);
   L.ver = (old?.ver ?? 0) + (L.ver ?? 0) + 1;
   store.put(L);
-  return L;
+  return { L, merged: null };
+}
+// Blends label file j into label L, which keeps its wording. Your answers in L stay. The file's own answers
+// come in on posts L has no answer of yours for, taking the place of a starter's answer there, and keep their
+// held-out split; the file's starter (teacher) answers come in only on posts L has no answer for at all.
+// Answers with options L does not have are left out. L keeps its spike, or takes the file's when it has none
+// and the wording is the same; when anything came in, it retrains. Returns the counts
+// { own, teacher, kept: posts both answered (yours stays), skipped }.
+export function mergeLabel(L, j) {
+  const S = j.label, fits = fitsOf(L), at = new Map(L.cases.map((c) => [c.id, c]));
+  if (S.type !== L.type) throw new Error(`${L.name} and the file's ${S.name} are different kinds of label, so they cannot be merged.`);
+  const n = { own: 0, teacher: 0, kept: 0, skipped: 0 };
+  for (const c of S.cases ?? []) {
+    const g = c.gold?.[S.id], teacher = isTeacher(c), have = at.get(c.id);
+    if (!c.id || !c.state || !fits(g)) { n.skipped++; continue; }
+    if (have && (!isTeacher(have) || teacher)) { if (!teacher && !isTeacher(have)) n.kept++; continue; }
+    const x = { id: c.id, state: c.state, gold: { [L.id]: structuredClone(g) } };
+    if (teacher) x.source = "teacher";
+    else { if (c.split === "test") x.split = "test"; L.nAdded = (L.nAdded ?? 0) + 1; }
+    if (have) L.cases[L.cases.indexOf(have)] = x; else L.cases.push(x);
+    at.set(c.id, x);
+    n[teacher ? "teacher" : "own"]++;
+  }
+  if (!L.spike && sameWording(L, S)) {
+    const sp = spikeFrom(j.spike);
+    if (sp) { L.spike = sp; L.ver++; L.stats = S.stats ? { ...S.stats } : null; if (ML.M) ML.M.current = null; }
+  }
+  if (n.own + n.teacher) L.newSince = Math.max((L.newSince ?? 0) + n.own, settings.every);
+  console.log("merge", L.id, JSON.stringify(n));
+  store.put(L);
+  hooks.labels();
+  if (n.own + n.teacher && trainable(L).ok) queueTrain(L);
+  return n;
 }
 
 // The header of a copied log: what a bug report needs to know about this browser and these labels.
