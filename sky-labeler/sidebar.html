@@ -24,7 +24,7 @@
 
   <details id="settings">
     <summary>Settings and keys</summary>
-    <p class="small muted">Under each post is every label, with its score once it has a spike. Click a yes/no label to answer yes, again for no, and again to clear; click an option of a choice label to pick it (again to take it out), and <b>+</b> for a long label's other options. The rows stay when this sidebar is hidden. A post can have an answer for every label; each answer counts toward retraining its label.</p>
+    <p class="small muted">Under each post is every label, with its score once it has a spike. Click a yes/no label to answer yes, again for no, and again to clear; click an option of a choice label to pick it (again to take it out), and <b>+</b> for the rest of a label with more than five options. The rows stay when this sidebar is hidden. A post can have an answer for every label; each answer counts toward retraining its label.</p>
     <table class="keys small">
       <tr><td><kbd>j</kbd> <kbd>k</kbd></td><td>next / previous post</td></tr>
       <tr><td><kbd>y</kbd> <kbd>n</kbd></td><td>yes / no for a yes-no label</td></tr>
@@ -41,8 +41,8 @@
       <label><input type="checkbox" id="setUnsure"> after answering, jump to the least sure post</label>
       <label title="Trains only the decision head on a frozen encoder: much faster on a weak GPU, and less accurate (on one benchmark 59% against 73% for LoRA at 64 examples)"><input type="checkbox" id="setFast"> fast training (final layer only: quicker, less accurate)</label>
     </div>
-    <p class="small muted">Each label is a small add-on (a LoRA "spike") to Ettin-17m, an 11 MB model that runs on your GPU. Posts are scored as they come near the screen. Every fifth answer is held out to measure the label; the rest train it. The five built-in labels start from a starter, Sonnet's answers on about 1,100 posts, and train a 90 KB spike through a decision head they share; a new yes/no label trains a copy of that head along with its LoRA (222 KB), and a new choice label starts from a merge of seven general decision spikes (491 KB). A new label needs 8 answers that are not all the same before it can train, and is usually rough until around 60.</p>
-    <p class="small muted"><b>import</b> takes one or more exported label files. A file for a label you have can be merged into it: your answers stay, the file's answers to other posts come in, and the label retrains on both. That is how answers you saved earlier join a starter.</p>
+    <p class="small muted">Each label is a small add-on (a LoRA "spike") to Ettin-17m, an 11 MB model that runs on your GPU. Posts are scored as they come near the screen. Every fifth answer is held out to measure the label; the rest train it. The five starting labels come with a starter: Claude Sonnet's answers on about 1,100 posts, and a 90 KB spike trained on them. A label you add trains a decision head of its own, so it stores 222 KB (yes/no) or 491 KB (choice). A new label needs 8 answers that are not all the same before it can train, and is usually rough until around 60.</p>
+    <p class="small muted"><b>import</b> takes one or more exported label files. A file for a label you have offers Merge or Replace. Merge keeps your answers, adds the file's answers on other posts, and retrains on both: that is how answers you exported earlier join a fresh install's starters. Replace swaps your label for the file's.</p>
     <p class="small muted">The extension asks the public Bluesky API for the text of the posts on screen, and downloads the model, the starters and, for a new choice label, seven starting spikes from austegard.com once. The thread map also asks Constellation (constellation.microcosm.blue), a public index of links between Bluesky posts, for the replies in a thread. Labels, answers and spikes stay in this browser.</p>
     <div class="row small"><button id="copyLog">Copy log</button><span id="logNote" class="muted"></span></div>
   </details>

@@ -91,16 +91,20 @@ runs on SwiftShader, Chromium's software GPU
 training is slow.
 
 Terms in the table: the *card* is the sidebar's panel for the post in focus;
-a *spike* is a label's trained model: a rank-2 LoRA adapter (89,600 bytes on this
-7-layer model) and a decision head, the final layer that turns the model's output
-into an answer. The *shared head* (`sky-head-v1`, in the extension's `heads/`
-folder) is one decision head that the five starting labels train against without
-changing it, so their spikes store only the LoRA and name the head; a label you
-make trains a head of its own. A *v2 label file* is an exported label whose spike
+a *spike* is a label's trained model: a LoRA adapter on Ettin-17m (7 layers; a
+rank-2 LoRA is 89,600 bytes) and a decision head, the final layer that turns the
+model's output into an answer. The *shared head* (`sky-head-v1`, in the extension's
+`heads/` folder) is one decision head that the five starting labels (Sentiment,
+Sarcasm, Shitpost, Topic, Rage bait, in that tab order) train against without
+changing it, so their spikes store only the rank-2 LoRA and name the head; a label
+you make trains a head of its own. A *v2 label file* is an exported label whose spike
 may be LoRA-only in that way. *Head-only* (the extension's "fast training"
-setting) trains just a decision head, starting from the shared head; Sentiment, Sarcasm,
-Shitpost and Topic are among the labels the extension starts with; a post *held out* is kept out of
-training to measure the spike; a post's *ref* is `handle/rkey` from its URL.
+setting) trains just a decision head, starting from the shared head; a post *held out* is kept out of
+training to measure the spike; a post's *ref* is `handle/rkey` from its URL. A row has
+one *group* per label; the active label's group is outlined and shows its keys, and
+Topic's group shows only the model's picks and your answer until `+` opens its other
+options, as any label with more than five options does. The starter and merge-import
+files are fixtures the script writes itself.
 
 | check | |
 |---|---|
@@ -109,11 +113,11 @@ training to measure the spike; a post's *ref* is `handle/rkey` from its URL.
 | rows | every visible feed item has a row right after its action bar |
 | keys | `1` answers the focused post and moves on; `k` back and `x` clears |
 | clicks | a row button records the answer and the page does not navigate |
-| all labels | every label has a group in the row; on one post, clicks answer Sentiment (negative), Sarcasm (yes) and Topic (ai and news, after `+` opens Topic's other options) while Sentiment stays the active label |
+| all labels | every label has a group in the row; on one post, clicks answer Sentiment (negative), Sarcasm (yes) and Topic (ai and news, after `+`) while Sentiment stays the active label |
 | cycles | a second and third click on Sarcasm answer no and then clear it; a second click on a Topic option takes it out |
 | active label | `]` moves the outline and the key hints in the rows to Sarcasm |
 | hide | `»` collapses the sidebar and the rows stay; a click on Rage bait in a row records an answer while it is hidden; the tab on the window's right edge brings the sidebar back |
-| merge import | two files picked at once: a Rage bait file asks Merge, Replace or Cancel, and Merge keeps your answer where both answered a post, adds the file's two answers (its held-out one still held out) and one starter answer, leaves out an answer with an unknown option, keeps your label's wording and sets it to retrain; the other file adds a new label |
+| merge import | two fixture files picked at once. The Rage bait file overlaps the post answered in the hide check and holds two answers for other posts (one held out), two starter answers (one on the overlapping post) and one answer with an option Rage bait lacks. Its import asks Merge, Replace or Cancel; Merge keeps your answer on the overlapping post, adds the two answers (the held-out one still held out) and the one starter answer on a new post, leaves out the unknown option, keeps your label's question and sets it to retrain. The second file, for a label you do not have, adds it without asking |
 | theme | dark color scheme reaches the page rows and the sidebar |
 | reload | answers survive a page reload |
 | topic upgrade | a Topic label stored with the wording of version 0.2.0 (one topic per post, AI under tech) loads with the current 12 options, `ai` third (key `3`), `business` among them, and takes several topics a post |

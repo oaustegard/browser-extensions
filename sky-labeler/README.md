@@ -2,9 +2,9 @@
 
 Labels Bluesky posts as you scroll, with labels you train yourself. A sidebar beside bsky.app holds the
 labels and a card for the post in focus. Under each post the extension adds a row with every label: the
-model's score for it and your answer, which a click sets. The rows stay when the sidebar is hidden. Each label is a small LoRA adapter (a "spike", 90 KB for the five starting
-labels) on Ettin-17m, an 11 MB decision model that runs on your GPU. The label retrains in the background
-as you answer.
+model's score for it and your answer, which a click sets. Each label is a small LoRA adapter (a
+"spike", 90 to 491 KB; see Spike size) on Ettin-17m, an 11 MB decision model that runs on your GPU. The
+label retrains in the background as you answer.
 
 This is the extension version of the [Sky Labeler page](https://austegard.com/bsky/sky-labeler.html).
 That page loads public feeds from the Bluesky API, logged out. The extension runs on bsky.app itself,
@@ -23,21 +23,22 @@ On first use the sidebar downloads the model from austegard.com; the browser cac
 
 ## Use
 
-- **Labels**: pick the active label in the sidebar's tab row. It starts with Sentiment, Sarcasm,
-  Shitpost, Topic and Rage bait, each loaded with its starter (see Starters). `+ label` adds one: a yes/no question, or a choice
-  with two or more options. A label can be gated by a yes/no label: Sentiment is gated by Sarcasm, so
-  its pick is struck through when the post is probably sarcastic.
+- **Labels**: the sidebar's tab row lists the labels; the open tab is the active label, the one the
+  keys answer. The five starting labels are Sentiment, Sarcasm, Shitpost, Topic and Rage bait, each
+  loaded with its starter (see Starters). `+ label` adds one: a yes/no question, or a choice with two
+  or more options. A label can be gated by a yes/no label: Sentiment is gated by Sarcasm, so the
+  model's Sentiment pick is struck through when the post is probably sarcastic.
 - **The row under each post** shows every label. A yes/no label is one button with the model's odds
   ("Sarcasm 72%"): a click answers yes (✓), the next no (✗), the next takes the answer back. A choice
   label shows its options, the model's pick in bold with its odds; a click picks an option and a second
   click takes it out. A label with more than five options, such as Topic, shows only the model's picks
   and your answer, and `+` opens the rest. So one post can be answered for every label: AI and news
-  under Topic, negative under Sentiment, yes to Shitpost and Sarcasm. Each answer counts toward its own
-  label's retraining, whichever label is active. A dashed border means the model is unsure; filled
-  blue is your answer. The rows stay, and take clicks, while the sidebar is hidden; the keys and the
-  focus bar work only while it is open.
-- **Answering by key**: the keys answer the active label, the one outlined in the rows and open in the
-  sidebar's card. The post in focus has a blue bar on its left; focus follows your scrolling, and
+  under Topic, negative under Sentiment, yes to Shitpost and Sarcasm. Each answer trains its own
+  label. A label without a spike yet shows no odds, and "…" means its score is on the way. A dashed
+  border means the model is unsure; filled blue is your answer. The rows show and take clicks whether
+  the sidebar is open or hidden; the keys and the focus bar (below) work only while it is open.
+- **Answering by key**: the keys answer the active label, whose part of each row is outlined and
+  shows its keys, and whose options fill the sidebar's card. The post in focus has a blue bar on its left; focus follows your scrolling, and
   `j`/`k` move it. After a key answers a post, focus moves on to the next one.
 - **Several options per post**: Topic takes every topic that fits a post, so a news story about an AI
   company is news, AI and business. Its options are politics, news, AI, tech (other than AI),
@@ -53,7 +54,7 @@ On first use the sidebar downloads the model from austegard.com; the browser cac
   accuracy of always giving the most common answer. On a label that takes several options, a held-out
   post counts as right when the spike's top option is one of yours, and the baseline always gives the
   option that most answers include.
-- **Starters**: each of the five starting labels comes with a starter: about a thousand Bluesky posts
+- **Starters**: each of the five starting labels comes with a starter: about 1,100 Bluesky posts
   that a larger model (Claude Sonnet) answered for that label, and a spike trained on those answers. A
   new install loads them, so the labels score posts from the start. On an install that already has
   labels, the `Starter` button (under the tabs in the sidebar, and next to the label's Edit button in
@@ -64,16 +65,19 @@ On first use the sidebar downloads the model from austegard.com; the browser cac
 - **Export, Cases, import**: Export and Cases are buttons under the tabs, and `import` is at the end
   of the tab row. Export saves a label with its answers and spike as one JSON file, in the same format
   as the web page; `import` loads one or several, so labels move between browsers and between the page
-  and the extension. A file for a label you already have asks whether to merge or replace. Merge keeps
-  your label's wording, spike and answers, and adds the file's answers to the posts you have not
-  answered (taking the place of a starter's answer on such a post, and keeping the file's held-out
-  answers held out); the file's starter answers come in only on posts with no answer at all, and
-  answers with options your label does not have are left out. The label then retrains on both. This
-  is how answers you exported earlier join a fresh install's starters. A file exported from version 0.5 or later holds a starting label's spike without its
-  decision head (see Spike size). Versions 0.4 and earlier cannot score with such a spike: they import
-  the answers, and the label scores again once it retrains (`t`).
-  Cases saves the answers as a
-  dataset for the [spike creator page](https://austegard.com/experiments/decider-lora-creator/web/),
+  and the extension. A file for a label you already have offers Merge, Replace or Cancel. Merge is how
+  answers you exported earlier join a fresh install's starters:
+  - your label keeps its question, options, spike and answers;
+  - the file's answers come in on posts you have not answered, taking the place of a starter's answer
+    there, and the file's held-out answers stay held out;
+  - the file's starter answers come in only on posts with no answer at all;
+  - answers with options your label does not have are left out;
+  - the label then retrains on all of it.
+
+  Replace swaps your label, its answers and spike included, for the file's. The version of the
+  extension is on `chrome://extensions`. A file exported from 0.5 or later holds a starting label's
+  spike without its decision head (see Spike size); 0.4 and earlier import the answers from such a
+  file and score again once the label retrains (`t`). Cases saves the answers as a dataset for the [spike creator page](https://austegard.com/experiments/decider-lora-creator/web/),
   which trains and evaluates spikes with more control.
 - **Copy log** (under Settings) copies the sidebar's recent log, for when something goes wrong.
 
