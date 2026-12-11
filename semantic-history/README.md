@@ -15,6 +15,8 @@ index.
    under the same origin whichever folder you load it from. Without it Chrome derives the ID from the folder
    path, and loading an upgrade from a new folder starts a new, empty index.
 2. Click the toolbar icon or press Alt+Shift+H (change it at `chrome://extensions/shortcuts`).
+3. Or search from the address bar: type `sh`, a space, then a query. Suggestions are the top matches; pick one
+   to open it, or press Enter to see all results in the side panel (Alt+Enter opens them in a new tab).
 
 On first run the panel shows a progress bar while the model downloads (once; it is cached afterwards). Until the
 model is ready, search falls back to keyword matching on Chrome history titles and URLs.

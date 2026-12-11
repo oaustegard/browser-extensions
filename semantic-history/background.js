@@ -272,6 +272,85 @@ chrome.alarms.onAlarm.addListener(async (a) => {
   if (a.name === "titles") syncTitles(false);
 });
 
+// ---------- omnibox: type "sh", a space, then a query ----------
+//
+// Suggestions come from the same SparseUp search as the side panel when the model is loaded or cached, and
+// from Chrome's own history search otherwise (no 151 MB download on a keystroke). Choosing a suggestion opens
+// that page; Enter on the typed text opens the side panel with the query, or the search page in a tab.
+
+const OMNI_LIMIT = 6;
+const xml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c]));
+let omniSeq = 0, omniWin = null, omniUrls = new Set();
+
+chrome.omnibox.setDefaultSuggestion({ description: "Search SemanticHistory for <match>%s</match>" });
+
+function omniTitle(title, terms) {
+  const lits = (terms || []).filter((t) => t.literal && t.term.length > 1).map((t) => t.term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const x = xml(title);
+  return lits.length ? x.replace(new RegExp(`\\b(${lits.map(xml).join("|")})`, "gi"), "<match>$1</match>") : x;
+}
+
+async function omniSuggest(text) {
+  const st = await callOffscreen("status").catch(() => null);
+  const semantic = st && (st.model.state === "ready" || (st.cached && st.model.state !== "error"));
+  if (semantic) {
+    try {
+      const r = await callOffscreen("search", { query: text, limit: OMNI_LIMIT });
+      return r.results.map((x) => ({
+        content: x.url,
+        description: `${omniTitle(x.title || x.url, x.terms)} <dim>· ${xml(x.host || hostOf(x.url))} · ${x.titleOnly ? "visited" : "read"}</dim> <url>${xml(x.url)}</url>`,
+      }));
+    } catch (e) { console.warn("omnibox search failed:", e?.message); }
+  } else if (st?.model.state === "idle") callOffscreen("warm").catch(() => {});
+  const hits = await chrome.history.search({ text, startTime: 0, maxResults: OMNI_LIMIT });
+  return hits.map((h) => ({ content: h.url, description: `${xml(h.title || h.url)} <dim>· keyword match</dim> <url>${xml(h.url)}</url>` }));
+}
+
+chrome.omnibox.onInputStarted.addListener(() => {
+  chrome.windows.getLastFocused().then((w) => { omniWin = w.id; }).catch(() => {});
+});
+
+chrome.omnibox.onInputChanged.addListener(async (text, suggest) => {
+  const seq = ++omniSeq;
+  const q = text.trim();
+  if (!q) return;
+  await new Promise((r) => setTimeout(r, 150));      // let a burst of keystrokes settle
+  if (seq !== omniSeq) return;
+  const list = await omniSuggest(q).catch(() => []);
+  if (seq !== omniSeq) return;
+  // A suggestion's content must differ from the typed text, or Chrome drops it.
+  const out = list.filter((s) => s.content !== text);
+  omniUrls = new Set(out.map((s) => s.content));
+  suggest(out);
+});
+
+async function openUrl(url, disposition) {
+  if (disposition === "newForegroundTab") return chrome.tabs.create({ url, active: true });
+  if (disposition === "newBackgroundTab") return chrome.tabs.create({ url, active: false });
+  const [open] = await chrome.tabs.query({ url: url.split("#")[0] }).catch(() => []);
+  if (open) {
+    await chrome.tabs.update(open.id, { active: true });
+    return chrome.windows.update(open.windowId, { focused: true });
+  }
+  return chrome.tabs.update({ url });
+}
+
+chrome.omnibox.onInputEntered.addListener(async (text, disposition) => {
+  if (omniUrls.has(text) || /^https?:\/\//i.test(text)) return openUrl(text, disposition);
+  const q = text.trim();
+  if (!q) return;
+  const page = chrome.runtime.getURL(`sidepanel.html?q=${encodeURIComponent(q)}`);
+  if (disposition === "currentTab" && omniWin != null) {
+    // sidePanel.open needs the user gesture, so it goes first, before any other await.
+    try {
+      await chrome.sidePanel.open({ windowId: omniWin });
+      await chrome.storage.session.set({ omniboxQuery: { q, at: Date.now() } });
+      return;
+    } catch (e) { console.info("side panel did not open from the omnibox:", e?.message); }
+  }
+  return openUrl(page, disposition === "currentTab" ? "newForegroundTab" : disposition);
+});
+
 // ---------- messages from the side panel and the offscreen document ----------
 
 const handlers = {

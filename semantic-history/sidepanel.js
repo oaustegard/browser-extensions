@@ -371,6 +371,20 @@ $("removeModel").addEventListener("click", async () => {
   await caches.delete("semantic-history-sparseup-int8-v1");
   showSettings();
 });
+// ---------- query from the omnibox ("sh <query>", then Enter) ----------
+
+// The service worker opens this panel and then stores the query; a panel already open sees the change.
+async function takeOmniboxQuery() {
+  const { omniboxQuery: o } = await chrome.storage.session.get("omniboxQuery").catch(() => ({}));
+  if (!o?.q || Date.now() - o.at > 30_000) return false;
+  await chrome.storage.session.remove("omniboxQuery");
+  if (!$("settings").hidden) hideSettings();
+  $("q").value = o.q;
+  refresh();
+  return true;
+}
+chrome.storage.session.onChanged.addListener((ch) => { if (ch.omniboxQuery?.newValue) takeOmniboxQuery(); });
+
 // ---------- start ----------
 
 (async () => {
@@ -379,7 +393,9 @@ $("removeModel").addEventListener("click", async () => {
   for (const x of document.querySelectorAll("#modes button")) x.setAttribute("aria-selected", String(x.dataset.mode === mode));
   try { model = (await offscreen("status")).model; } catch (e) { console.warn("status failed", { message: String(e?.message || e) }); }
   renderStatus();
-  refresh();
+  const fromUrl = new URLSearchParams(location.search).get("q");
+  if (fromUrl) { $("q").value = fromUrl; document.title = `${fromUrl} · SemanticHistory`; }
+  if (!(await takeOmniboxQuery())) refresh();
   if (model.state === "idle") offscreen("warm").catch(() => {});
   $("q").focus();
 })();

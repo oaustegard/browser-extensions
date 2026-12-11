@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
   "name": "SemanticHistory",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwSZcmd+syIdZ8q7ehOp2iTtqO9Os/4wzAOHpcnfyJzLLhlsFfp7SOJy8/Ap2fH/DTyj1z+BcD8V1oFUUvGZXBFlAOUlPUsF0fLpJqk4cl9KNB8xL+DkrqhhyJrb+KkGR5PcG+s/lOHv4f7IdsjJxJqAAm5+DODXuUs9cfSzZDeW/1tdQ4yjHS/4dh2Cn035qd+dfkII5Nghh4Qaio24U3ZJIp0c63qStQjTkB8iPDhn/DVWW2wD4AqGnJxiasx2tBtEjmIBhfAx9TX0JW8TIamZav2LMoxW835O26MiK9VKNmpTPGkvIiFRiB5Gok/119sefw3sUMw0eVQlkzs/IhQIDAQAB",
   "description": "Semantic search over the pages you read, with a local SparseUp model on your GPU. Nothing leaves the browser.",
   "minimum_chrome_version": "116",
   "permissions": ["sidePanel", "tabs", "history", "sessions", "scripting", "storage", "unlimitedStorage", "offscreen", "alarms", "favicon"],
   "host_permissions": ["<all_urls>"],
   "background": { "service_worker": "background.js", "type": "module" },
+  "omnibox": { "keyword": "sh" },
   "side_panel": { "default_path": "sidepanel.html" },
   "action": {
     "default_title": "SemanticHistory",
