@@ -3,10 +3,10 @@
 <style>body{font:14px system-ui,sans-serif;max-width:520px;margin:24px auto;padding:0 16px;color-scheme:light dark}label{display:block;margin:12px 0}small{color:GrayText;display:block;margin-left:24px}</style>
 <h1>GitHub Nav</h1>
 <label><input type="checkbox" id="autoNavigate"> Auto-navigate when the match is confident
-  <small>After you stop typing, a short countdown runs, then the page opens. Esc cancels.</small></label>
+  <small>When the top result clearly beats the rest, a 1.8 s countdown runs after you stop typing, then the page opens. Esc cancels.</small></label>
 <label>Open pages in
   <select id="openIn"><option value="current">the current tab</option><option value="new">a new tab</option></select>
   <small>Ctrl/⌘+Enter or Ctrl/⌘+click always opens a new tab.</small></label>
-<p><a href="chrome://extensions/shortcuts" id="sc">Change the hotkey</a> (default Alt+Shift+G). In the address bar, type <code>gh</code> and a space.</p>
+<p><a href="chrome://extensions/shortcuts" id="sc">Change the hotkey</a> (default Alt+Shift+G). In the address bar, type <code>gh</code>, a space, then your query.</p>
 <script src="options.js"></script>
 </html>
