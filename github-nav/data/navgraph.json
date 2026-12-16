@@ -1,0 +1,3233 @@
+{
+ "version": 1,
+ "nodes": [
+  {
+   "id": "repo.code",
+   "title": "Code",
+   "path": [
+    "Repository",
+    "Code"
+   ],
+   "url": "/{owner}/{repo}",
+   "scope": "repo",
+   "desc": "Browse the repository's files, README and folders on the default branch.",
+   "aliases": [
+    "view source files",
+    "browse folders",
+    "read the readme",
+    "project home page",
+    "file tree"
+   ]
+  },
+  {
+   "id": "repo.code.find-file",
+   "title": "Go to file",
+   "path": [
+    "Repository",
+    "Code",
+    "Go to file"
+   ],
+   "url": "/{owner}/{repo}/find/HEAD",
+   "scope": "repo",
+   "desc": "Fuzzy-find any file in the repository by name.",
+   "aliases": [
+    "jump to a file by name",
+    "search filenames",
+    "locate a file quickly",
+    "file finder"
+   ],
+   "tip": "Start typing part of the file name."
+  },
+  {
+   "id": "repo.code.search",
+   "title": "Search code in this repository",
+   "path": [
+    "Repository",
+    "Code",
+    "Search"
+   ],
+   "url": "/search?q=repo%3A{owner}%2F{repo}&type=code",
+   "scope": "repo",
+   "desc": "Full-text code search limited to this repository.",
+   "aliases": [
+    "grep the repo",
+    "find where a function is defined",
+    "look for a string in the code",
+    "search inside source"
+   ]
+  },
+  {
+   "id": "repo.commits",
+   "title": "Commit history",
+   "path": [
+    "Repository",
+    "Code",
+    "Commits"
+   ],
+   "url": "/{owner}/{repo}/commits",
+   "scope": "repo",
+   "desc": "List of commits on the current branch with authors and dates.",
+   "aliases": [
+    "git log",
+    "history of changes",
+    "who changed what recently",
+    "previous commits"
+   ]
+  },
+  {
+   "id": "repo.branches",
+   "title": "Branches",
+   "path": [
+    "Repository",
+    "Code",
+    "Branches"
+   ],
+   "url": "/{owner}/{repo}/branches",
+   "scope": "repo",
+   "desc": "See, create, rename and delete branches, and see which are stale.",
+   "aliases": [
+    "list branches",
+    "delete an old branch",
+    "rename branch",
+    "stale branches",
+    "new branch"
+   ],
+   "tip": "Use New branch, or the pencil icon to rename."
+  },
+  {
+   "id": "repo.tags",
+   "title": "Tags",
+   "path": [
+    "Repository",
+    "Code",
+    "Tags"
+   ],
+   "url": "/{owner}/{repo}/tags",
+   "scope": "repo",
+   "desc": "Browse the git tags in the repository.",
+   "aliases": [
+    "list version tags",
+    "git tags",
+    "tagged versions"
+   ]
+  },
+  {
+   "id": "repo.releases",
+   "title": "Releases",
+   "path": [
+    "Repository",
+    "Releases"
+   ],
+   "url": "/{owner}/{repo}/releases",
+   "scope": "repo",
+   "desc": "Published releases with notes and downloadable assets.",
+   "aliases": [
+    "download binaries",
+    "changelog of versions",
+    "latest version",
+    "release notes"
+   ]
+  },
+  {
+   "id": "repo.releases.new",
+   "title": "Draft a new release",
+   "path": [
+    "Repository",
+    "Releases",
+    "Draft a new release"
+   ],
+   "url": "/{owner}/{repo}/releases/new",
+   "scope": "repo",
+   "desc": "Create a release from a tag, write notes, and attach binaries.",
+   "aliases": [
+    "publish a version",
+    "cut a release",
+    "ship v1.0",
+    "upload release assets",
+    "generate release notes"
+   ],
+   "tip": "Choose or create a tag, then Generate release notes."
+  },
+  {
+   "id": "repo.compare",
+   "title": "Compare changes",
+   "path": [
+    "Repository",
+    "Pull requests",
+    "Compare"
+   ],
+   "url": "/{owner}/{repo}/compare",
+   "scope": "repo",
+   "desc": "Pick two branches or commits to see the diff and open a pull request.",
+   "aliases": [
+    "diff two branches",
+    "what changed between versions",
+    "start a PR from a branch",
+    "compare commits"
+   ]
+  },
+  {
+   "id": "repo.issues",
+   "title": "Issues",
+   "path": [
+    "Repository",
+    "Issues"
+   ],
+   "url": "/{owner}/{repo}/issues",
+   "scope": "repo",
+   "desc": "Open and closed issues: bug reports, feature requests and tasks.",
+   "aliases": [
+    "bug tracker",
+    "reported problems",
+    "tickets",
+    "open bugs",
+    "to-do list for the project"
+   ]
+  },
+  {
+   "id": "repo.issues.new",
+   "title": "New issue",
+   "path": [
+    "Repository",
+    "Issues",
+    "New issue"
+   ],
+   "url": "/{owner}/{repo}/issues/new",
+   "scope": "repo",
+   "desc": "File a new issue, optionally from a template.",
+   "aliases": [
+    "file a ticket",
+    "request a feature",
+    "open an issue",
+    "log a problem"
+   ]
+  },
+  {
+   "id": "repo.issues.assigned",
+   "title": "Issues assigned to me in this repo",
+   "path": [
+    "Repository",
+    "Issues",
+    "Assigned to me"
+   ],
+   "url": "/{owner}/{repo}/issues?q=is%3Aissue+is%3Aopen+assignee%3A%40me",
+   "scope": "repo",
+   "desc": "Open issues in this repository that are assigned to you.",
+   "aliases": [
+    "my tickets here",
+    "what am I supposed to fix",
+    "tasks on my plate in this project"
+   ]
+  },
+  {
+   "id": "repo.labels",
+   "title": "Labels",
+   "path": [
+    "Repository",
+    "Issues",
+    "Labels"
+   ],
+   "url": "/{owner}/{repo}/labels",
+   "scope": "repo",
+   "desc": "Create, edit and color the labels used on issues and pull requests.",
+   "aliases": [
+    "tag categories",
+    "bug/enhancement tags",
+    "manage labels",
+    "colored tags"
+   ]
+  },
+  {
+   "id": "repo.milestones",
+   "title": "Milestones",
+   "path": [
+    "Repository",
+    "Issues",
+    "Milestones"
+   ],
+   "url": "/{owner}/{repo}/milestones",
+   "scope": "repo",
+   "desc": "Group issues and pull requests into milestones with due dates.",
+   "aliases": [
+    "sprint goals",
+    "due date for a set of issues",
+    "roadmap targets",
+    "version targets"
+   ]
+  },
+  {
+   "id": "repo.pulls",
+   "title": "Pull requests",
+   "path": [
+    "Repository",
+    "Pull requests"
+   ],
+   "url": "/{owner}/{repo}/pulls",
+   "scope": "repo",
+   "desc": "Open and closed pull requests for the repository.",
+   "aliases": [
+    "PR list",
+    "merge requests",
+    "proposed changes",
+    "code contributions"
+   ]
+  },
+  {
+   "id": "repo.pulls.review-requested",
+   "title": "PRs waiting for my review",
+   "path": [
+    "Repository",
+    "Pull requests",
+    "Review requested"
+   ],
+   "url": "/{owner}/{repo}/pulls?q=is%3Apr+is%3Aopen+review-requested%3A%40me",
+   "scope": "repo",
+   "desc": "Open pull requests in this repository where your review is requested.",
+   "aliases": [
+    "code review queue",
+    "PRs I need to approve",
+    "reviews assigned to me here"
+   ]
+  },
+  {
+   "id": "repo.pulls.mine",
+   "title": "My pull requests in this repo",
+   "path": [
+    "Repository",
+    "Pull requests",
+    "Created by me"
+   ],
+   "url": "/{owner}/{repo}/pulls?q=is%3Apr+is%3Aopen+author%3A%40me",
+   "scope": "repo",
+   "desc": "Open pull requests you authored in this repository.",
+   "aliases": [
+    "PRs I opened",
+    "my open merge requests",
+    "status of my changes"
+   ]
+  },
+  {
+   "id": "repo.actions",
+   "title": "Actions",
+   "path": [
+    "Repository",
+    "Actions"
+   ],
+   "url": "/{owner}/{repo}/actions",
+   "scope": "repo",
+   "desc": "Workflow runs, logs and status for GitHub Actions CI/CD.",
+   "aliases": [
+    "CI builds",
+    "build logs",
+    "failing pipeline",
+    "workflow runs",
+    "test results",
+    "re-run a job"
+   ]
+  },
+  {
+   "id": "repo.actions.new",
+   "title": "New workflow",
+   "path": [
+    "Repository",
+    "Actions",
+    "New workflow"
+   ],
+   "url": "/{owner}/{repo}/actions/new",
+   "scope": "repo",
+   "desc": "Choose a starter workflow template or write a new Actions YAML file.",
+   "aliases": [
+    "add CI",
+    "set up continuous integration",
+    "create a pipeline",
+    "workflow templates",
+    "automate tests"
+   ]
+  },
+  {
+   "id": "repo.projects",
+   "title": "Projects",
+   "path": [
+    "Repository",
+    "Projects"
+   ],
+   "url": "/{owner}/{repo}/projects",
+   "scope": "repo",
+   "desc": "Project boards linked to this repository.",
+   "aliases": [
+    "kanban board",
+    "task board",
+    "planning board",
+    "roadmap view"
+   ]
+  },
+  {
+   "id": "repo.wiki",
+   "title": "Wiki",
+   "path": [
+    "Repository",
+    "Wiki"
+   ],
+   "url": "/{owner}/{repo}/wiki",
+   "scope": "repo",
+   "desc": "The repository's wiki pages for long-form documentation.",
+   "aliases": [
+    "documentation pages",
+    "project docs",
+    "knowledge base",
+    "edit wiki"
+   ]
+  },
+  {
+   "id": "repo.discussions",
+   "title": "Discussions",
+   "path": [
+    "Repository",
+    "Discussions"
+   ],
+   "url": "/{owner}/{repo}/discussions",
+   "scope": "repo",
+   "desc": "Community forum threads: questions, ideas and announcements.",
+   "aliases": [
+    "forum",
+    "Q&A for the project",
+    "community chat",
+    "ask the maintainers"
+   ]
+  },
+  {
+   "id": "repo.security",
+   "title": "Security overview",
+   "path": [
+    "Repository",
+    "Security"
+   ],
+   "url": "/{owner}/{repo}/security",
+   "scope": "repo",
+   "desc": "Summary of security policy, advisories and alerts for the repository.",
+   "aliases": [
+    "security tab",
+    "vulnerability summary",
+    "security status"
+   ]
+  },
+  {
+   "id": "repo.security.dependabot",
+   "title": "Dependabot alerts",
+   "path": [
+    "Repository",
+    "Security",
+    "Dependabot"
+   ],
+   "url": "/{owner}/{repo}/security/dependabot",
+   "scope": "repo",
+   "desc": "Alerts about known-vulnerable dependencies, with suggested upgrades.",
+   "aliases": [
+    "vulnerable packages",
+    "CVE warnings",
+    "outdated insecure libraries",
+    "npm audit style alerts"
+   ]
+  },
+  {
+   "id": "repo.security.code-scanning",
+   "title": "Code scanning alerts",
+   "path": [
+    "Repository",
+    "Security",
+    "Code scanning"
+   ],
+   "url": "/{owner}/{repo}/security/code-scanning",
+   "scope": "repo",
+   "desc": "Findings from CodeQL and other static analysis tools.",
+   "aliases": [
+    "CodeQL results",
+    "static analysis",
+    "SAST findings",
+    "security bugs in code"
+   ]
+  },
+  {
+   "id": "repo.security.secret-scanning",
+   "title": "Secret scanning alerts",
+   "path": [
+    "Repository",
+    "Security",
+    "Secret scanning"
+   ],
+   "url": "/{owner}/{repo}/security/secret-scanning",
+   "scope": "repo",
+   "desc": "Credentials and tokens detected in the repository's history.",
+   "aliases": [
+    "leaked passwords",
+    "committed credentials",
+    "exposed keys detected"
+   ]
+  },
+  {
+   "id": "repo.security.advisories",
+   "title": "Security advisories",
+   "path": [
+    "Repository",
+    "Security",
+    "Advisories"
+   ],
+   "url": "/{owner}/{repo}/security/advisories",
+   "scope": "repo",
+   "desc": "Draft and publish security advisories and request CVEs privately.",
+   "aliases": [
+    "report a vulnerability privately",
+    "publish CVE",
+    "GHSA advisory",
+    "coordinated disclosure"
+   ]
+  },
+  {
+   "id": "repo.security.policy",
+   "title": "Security policy",
+   "path": [
+    "Repository",
+    "Security",
+    "Policy"
+   ],
+   "url": "/{owner}/{repo}/security/policy",
+   "scope": "repo",
+   "desc": "View or add a SECURITY.md telling people how to report vulnerabilities.",
+   "aliases": [
+    "SECURITY.md",
+    "how to report security issues",
+    "disclosure policy"
+   ]
+  },
+  {
+   "id": "repo.insights",
+   "title": "Insights: Pulse",
+   "path": [
+    "Repository",
+    "Insights",
+    "Pulse"
+   ],
+   "url": "/{owner}/{repo}/pulse",
+   "scope": "repo",
+   "desc": "Activity summary: merged PRs, closed issues and contributors over a period.",
+   "aliases": [
+    "project activity",
+    "weekly summary",
+    "stats",
+    "how active is this repo"
+   ]
+  },
+  {
+   "id": "repo.graphs.contributors",
+   "title": "Contributors graph",
+   "path": [
+    "Repository",
+    "Insights",
+    "Contributors"
+   ],
+   "url": "/{owner}/{repo}/graphs/contributors",
+   "scope": "repo",
+   "desc": "Commit counts and additions per contributor over time.",
+   "aliases": [
+    "who wrote the most code",
+    "top committers",
+    "contribution stats per person"
+   ]
+  },
+  {
+   "id": "repo.graphs.traffic",
+   "title": "Traffic",
+   "path": [
+    "Repository",
+    "Insights",
+    "Traffic"
+   ],
+   "url": "/{owner}/{repo}/graphs/traffic",
+   "scope": "repo",
+   "desc": "Views, unique visitors, clones and referring sites for the last 14 days.",
+   "aliases": [
+    "page views",
+    "clone count",
+    "visitor stats",
+    "where visitors come from"
+   ]
+  },
+  {
+   "id": "repo.graphs.commit-activity",
+   "title": "Commit activity",
+   "path": [
+    "Repository",
+    "Insights",
+    "Commits"
+   ],
+   "url": "/{owner}/{repo}/graphs/commit-activity",
+   "scope": "repo",
+   "desc": "Commits per week over the past year.",
+   "aliases": [
+    "commits per week",
+    "coding frequency chart"
+   ]
+  },
+  {
+   "id": "repo.network.dependencies",
+   "title": "Dependency graph",
+   "path": [
+    "Repository",
+    "Insights",
+    "Dependency graph"
+   ],
+   "url": "/{owner}/{repo}/network/dependencies",
+   "scope": "repo",
+   "desc": "Packages the repository depends on, and export of an SBOM.",
+   "aliases": [
+    "list of libraries used",
+    "SBOM export",
+    "third-party packages",
+    "dependency tree"
+   ]
+  },
+  {
+   "id": "repo.network",
+   "title": "Network graph",
+   "path": [
+    "Repository",
+    "Insights",
+    "Network"
+   ],
+   "url": "/{owner}/{repo}/network",
+   "scope": "repo",
+   "desc": "Visual timeline of branches and forks.",
+   "aliases": [
+    "branch graph",
+    "fork timeline visualization"
+   ]
+  },
+  {
+   "id": "repo.forks",
+   "title": "Forks",
+   "path": [
+    "Repository",
+    "Insights",
+    "Forks"
+   ],
+   "url": "/{owner}/{repo}/forks",
+   "scope": "repo",
+   "desc": "List of forks of this repository.",
+   "aliases": [
+    "who forked this",
+    "copies of the repo",
+    "fork list"
+   ]
+  },
+  {
+   "id": "repo.stargazers",
+   "title": "Stargazers",
+   "path": [
+    "Repository",
+    "Stars"
+   ],
+   "url": "/{owner}/{repo}/stargazers",
+   "scope": "repo",
+   "desc": "People who starred the repository.",
+   "aliases": [
+    "who starred",
+    "star count list",
+    "fans of the repo"
+   ]
+  },
+  {
+   "id": "repo.fork",
+   "title": "Fork this repository",
+   "path": [
+    "Repository",
+    "Fork"
+   ],
+   "url": "/{owner}/{repo}/fork",
+   "scope": "repo",
+   "desc": "Create your own copy of the repository under your account or an org.",
+   "aliases": [
+    "copy repo to my account",
+    "make my own copy",
+    "clone to my profile on github"
+   ]
+  },
+  {
+   "id": "repo.generate",
+   "title": "Use this template",
+   "path": [
+    "Repository",
+    "Use this template"
+   ],
+   "url": "/{owner}/{repo}/generate",
+   "scope": "repo",
+   "desc": "Create a new repository from this template repository.",
+   "aliases": [
+    "start from template",
+    "copy template repo",
+    "new repo based on this one"
+   ]
+  },
+  {
+   "id": "repo.deployments",
+   "title": "Deployments",
+   "path": [
+    "Repository",
+    "Deployments"
+   ],
+   "url": "/{owner}/{repo}/deployments",
+   "scope": "repo",
+   "desc": "History of deployments to each environment.",
+   "aliases": [
+    "deploy history",
+    "what is live",
+    "release environments status"
+   ]
+  },
+  {
+   "id": "repo.activity",
+   "title": "Activity",
+   "path": [
+    "Repository",
+    "Activity"
+   ],
+   "url": "/{owner}/{repo}/activity",
+   "scope": "repo",
+   "desc": "Log of pushes, force-pushes and branch changes.",
+   "aliases": [
+    "who force pushed",
+    "push log",
+    "branch history events"
+   ]
+  },
+  {
+   "id": "repo.codespace.new",
+   "title": "New codespace",
+   "path": [
+    "Repository",
+    "Code",
+    "Codespaces"
+   ],
+   "url": "/codespaces/new?repo={owner}/{repo}",
+   "scope": "repo",
+   "desc": "Launch a cloud dev environment for this repository.",
+   "aliases": [
+    "open in browser IDE",
+    "cloud dev environment",
+    "online VS Code for this repo"
+   ]
+  },
+  {
+   "id": "repo.settings",
+   "title": "General settings",
+   "path": [
+    "Repository",
+    "Settings",
+    "General"
+   ],
+   "url": "/{owner}/{repo}/settings",
+   "scope": "repo",
+   "desc": "Rename the repository, change default branch, features and merge options.",
+   "aliases": [
+    "repo options",
+    "repository configuration",
+    "settings page"
+   ]
+  },
+  {
+   "id": "repo.settings.rename",
+   "title": "Rename repository",
+   "path": [
+    "Repository",
+    "Settings",
+    "General",
+    "Repository name"
+   ],
+   "url": "/{owner}/{repo}/settings",
+   "scope": "repo",
+   "desc": "Change the repository's name; old URLs redirect.",
+   "aliases": [
+    "change repo name",
+    "new name for project"
+   ],
+   "tip": "Edit Repository name at the top, then Rename."
+  },
+  {
+   "id": "repo.settings.default-branch",
+   "title": "Default branch",
+   "path": [
+    "Repository",
+    "Settings",
+    "General",
+    "Default branch"
+   ],
+   "url": "/{owner}/{repo}/settings",
+   "scope": "repo",
+   "desc": "Change which branch is the default (e.g. master to main).",
+   "aliases": [
+    "switch master to main",
+    "set main branch",
+    "base branch for PRs"
+   ],
+   "tip": "Use the switch icon next to the default branch."
+  },
+  {
+   "id": "repo.settings.features",
+   "title": "Repository features",
+   "path": [
+    "Repository",
+    "Settings",
+    "General",
+    "Features"
+   ],
+   "url": "/{owner}/{repo}/settings#features",
+   "scope": "repo",
+   "desc": "Turn issues, wiki, discussions, projects and sponsorships on or off.",
+   "aliases": [
+    "enable wiki",
+    "turn off issues",
+    "enable discussions",
+    "hide projects tab"
+   ]
+  },
+  {
+   "id": "repo.settings.merge",
+   "title": "Pull request merge options",
+   "path": [
+    "Repository",
+    "Settings",
+    "General",
+    "Pull Requests"
+   ],
+   "url": "/{owner}/{repo}/settings#merge-button-settings",
+   "scope": "repo",
+   "desc": "Allow merge commits, squash or rebase merging, auto-merge and auto-delete of head branches.",
+   "aliases": [
+    "squash merging only",
+    "auto delete branches after merge",
+    "enable auto-merge",
+    "rebase merging"
+   ]
+  },
+  {
+   "id": "repo.settings.visibility",
+   "title": "Change visibility",
+   "path": [
+    "Repository",
+    "Settings",
+    "General",
+    "Danger Zone",
+    "Change visibility"
+   ],
+   "url": "/{owner}/{repo}/settings#danger-zone",
+   "scope": "repo",
+   "desc": "Switch the repository between public and private.",
+   "aliases": [
+    "hide repo",
+    "open source it",
+    "toggle public private"
+   ],
+   "tip": "Scroll to Danger Zone, Change visibility."
+  },
+  {
+   "id": "repo.settings.transfer",
+   "title": "Transfer ownership",
+   "path": [
+    "Repository",
+    "Settings",
+    "General",
+    "Danger Zone",
+    "Transfer"
+   ],
+   "url": "/{owner}/{repo}/settings#danger-zone",
+   "scope": "repo",
+   "desc": "Move the repository to another user or organization.",
+   "aliases": [
+    "give repo to someone",
+    "move to org",
+    "change owner"
+   ],
+   "tip": "Danger Zone, Transfer."
+  },
+  {
+   "id": "repo.settings.archive",
+   "title": "Archive repository",
+   "path": [
+    "Repository",
+    "Settings",
+    "General",
+    "Danger Zone",
+    "Archive"
+   ],
+   "url": "/{owner}/{repo}/settings#danger-zone",
+   "scope": "repo",
+   "desc": "Make the repository read-only to show it is no longer maintained.",
+   "aliases": [
+    "read only repo",
+    "mark as unmaintained",
+    "freeze project"
+   ],
+   "tip": "Danger Zone, Archive this repository."
+  },
+  {
+   "id": "repo.settings.delete",
+   "title": "Delete repository",
+   "path": [
+    "Repository",
+    "Settings",
+    "General",
+    "Danger Zone",
+    "Delete"
+   ],
+   "url": "/{owner}/{repo}/settings#danger-zone",
+   "scope": "repo",
+   "desc": "Permanently delete the repository, its issues and wiki.",
+   "aliases": [
+    "remove repo forever",
+    "destroy repository",
+    "get rid of project"
+   ],
+   "tip": "Danger Zone, Delete this repository; type the name to confirm."
+  },
+  {
+   "id": "repo.settings.social-preview",
+   "title": "Social preview image",
+   "path": [
+    "Repository",
+    "Settings",
+    "General",
+    "Social preview"
+   ],
+   "url": "/{owner}/{repo}/settings",
+   "scope": "repo",
+   "desc": "Upload the image shown when the repository link is shared.",
+   "aliases": [
+    "og image",
+    "link preview picture",
+    "card image for twitter"
+   ]
+  },
+  {
+   "id": "repo.settings.access",
+   "title": "Collaborators and teams",
+   "path": [
+    "Repository",
+    "Settings",
+    "Collaborators"
+   ],
+   "url": "/{owner}/{repo}/settings/access",
+   "scope": "repo",
+   "desc": "Invite people or teams and set their role on the repository.",
+   "aliases": [
+    "give someone write access",
+    "add a teammate",
+    "share repo with a person",
+    "manage permissions"
+   ],
+   "tip": "Click Add people."
+  },
+  {
+   "id": "repo.settings.branches",
+   "title": "Branch protection rules",
+   "path": [
+    "Repository",
+    "Settings",
+    "Branches"
+   ],
+   "url": "/{owner}/{repo}/settings/branches",
+   "scope": "repo",
+   "desc": "Require reviews, status checks or linear history before merging into a branch.",
+   "aliases": [
+    "protect main branch",
+    "require approval before merge",
+    "block force push",
+    "required checks"
+   ],
+   "tip": "Click Add classic branch protection rule."
+  },
+  {
+   "id": "repo.settings.rulesets",
+   "title": "Rulesets",
+   "path": [
+    "Repository",
+    "Settings",
+    "Rules",
+    "Rulesets"
+   ],
+   "url": "/{owner}/{repo}/settings/rules",
+   "scope": "repo",
+   "desc": "Rules for branches and tags: restrict pushes, deletions, require PRs and signed commits.",
+   "aliases": [
+    "branch ruleset",
+    "tag protection",
+    "restrict deletions",
+    "require signed commits",
+    "push rules"
+   ],
+   "tip": "New ruleset, then branch or tag ruleset."
+  },
+  {
+   "id": "repo.settings.actions",
+   "title": "Actions permissions",
+   "path": [
+    "Repository",
+    "Settings",
+    "Actions",
+    "General"
+   ],
+   "url": "/{owner}/{repo}/settings/actions",
+   "scope": "repo",
+   "desc": "Which actions may run, workflow token permissions and fork PR approval.",
+   "aliases": [
+    "allow actions",
+    "GITHUB_TOKEN permissions",
+    "disable workflows",
+    "fork pull request approval"
+   ]
+  },
+  {
+   "id": "repo.settings.runners",
+   "title": "Self-hosted runners",
+   "path": [
+    "Repository",
+    "Settings",
+    "Actions",
+    "Runners"
+   ],
+   "url": "/{owner}/{repo}/settings/actions/runners",
+   "scope": "repo",
+   "desc": "Add and manage self-hosted machines that run Actions jobs.",
+   "aliases": [
+    "own build machine",
+    "register runner",
+    "custom CI agent"
+   ]
+  },
+  {
+   "id": "repo.settings.environments",
+   "title": "Environments",
+   "path": [
+    "Repository",
+    "Settings",
+    "Environments"
+   ],
+   "url": "/{owner}/{repo}/settings/environments",
+   "scope": "repo",
+   "desc": "Deployment environments with protection rules, required reviewers and their own secrets.",
+   "aliases": [
+    "production environment",
+    "deployment approvals",
+    "staging environment",
+    "wait timer before deploy"
+   ]
+  },
+  {
+   "id": "repo.settings.secrets.actions",
+   "title": "Actions secrets",
+   "path": [
+    "Repository",
+    "Settings",
+    "Secrets and variables",
+    "Actions"
+   ],
+   "url": "/{owner}/{repo}/settings/secrets/actions",
+   "scope": "repo",
+   "desc": "Encrypted secrets that workflows can read, such as deploy tokens.",
+   "aliases": [
+    "store a password for CI",
+    "workflow secret",
+    "environment variable secret for actions",
+    "add API key to pipeline"
+   ],
+   "tip": "New repository secret."
+  },
+  {
+   "id": "repo.settings.variables.actions",
+   "title": "Actions variables",
+   "path": [
+    "Repository",
+    "Settings",
+    "Secrets and variables",
+    "Actions",
+    "Variables"
+   ],
+   "url": "/{owner}/{repo}/settings/variables/actions",
+   "scope": "repo",
+   "desc": "Plain-text configuration variables available to workflows as vars.",
+   "aliases": [
+    "non secret config for CI",
+    "vars context",
+    "workflow variables"
+   ]
+  },
+  {
+   "id": "repo.settings.secrets.codespaces",
+   "title": "Codespaces secrets",
+   "path": [
+    "Repository",
+    "Settings",
+    "Secrets and variables",
+    "Codespaces"
+   ],
+   "url": "/{owner}/{repo}/settings/secrets/codespaces",
+   "scope": "repo",
+   "desc": "Secrets injected into codespaces created for this repository.",
+   "aliases": [
+    "dev environment secret",
+    "codespace env var"
+   ]
+  },
+  {
+   "id": "repo.settings.secrets.dependabot",
+   "title": "Dependabot secrets",
+   "path": [
+    "Repository",
+    "Settings",
+    "Secrets and variables",
+    "Dependabot"
+   ],
+   "url": "/{owner}/{repo}/settings/secrets/dependabot",
+   "scope": "repo",
+   "desc": "Credentials Dependabot uses to reach private registries.",
+   "aliases": [
+    "private registry token for dependabot",
+    "dependabot credentials"
+   ]
+  },
+  {
+   "id": "repo.settings.hooks",
+   "title": "Webhooks",
+   "path": [
+    "Repository",
+    "Settings",
+    "Webhooks"
+   ],
+   "url": "/{owner}/{repo}/settings/hooks",
+   "scope": "repo",
+   "desc": "Send HTTP POSTs to an external URL when repository events happen.",
+   "aliases": [
+    "notify my server on push",
+    "callback URL",
+    "integration endpoint",
+    "recent deliveries"
+   ],
+   "tip": "Add webhook."
+  },
+  {
+   "id": "repo.settings.keys",
+   "title": "Deploy keys",
+   "path": [
+    "Repository",
+    "Settings",
+    "Deploy keys"
+   ],
+   "url": "/{owner}/{repo}/settings/keys",
+   "scope": "repo",
+   "desc": "SSH keys that grant a server access to this single repository.",
+   "aliases": [
+    "server read access key",
+    "CI ssh key for one repo",
+    "read only key"
+   ],
+   "tip": "Add deploy key."
+  },
+  {
+   "id": "repo.settings.pages",
+   "title": "Pages",
+   "path": [
+    "Repository",
+    "Settings",
+    "Pages"
+   ],
+   "url": "/{owner}/{repo}/settings/pages",
+   "scope": "repo",
+   "desc": "Publish a static website from a branch or an Actions workflow, set a custom domain and HTTPS.",
+   "aliases": [
+    "host a website",
+    "github.io site",
+    "custom domain",
+    "static site hosting",
+    "enforce https"
+   ]
+  },
+  {
+   "id": "repo.settings.security-analysis",
+   "title": "Code security",
+   "path": [
+    "Repository",
+    "Settings",
+    "Code security"
+   ],
+   "url": "/{owner}/{repo}/settings/security_analysis",
+   "scope": "repo",
+   "desc": "Enable dependency graph, Dependabot alerts and updates, code scanning and secret scanning.",
+   "aliases": [
+    "turn on dependabot",
+    "enable CodeQL",
+    "enable secret scanning",
+    "push protection",
+    "security features"
+   ]
+  },
+  {
+   "id": "repo.settings.installations",
+   "title": "GitHub Apps",
+   "path": [
+    "Repository",
+    "Settings",
+    "Integrations",
+    "GitHub Apps"
+   ],
+   "url": "/{owner}/{repo}/settings/installations",
+   "scope": "repo",
+   "desc": "Apps installed with access to this repository.",
+   "aliases": [
+    "installed integrations",
+    "bots with access",
+    "third-party apps on repo"
+   ]
+  },
+  {
+   "id": "repo.settings.notifications",
+   "title": "Email notifications",
+   "path": [
+    "Repository",
+    "Settings",
+    "Email notifications"
+   ],
+   "url": "/{owner}/{repo}/settings/notifications",
+   "scope": "repo",
+   "desc": "Send an email for each push to chosen addresses.",
+   "aliases": [
+    "email on every push",
+    "commit emails to a list"
+   ]
+  },
+  {
+   "id": "repo.settings.autolinks",
+   "title": "Autolink references",
+   "path": [
+    "Repository",
+    "Settings",
+    "Autolink references"
+   ],
+   "url": "/{owner}/{repo}/settings/key_links",
+   "scope": "repo",
+   "desc": "Turn references like JIRA-123 into links to an external tracker.",
+   "aliases": [
+    "link jira tickets",
+    "external issue tracker links",
+    "ticket prefix links"
+   ]
+  },
+  {
+   "id": "repo.settings.interaction-limits",
+   "title": "Interaction limits",
+   "path": [
+    "Repository",
+    "Settings",
+    "Moderation options",
+    "Interaction limits"
+   ],
+   "url": "/{owner}/{repo}/settings/interaction_limits",
+   "scope": "repo",
+   "desc": "Temporarily restrict who can comment or open issues and PRs.",
+   "aliases": [
+    "stop spam comments",
+    "lock down during harassment",
+    "limit to collaborators"
+   ]
+  },
+  {
+   "id": "repo.settings.copilot",
+   "title": "Copilot settings for repo",
+   "path": [
+    "Repository",
+    "Settings",
+    "Copilot"
+   ],
+   "url": "/{owner}/{repo}/settings/copilot/coding_agent",
+   "scope": "repo",
+   "desc": "Configure Copilot coding agent and code review for this repository.",
+   "aliases": [
+    "copilot agent settings",
+    "AI agent on repo"
+   ]
+  },
+  {
+   "id": "new.repo",
+   "title": "Create a new repository",
+   "path": [
+    "New",
+    "Repository"
+   ],
+   "url": "/new",
+   "scope": "global",
+   "desc": "Start a new repository, with optional README, .gitignore and license.",
+   "aliases": [
+    "start a project",
+    "make a repo",
+    "new project on github",
+    "init repository"
+   ]
+  },
+  {
+   "id": "new.import",
+   "title": "Import a repository",
+   "path": [
+    "New",
+    "Import repository"
+   ],
+   "url": "/new/import",
+   "scope": "global",
+   "desc": "Import a repository from another Git host by URL.",
+   "aliases": [
+    "migrate from gitlab",
+    "bring code from bitbucket",
+    "copy repo from another host"
+   ]
+  },
+  {
+   "id": "new.org",
+   "title": "Create an organization",
+   "path": [
+    "Settings",
+    "Organizations",
+    "New organization"
+   ],
+   "url": "/account/organizations/new",
+   "scope": "user",
+   "desc": "Create a new organization account, free or paid.",
+   "aliases": [
+    "start a company account",
+    "team account",
+    "make an org"
+   ]
+  },
+  {
+   "id": "new.gist",
+   "title": "New gist",
+   "path": [
+    "Gist",
+    "New"
+   ],
+   "url": "https://gist.github.com/",
+   "scope": "global",
+   "desc": "Create a gist: a small shareable snippet or file.",
+   "aliases": [
+    "share a snippet",
+    "paste code",
+    "quick code paste"
+   ]
+  },
+  {
+   "id": "gist.mine",
+   "title": "Your gists",
+   "path": [
+    "Gists"
+   ],
+   "url": "https://gist.github.com/{user}",
+   "scope": "user",
+   "desc": "Gists you have created.",
+   "aliases": [
+    "my snippets",
+    "saved pastes"
+   ]
+  },
+  {
+   "id": "dashboard",
+   "title": "Dashboard",
+   "path": [
+    "Home"
+   ],
+   "url": "/",
+   "scope": "global",
+   "desc": "Your home feed: recent repositories, activity and recommendations.",
+   "aliases": [
+    "feed",
+    "start page",
+    "landing page"
+   ]
+  },
+  {
+   "id": "notifications",
+   "title": "Notifications inbox",
+   "path": [
+    "Notifications"
+   ],
+   "url": "/notifications",
+   "scope": "global",
+   "desc": "Inbox of mentions, review requests and subscribed thread updates.",
+   "aliases": [
+    "inbox",
+    "bell",
+    "unread alerts",
+    "mentions",
+    "what pinged me"
+   ]
+  },
+  {
+   "id": "notifications.subscriptions",
+   "title": "Watching and subscriptions",
+   "path": [
+    "Notifications",
+    "Manage notifications",
+    "Watched repositories"
+   ],
+   "url": "/watching",
+   "scope": "user",
+   "desc": "Repositories you watch and can unwatch.",
+   "aliases": [
+    "unwatch repos",
+    "watched repositories",
+    "stop following a repo"
+   ]
+  },
+  {
+   "id": "stars",
+   "title": "Your stars",
+   "path": [
+    "Stars"
+   ],
+   "url": "/{user}?tab=stars",
+   "scope": "user",
+   "desc": "Repositories you starred, organized into lists.",
+   "aliases": [
+    "bookmarked repos",
+    "favorites",
+    "starred projects",
+    "saved repos"
+   ]
+  },
+  {
+   "id": "profile",
+   "title": "Your profile",
+   "path": [
+    "Profile"
+   ],
+   "url": "/{user}",
+   "scope": "user",
+   "desc": "Your public profile page with pinned repos and contribution graph.",
+   "aliases": [
+    "my public page",
+    "contribution graph",
+    "green squares",
+    "pinned repositories"
+   ]
+  },
+  {
+   "id": "profile.repos",
+   "title": "Your repositories",
+   "path": [
+    "Profile",
+    "Repositories"
+   ],
+   "url": "/{user}?tab=repositories",
+   "scope": "user",
+   "desc": "All repositories you own.",
+   "aliases": [
+    "list of my repos",
+    "my projects",
+    "repos I own"
+   ]
+  },
+  {
+   "id": "explore",
+   "title": "Explore",
+   "path": [
+    "Explore"
+   ],
+   "url": "/explore",
+   "scope": "global",
+   "desc": "Discover popular projects, topics and collections.",
+   "aliases": [
+    "discover projects",
+    "find new repos",
+    "recommendations"
+   ]
+  },
+  {
+   "id": "trending",
+   "title": "Trending",
+   "path": [
+    "Explore",
+    "Trending"
+   ],
+   "url": "/trending",
+   "scope": "global",
+   "desc": "Repositories and developers gaining stars today, this week or month.",
+   "aliases": [
+    "hot repos",
+    "popular this week",
+    "what's hot",
+    "rising projects"
+   ]
+  },
+  {
+   "id": "topics",
+   "title": "Topics",
+   "path": [
+    "Explore",
+    "Topics"
+   ],
+   "url": "/topics",
+   "scope": "global",
+   "desc": "Browse repositories by topic tag.",
+   "aliases": [
+    "browse by subject",
+    "topic tags",
+    "categories of projects"
+   ]
+  },
+  {
+   "id": "collections",
+   "title": "Collections",
+   "path": [
+    "Explore",
+    "Collections"
+   ],
+   "url": "/collections",
+   "scope": "global",
+   "desc": "Curated lists of repositories around a theme.",
+   "aliases": [
+    "curated repo lists",
+    "themed lists"
+   ]
+  },
+  {
+   "id": "marketplace",
+   "title": "Marketplace",
+   "path": [
+    "Marketplace"
+   ],
+   "url": "/marketplace",
+   "scope": "global",
+   "desc": "Find GitHub Apps and Actions to add to your workflow.",
+   "aliases": [
+    "find actions",
+    "buy apps",
+    "integrations store",
+    "plugins"
+   ]
+  },
+  {
+   "id": "search",
+   "title": "Search",
+   "path": [
+    "Search"
+   ],
+   "url": "/search",
+   "scope": "global",
+   "desc": "Search across repositories, code, issues, users and more.",
+   "aliases": [
+    "find anything",
+    "global search",
+    "look up a repo"
+   ]
+  },
+  {
+   "id": "search.advanced",
+   "title": "Advanced search",
+   "path": [
+    "Search",
+    "Advanced search"
+   ],
+   "url": "/search/advanced",
+   "scope": "global",
+   "desc": "Build a search with filters for language, stars, dates and owner.",
+   "aliases": [
+    "filter by stars",
+    "search by language",
+    "complex query builder"
+   ]
+  },
+  {
+   "id": "search.users",
+   "title": "Find people",
+   "path": [
+    "Search",
+    "Users"
+   ],
+   "url": "/search?type=users",
+   "scope": "global",
+   "desc": "Search for users by name, location or language.",
+   "aliases": [
+    "find a developer",
+    "look up a user",
+    "search people"
+   ]
+  },
+  {
+   "id": "codespaces",
+   "title": "Your codespaces",
+   "path": [
+    "Codespaces"
+   ],
+   "url": "/codespaces",
+   "scope": "user",
+   "desc": "Cloud development environments you have created.",
+   "aliases": [
+    "cloud IDE list",
+    "my dev containers",
+    "online editors"
+   ]
+  },
+  {
+   "id": "issues.assigned",
+   "title": "Issues assigned to me",
+   "path": [
+    "Issues",
+    "Assigned"
+   ],
+   "url": "/issues/assigned",
+   "scope": "user",
+   "desc": "Open issues assigned to you across all repositories.",
+   "aliases": [
+    "my tasks everywhere",
+    "work on my plate",
+    "tickets for me"
+   ]
+  },
+  {
+   "id": "issues.created",
+   "title": "Issues I created",
+   "path": [
+    "Issues",
+    "Created by me"
+   ],
+   "url": "/issues/created",
+   "scope": "user",
+   "desc": "Issues you opened across all repositories.",
+   "aliases": [
+    "bugs I reported",
+    "my filed tickets"
+   ]
+  },
+  {
+   "id": "issues.mentioned",
+   "title": "Issues mentioning me",
+   "path": [
+    "Issues",
+    "Mentioned"
+   ],
+   "url": "/issues/mentioned",
+   "scope": "user",
+   "desc": "Issues where you were @-mentioned.",
+   "aliases": [
+    "where I was tagged",
+    "mentions in issues"
+   ]
+  },
+  {
+   "id": "pulls.created",
+   "title": "My pull requests",
+   "path": [
+    "Pull requests",
+    "Created"
+   ],
+   "url": "/pulls",
+   "scope": "user",
+   "desc": "Pull requests you opened across all repositories.",
+   "aliases": [
+    "PRs I authored",
+    "my open PRs everywhere"
+   ]
+  },
+  {
+   "id": "pulls.review-requested",
+   "title": "Review requests",
+   "path": [
+    "Pull requests",
+    "Review requests"
+   ],
+   "url": "/pulls/review-requested",
+   "scope": "user",
+   "desc": "Pull requests anywhere that are waiting on your review.",
+   "aliases": [
+    "code review inbox",
+    "approve PRs pending",
+    "reviews I owe"
+   ]
+  },
+  {
+   "id": "pulls.assigned",
+   "title": "PRs assigned to me",
+   "path": [
+    "Pull requests",
+    "Assigned"
+   ],
+   "url": "/pulls/assigned",
+   "scope": "user",
+   "desc": "Pull requests assigned to you.",
+   "aliases": [
+    "PRs on my plate"
+   ]
+  },
+  {
+   "id": "discussions",
+   "title": "Your discussions",
+   "path": [
+    "Discussions"
+   ],
+   "url": "/discussions",
+   "scope": "user",
+   "desc": "Discussions you created or commented on.",
+   "aliases": [
+    "forum threads I joined",
+    "my questions"
+   ]
+  },
+  {
+   "id": "sponsors",
+   "title": "GitHub Sponsors",
+   "path": [
+    "Sponsors"
+   ],
+   "url": "/sponsors",
+   "scope": "global",
+   "desc": "Fund open source developers, or set up a profile to receive sponsorships.",
+   "aliases": [
+    "donate to maintainers",
+    "get paid for open source",
+    "fund a developer"
+   ]
+  },
+  {
+   "id": "sponsors.accounts",
+   "title": "Sponsors dashboard",
+   "path": [
+    "Sponsors",
+    "Accounts"
+   ],
+   "url": "/sponsors/accounts",
+   "scope": "user",
+   "desc": "Join GitHub Sponsors or manage your sponsorship profile.",
+   "aliases": [
+    "receive donations",
+    "sponsor tiers",
+    "sponsors profile setup"
+   ]
+  },
+  {
+   "id": "copilot",
+   "title": "Copilot chat",
+   "path": [
+    "Copilot"
+   ],
+   "url": "/copilot",
+   "scope": "global",
+   "desc": "Chat with GitHub Copilot about code and repositories.",
+   "aliases": [
+    "AI assistant",
+    "ask copilot",
+    "chatbot for code"
+   ]
+  },
+  {
+   "id": "features.copilot",
+   "title": "Copilot product page",
+   "path": [
+    "Features",
+    "Copilot"
+   ],
+   "url": "/features/copilot",
+   "scope": "global",
+   "desc": "Plans and features of GitHub Copilot.",
+   "aliases": [
+    "copilot pricing",
+    "AI pair programmer info"
+   ]
+  },
+  {
+   "id": "pricing",
+   "title": "Pricing",
+   "path": [
+    "Pricing"
+   ],
+   "url": "/pricing",
+   "scope": "global",
+   "desc": "Compare GitHub Free, Team and Enterprise plans.",
+   "aliases": [
+    "plans",
+    "cost",
+    "how much does github cost",
+    "upgrade options"
+   ]
+  },
+  {
+   "id": "status",
+   "title": "GitHub Status",
+   "path": [
+    "GitHub Status"
+   ],
+   "url": "https://www.githubstatus.com/",
+   "scope": "global",
+   "desc": "Whether GitHub services are up, and current incidents.",
+   "aliases": [
+    "is github down",
+    "outage",
+    "service health",
+    "incidents"
+   ]
+  },
+  {
+   "id": "docs",
+   "title": "GitHub Docs",
+   "path": [
+    "Docs"
+   ],
+   "url": "https://docs.github.com/",
+   "scope": "global",
+   "desc": "Official documentation for every GitHub feature.",
+   "aliases": [
+    "help articles",
+    "manual",
+    "how-to guides"
+   ]
+  },
+  {
+   "id": "support",
+   "title": "GitHub Support",
+   "path": [
+    "Support"
+   ],
+   "url": "https://support.github.com/",
+   "scope": "global",
+   "desc": "Contact GitHub Support or open a ticket.",
+   "aliases": [
+    "contact github",
+    "help desk",
+    "open a support ticket"
+   ]
+  },
+  {
+   "id": "community",
+   "title": "GitHub Community discussions",
+   "path": [
+    "Community"
+   ],
+   "url": "https://github.com/orgs/community/discussions",
+   "scope": "global",
+   "desc": "Public community forum for questions about GitHub itself.",
+   "aliases": [
+    "ask other users",
+    "community forum",
+    "feedback to github"
+   ]
+  },
+  {
+   "id": "keyboard-shortcuts",
+   "title": "Keyboard shortcuts (docs)",
+   "path": [
+    "Docs",
+    "Keyboard shortcuts"
+   ],
+   "url": "https://docs.github.com/en/get-started/accessibility/keyboard-shortcuts",
+   "scope": "global",
+   "desc": "List of GitHub keyboard shortcuts; press ? on any page.",
+   "aliases": [
+    "hotkeys",
+    "keybindings",
+    "shortcut keys"
+   ]
+  },
+  {
+   "id": "packages",
+   "title": "Your packages",
+   "path": [
+    "Profile",
+    "Packages"
+   ],
+   "url": "/{user}?tab=packages",
+   "scope": "user",
+   "desc": "Container images and packages you have published.",
+   "aliases": [
+    "docker images",
+    "npm packages I published",
+    "container registry"
+   ]
+  },
+  {
+   "id": "projects.mine",
+   "title": "Your projects",
+   "path": [
+    "Profile",
+    "Projects"
+   ],
+   "url": "/{user}?tab=projects",
+   "scope": "user",
+   "desc": "Project boards you own.",
+   "aliases": [
+    "my boards",
+    "my kanbans",
+    "planning boards"
+   ]
+  },
+  {
+   "id": "user.settings.profile",
+   "title": "Public profile",
+   "path": [
+    "Settings",
+    "Public profile"
+   ],
+   "url": "/settings/profile",
+   "scope": "user",
+   "desc": "Name, bio, avatar, pronouns, company, location and social links.",
+   "aliases": [
+    "change avatar",
+    "edit bio",
+    "profile picture",
+    "display name",
+    "add website link"
+   ]
+  },
+  {
+   "id": "user.settings.account",
+   "title": "Account",
+   "path": [
+    "Settings",
+    "Account"
+   ],
+   "url": "/settings/admin",
+   "scope": "user",
+   "desc": "Change username, export account data, or delete your account.",
+   "aliases": [
+    "change username",
+    "rename my account",
+    "export my data",
+    "close account"
+   ]
+  },
+  {
+   "id": "user.settings.delete-account",
+   "title": "Delete your account",
+   "path": [
+    "Settings",
+    "Account",
+    "Delete account"
+   ],
+   "url": "/settings/admin",
+   "scope": "user",
+   "desc": "Permanently delete your personal account.",
+   "aliases": [
+    "remove my github account",
+    "leave github forever",
+    "deactivate profile"
+   ],
+   "tip": "Scroll to Delete account."
+  },
+  {
+   "id": "user.settings.appearance",
+   "title": "Appearance",
+   "path": [
+    "Settings",
+    "Appearance"
+   ],
+   "url": "/settings/appearance",
+   "scope": "user",
+   "desc": "Theme (light, dark, high contrast), tab size and emoji skin tone.",
+   "aliases": [
+    "dark mode",
+    "change theme",
+    "night mode",
+    "tab width",
+    "color scheme"
+   ]
+  },
+  {
+   "id": "user.settings.accessibility",
+   "title": "Accessibility",
+   "path": [
+    "Settings",
+    "Accessibility"
+   ],
+   "url": "/settings/accessibility",
+   "scope": "user",
+   "desc": "Keyboard shortcut toggles, motion and link underline preferences.",
+   "aliases": [
+    "disable shortcuts",
+    "reduce motion",
+    "underline links",
+    "screen reader options"
+   ]
+  },
+  {
+   "id": "user.settings.notifications",
+   "title": "Notification settings",
+   "path": [
+    "Settings",
+    "Notifications"
+   ],
+   "url": "/settings/notifications",
+   "scope": "user",
+   "desc": "Choose email vs web notifications, default emails per org, and what triggers them.",
+   "aliases": [
+    "stop emails",
+    "notification email address",
+    "turn off watching alerts",
+    "email preferences"
+   ]
+  },
+  {
+   "id": "user.settings.billing",
+   "title": "Billing and plans",
+   "path": [
+    "Settings",
+    "Billing and licensing"
+   ],
+   "url": "/settings/billing",
+   "scope": "user",
+   "desc": "Your plan, usage, payment method and receipts.",
+   "aliases": [
+    "payment",
+    "credit card",
+    "invoice",
+    "receipts",
+    "upgrade plan",
+    "usage charges"
+   ]
+  },
+  {
+   "id": "user.settings.emails",
+   "title": "Emails",
+   "path": [
+    "Settings",
+    "Emails"
+   ],
+   "url": "/settings/emails",
+   "scope": "user",
+   "desc": "Add or remove email addresses, set primary email and keep your email private.",
+   "aliases": [
+    "change email",
+    "noreply address",
+    "primary email",
+    "hide my email in commits"
+   ]
+  },
+  {
+   "id": "user.settings.security",
+   "title": "Password and authentication",
+   "path": [
+    "Settings",
+    "Password and authentication"
+   ],
+   "url": "/settings/security",
+   "scope": "user",
+   "desc": "Change password, set up two-factor authentication and passkeys.",
+   "aliases": [
+    "change password",
+    "two factor",
+    "2FA",
+    "passkey",
+    "authenticator app",
+    "recovery codes"
+   ]
+  },
+  {
+   "id": "user.settings.sessions",
+   "title": "Sessions",
+   "path": [
+    "Settings",
+    "Sessions"
+   ],
+   "url": "/settings/sessions",
+   "scope": "user",
+   "desc": "Devices and browsers signed in to your account; revoke them.",
+   "aliases": [
+    "sign out other devices",
+    "logged in devices",
+    "active sessions"
+   ]
+  },
+  {
+   "id": "user.settings.keys",
+   "title": "SSH and GPG keys",
+   "path": [
+    "Settings",
+    "SSH and GPG keys"
+   ],
+   "url": "/settings/keys",
+   "scope": "user",
+   "desc": "Manage SSH keys for git over SSH and GPG keys for signed commits.",
+   "aliases": [
+    "ssh key",
+    "public key",
+    "gpg",
+    "signing key",
+    "verified commits"
+   ]
+  },
+  {
+   "id": "user.settings.ssh.new",
+   "title": "Add new SSH key",
+   "path": [
+    "Settings",
+    "SSH and GPG keys",
+    "New SSH key"
+   ],
+   "url": "/settings/ssh/new",
+   "scope": "user",
+   "desc": "Paste a public SSH key to authenticate or sign with it.",
+   "aliases": [
+    "upload id_ed25519.pub",
+    "register ssh public key"
+   ]
+  },
+  {
+   "id": "user.settings.gpg.new",
+   "title": "Add new GPG key",
+   "path": [
+    "Settings",
+    "SSH and GPG keys",
+    "New GPG key"
+   ],
+   "url": "/settings/gpg/new",
+   "scope": "user",
+   "desc": "Paste a GPG public key so your signed commits show Verified.",
+   "aliases": [
+    "upload pgp key",
+    "commit signature key"
+   ]
+  },
+  {
+   "id": "user.settings.organizations",
+   "title": "Organizations",
+   "path": [
+    "Settings",
+    "Organizations"
+   ],
+   "url": "/settings/organizations",
+   "scope": "user",
+   "desc": "Organizations you belong to; leave one or create a new one.",
+   "aliases": [
+    "leave an org",
+    "my orgs",
+    "organizations I'm in"
+   ]
+  },
+  {
+   "id": "user.settings.enterprises",
+   "title": "Enterprises",
+   "path": [
+    "Settings",
+    "Enterprises"
+   ],
+   "url": "/settings/enterprises",
+   "scope": "user",
+   "desc": "Enterprise accounts you belong to.",
+   "aliases": [
+    "enterprise membership",
+    "company enterprise"
+   ]
+  },
+  {
+   "id": "user.settings.blocked",
+   "title": "Blocked users",
+   "path": [
+    "Settings",
+    "Moderation",
+    "Blocked users"
+   ],
+   "url": "/settings/blocked_users",
+   "scope": "user",
+   "desc": "Block users from interacting with you and your repositories.",
+   "aliases": [
+    "block someone",
+    "ban a user",
+    "harassment",
+    "unblock"
+   ]
+  },
+  {
+   "id": "user.settings.interaction-limits",
+   "title": "Interaction limits (account)",
+   "path": [
+    "Settings",
+    "Moderation",
+    "Interaction limits"
+   ],
+   "url": "/settings/interaction_limits",
+   "scope": "user",
+   "desc": "Temporarily limit interactions across all your public repositories.",
+   "aliases": [
+    "pause comments on all my repos",
+    "cool down period"
+   ]
+  },
+  {
+   "id": "user.settings.repositories",
+   "title": "Repositories settings",
+   "path": [
+    "Settings",
+    "Repositories"
+   ],
+   "url": "/settings/repositories",
+   "scope": "user",
+   "desc": "Default branch name for new repositories and deleted repositories you can restore.",
+   "aliases": [
+    "restore deleted repo",
+    "default branch name for new repos",
+    "undelete repository"
+   ]
+  },
+  {
+   "id": "user.settings.codespaces",
+   "title": "Codespaces settings",
+   "path": [
+    "Settings",
+    "Codespaces"
+   ],
+   "url": "/settings/codespaces",
+   "scope": "user",
+   "desc": "Dotfiles, default editor, region, idle timeout and user secrets for codespaces.",
+   "aliases": [
+    "dotfiles",
+    "codespace timeout",
+    "default editor vs code",
+    "codespaces user secrets"
+   ]
+  },
+  {
+   "id": "user.settings.packages",
+   "title": "Packages settings",
+   "path": [
+    "Settings",
+    "Packages"
+   ],
+   "url": "/settings/packages",
+   "scope": "user",
+   "desc": "Default package visibility and deleted packages.",
+   "aliases": [
+    "package visibility",
+    "restore deleted package"
+   ]
+  },
+  {
+   "id": "user.settings.copilot",
+   "title": "Copilot settings",
+   "path": [
+    "Settings",
+    "Copilot"
+   ],
+   "url": "/settings/copilot",
+   "scope": "user",
+   "desc": "Your Copilot plan, features, model choices and policies.",
+   "aliases": [
+    "enable copilot",
+    "copilot subscription",
+    "copilot models",
+    "suggestions matching public code"
+   ]
+  },
+  {
+   "id": "user.settings.pages",
+   "title": "Pages (verified domains)",
+   "path": [
+    "Settings",
+    "Pages"
+   ],
+   "url": "/settings/pages",
+   "scope": "user",
+   "desc": "Verify custom domains for your GitHub Pages sites.",
+   "aliases": [
+    "verify domain for pages",
+    "domain takeover protection"
+   ]
+  },
+  {
+   "id": "user.settings.replies",
+   "title": "Saved replies",
+   "path": [
+    "Settings",
+    "Saved replies"
+   ],
+   "url": "/settings/replies",
+   "scope": "user",
+   "desc": "Canned responses you can insert into comments.",
+   "aliases": [
+    "canned responses",
+    "comment templates",
+    "reuse reply text"
+   ]
+  },
+  {
+   "id": "user.settings.security-log",
+   "title": "Security log",
+   "path": [
+    "Settings",
+    "Security log"
+   ],
+   "url": "/settings/security-log",
+   "scope": "user",
+   "desc": "Audit trail of security events on your account.",
+   "aliases": [
+    "record of sign-ins",
+    "audit log",
+    "account events",
+    "suspicious activity"
+   ]
+  },
+  {
+   "id": "user.settings.sponsors-log",
+   "title": "Sponsorship log",
+   "path": [
+    "Settings",
+    "Sponsorship log"
+   ],
+   "url": "/settings/sponsors-log",
+   "scope": "user",
+   "desc": "History of your sponsorships.",
+   "aliases": [
+    "sponsorship history",
+    "who I sponsored"
+   ]
+  },
+  {
+   "id": "user.settings.applications",
+   "title": "Authorized OAuth apps",
+   "path": [
+    "Settings",
+    "Applications",
+    "Authorized OAuth Apps"
+   ],
+   "url": "/settings/applications",
+   "scope": "user",
+   "desc": "Third-party apps you signed into with GitHub; revoke their access.",
+   "aliases": [
+    "revoke app access",
+    "apps logged in with github",
+    "connected apps"
+   ]
+  },
+  {
+   "id": "user.settings.installations",
+   "title": "Installed GitHub Apps",
+   "path": [
+    "Settings",
+    "Applications",
+    "Installed GitHub Apps"
+   ],
+   "url": "/settings/installations",
+   "scope": "user",
+   "desc": "GitHub Apps installed on your account and which repos they can reach.",
+   "aliases": [
+    "configure installed app",
+    "app repository access",
+    "uninstall app"
+   ]
+  },
+  {
+   "id": "user.settings.reminders",
+   "title": "Scheduled reminders",
+   "path": [
+    "Settings",
+    "Scheduled reminders"
+   ],
+   "url": "/settings/reminders",
+   "scope": "user",
+   "desc": "Get Slack or Teams reminders about pull requests waiting for review.",
+   "aliases": [
+    "slack reminders for PRs",
+    "daily review nudge"
+   ]
+  },
+  {
+   "id": "user.settings.code-security",
+   "title": "Code security (account)",
+   "path": [
+    "Settings",
+    "Code security"
+   ],
+   "url": "/settings/security_analysis",
+   "scope": "user",
+   "desc": "Enable Dependabot and secret scanning defaults for all your repositories.",
+   "aliases": [
+    "enable dependabot for all my repos",
+    "push protection for my account"
+   ]
+  },
+  {
+   "id": "user.settings.developer.apps",
+   "title": "GitHub Apps (developer)",
+   "path": [
+    "Settings",
+    "Developer settings",
+    "GitHub Apps"
+   ],
+   "url": "/settings/apps",
+   "scope": "user",
+   "desc": "Register and manage GitHub Apps you have built.",
+   "aliases": [
+    "build a github app",
+    "register app",
+    "app private key",
+    "app id"
+   ]
+  },
+  {
+   "id": "user.settings.developer.oauth",
+   "title": "OAuth Apps (developer)",
+   "path": [
+    "Settings",
+    "Developer settings",
+    "OAuth Apps"
+   ],
+   "url": "/settings/developers",
+   "scope": "user",
+   "desc": "Register OAuth apps for 'Sign in with GitHub'; get client ID and secret.",
+   "aliases": [
+    "sign in with github",
+    "client id",
+    "app credentials",
+    "oauth callback url"
+   ]
+  },
+  {
+   "id": "user.settings.tokens.fine-grained",
+   "title": "Fine-grained personal access tokens",
+   "path": [
+    "Settings",
+    "Developer settings",
+    "Personal access tokens",
+    "Fine-grained tokens"
+   ],
+   "url": "/settings/personal-access-tokens",
+   "scope": "user",
+   "desc": "Tokens scoped to specific repositories and permissions, with expiry.",
+   "aliases": [
+    "PAT",
+    "scoped token",
+    "repo specific token",
+    "token for script"
+   ],
+   "tip": "Generate new token."
+  },
+  {
+   "id": "user.settings.tokens.fine-grained.new",
+   "title": "New fine-grained token",
+   "path": [
+    "Settings",
+    "Developer settings",
+    "Personal access tokens",
+    "Fine-grained tokens",
+    "New"
+   ],
+   "url": "/settings/personal-access-tokens/new",
+   "scope": "user",
+   "desc": "Create a fine-grained token: pick owner, repositories, permissions and expiry.",
+   "aliases": [
+    "generate PAT",
+    "create token now"
+   ]
+  },
+  {
+   "id": "user.settings.tokens.classic",
+   "title": "Personal access tokens (classic)",
+   "path": [
+    "Settings",
+    "Developer settings",
+    "Personal access tokens",
+    "Tokens (classic)"
+   ],
+   "url": "/settings/tokens",
+   "scope": "user",
+   "desc": "Older broad-scope tokens used for git over HTTPS and API scripts.",
+   "aliases": [
+    "classic PAT",
+    "git password token",
+    "repo scope token",
+    "old style token"
+   ]
+  },
+  {
+   "id": "user.settings.tokens.classic.new",
+   "title": "New classic token",
+   "path": [
+    "Settings",
+    "Developer settings",
+    "Personal access tokens",
+    "Tokens (classic)",
+    "New"
+   ],
+   "url": "/settings/tokens/new",
+   "scope": "user",
+   "desc": "Generate a classic token with selected scopes.",
+   "aliases": [
+    "generate classic PAT",
+    "token with repo scope"
+   ]
+  },
+  {
+   "id": "org.home",
+   "title": "Organization overview",
+   "path": [
+    "Organization",
+    "Overview"
+   ],
+   "url": "/{org}",
+   "scope": "org",
+   "desc": "Organization profile with its repositories and people.",
+   "aliases": [
+    "company page",
+    "org front page"
+   ]
+  },
+  {
+   "id": "org.repositories",
+   "title": "Organization repositories",
+   "path": [
+    "Organization",
+    "Repositories"
+   ],
+   "url": "/orgs/{org}/repositories",
+   "scope": "org",
+   "desc": "All repositories owned by the organization.",
+   "aliases": [
+    "company repos",
+    "team's projects list"
+   ]
+  },
+  {
+   "id": "org.people",
+   "title": "Members",
+   "path": [
+    "Organization",
+    "People"
+   ],
+   "url": "/orgs/{org}/people",
+   "scope": "org",
+   "desc": "Organization members, their roles, and pending invitations.",
+   "aliases": [
+    "staff list",
+    "who is in the org",
+    "invite member",
+    "remove member",
+    "make owner"
+   ],
+   "tip": "Invite member."
+  },
+  {
+   "id": "org.outside-collaborators",
+   "title": "Outside collaborators",
+   "path": [
+    "Organization",
+    "People",
+    "Outside collaborators"
+   ],
+   "url": "/orgs/{org}/outside-collaborators",
+   "scope": "org",
+   "desc": "People with access to some org repos who are not members.",
+   "aliases": [
+    "contractors",
+    "external contributors access"
+   ]
+  },
+  {
+   "id": "org.teams",
+   "title": "Teams",
+   "path": [
+    "Organization",
+    "Teams"
+   ],
+   "url": "/orgs/{org}/teams",
+   "scope": "org",
+   "desc": "Groups of members with shared repository access and mentions.",
+   "aliases": [
+    "groups",
+    "departments",
+    "team mentions",
+    "nested teams"
+   ]
+  },
+  {
+   "id": "org.teams.new",
+   "title": "Create team",
+   "path": [
+    "Organization",
+    "Teams",
+    "New team"
+   ],
+   "url": "/orgs/{org}/new-team",
+   "scope": "org",
+   "desc": "Create a team and choose its visibility and parent.",
+   "aliases": [
+    "make a group",
+    "new squad"
+   ]
+  },
+  {
+   "id": "org.projects",
+   "title": "Organization projects",
+   "path": [
+    "Organization",
+    "Projects"
+   ],
+   "url": "/orgs/{org}/projects",
+   "scope": "org",
+   "desc": "Project boards owned by the organization.",
+   "aliases": [
+    "company boards",
+    "org roadmap"
+   ]
+  },
+  {
+   "id": "org.packages",
+   "title": "Organization packages",
+   "path": [
+    "Organization",
+    "Packages"
+   ],
+   "url": "/orgs/{org}/packages",
+   "scope": "org",
+   "desc": "Container images and packages published by the organization.",
+   "aliases": [
+    "org docker images",
+    "company packages"
+   ]
+  },
+  {
+   "id": "org.settings.profile",
+   "title": "Organization profile settings",
+   "path": [
+    "Organization",
+    "Settings",
+    "General"
+   ],
+   "url": "/organizations/{org}/settings/profile",
+   "scope": "org",
+   "desc": "Org name, email, avatar, and renaming or deleting the organization.",
+   "aliases": [
+    "rename org",
+    "delete organization",
+    "org avatar",
+    "org contact email"
+   ]
+  },
+  {
+   "id": "org.settings.member-privileges",
+   "title": "Member privileges",
+   "path": [
+    "Organization",
+    "Settings",
+    "Member privileges"
+   ],
+   "url": "/organizations/{org}/settings/member_privileges",
+   "scope": "org",
+   "desc": "Base permissions and what members may create, fork or delete.",
+   "aliases": [
+    "default repo permission",
+    "can members create repos",
+    "allow forking private repos"
+   ]
+  },
+  {
+   "id": "org.settings.roles",
+   "title": "Repository roles",
+   "path": [
+    "Organization",
+    "Settings",
+    "Repository roles"
+   ],
+   "url": "/organizations/{org}/settings/roles",
+   "scope": "org",
+   "desc": "Custom repository roles with chosen permissions.",
+   "aliases": [
+    "custom role",
+    "fine permissions role"
+   ]
+  },
+  {
+   "id": "org.settings.billing",
+   "title": "Organization billing",
+   "path": [
+    "Organization",
+    "Settings",
+    "Billing and licensing"
+   ],
+   "url": "/organizations/{org}/settings/billing",
+   "scope": "org",
+   "desc": "Org plan, seats, usage and payment.",
+   "aliases": [
+    "org invoice",
+    "seats",
+    "company payment",
+    "org plan"
+   ]
+  },
+  {
+   "id": "org.settings.security",
+   "title": "Authentication security",
+   "path": [
+    "Organization",
+    "Settings",
+    "Authentication security"
+   ],
+   "url": "/organizations/{org}/settings/security",
+   "scope": "org",
+   "desc": "Require two-factor authentication and configure SAML SSO.",
+   "aliases": [
+    "require 2FA for everyone",
+    "SSO",
+    "SAML",
+    "enforce two factor"
+   ]
+  },
+  {
+   "id": "org.settings.code-security",
+   "title": "Organization code security",
+   "path": [
+    "Organization",
+    "Settings",
+    "Code security",
+    "Configurations"
+   ],
+   "url": "/organizations/{org}/settings/security_analysis",
+   "scope": "org",
+   "desc": "Security configurations applied across organization repositories.",
+   "aliases": [
+    "enable dependabot org wide",
+    "secret scanning all repos"
+   ]
+  },
+  {
+   "id": "org.settings.actions",
+   "title": "Organization Actions policies",
+   "path": [
+    "Organization",
+    "Settings",
+    "Actions",
+    "General"
+   ],
+   "url": "/organizations/{org}/settings/actions",
+   "scope": "org",
+   "desc": "Which repos may use Actions and which actions are allowed.",
+   "aliases": [
+    "block marketplace actions",
+    "allowed actions list",
+    "workflow permissions org"
+   ]
+  },
+  {
+   "id": "org.settings.runners",
+   "title": "Organization runners",
+   "path": [
+    "Organization",
+    "Settings",
+    "Actions",
+    "Runners"
+   ],
+   "url": "/organizations/{org}/settings/actions/runners",
+   "scope": "org",
+   "desc": "Self-hosted runners shared across the organization.",
+   "aliases": [
+    "shared build agents",
+    "org runner groups"
+   ]
+  },
+  {
+   "id": "org.settings.secrets",
+   "title": "Organization Actions secrets",
+   "path": [
+    "Organization",
+    "Settings",
+    "Secrets and variables",
+    "Actions"
+   ],
+   "url": "/organizations/{org}/settings/secrets/actions",
+   "scope": "org",
+   "desc": "Secrets shared with selected repositories in the organization.",
+   "aliases": [
+    "shared CI secret",
+    "org level secret"
+   ]
+  },
+  {
+   "id": "org.settings.hooks",
+   "title": "Organization webhooks",
+   "path": [
+    "Organization",
+    "Settings",
+    "Webhooks"
+   ],
+   "url": "/organizations/{org}/settings/hooks",
+   "scope": "org",
+   "desc": "Webhooks for events across all org repositories.",
+   "aliases": [
+    "org event callback",
+    "notify server for all repos"
+   ]
+  },
+  {
+   "id": "org.settings.rulesets",
+   "title": "Organization rulesets",
+   "path": [
+    "Organization",
+    "Settings",
+    "Repository",
+    "Rulesets"
+   ],
+   "url": "/organizations/{org}/settings/rules",
+   "scope": "org",
+   "desc": "Rulesets that apply to branches and tags across many repositories.",
+   "aliases": [
+    "org wide branch rules",
+    "enforce rules all repos"
+   ]
+  },
+  {
+   "id": "org.settings.installations",
+   "title": "Organization GitHub Apps",
+   "path": [
+    "Organization",
+    "Settings",
+    "GitHub Apps"
+   ],
+   "url": "/organizations/{org}/settings/installations",
+   "scope": "org",
+   "desc": "GitHub Apps installed on the organization.",
+   "aliases": [
+    "org integrations",
+    "apps installed on company"
+   ]
+  },
+  {
+   "id": "org.settings.oauth-policy",
+   "title": "Third-party application access policy",
+   "path": [
+    "Organization",
+    "Settings",
+    "OAuth application policy"
+   ],
+   "url": "/organizations/{org}/settings/oauth_application_policy",
+   "scope": "org",
+   "desc": "Approve or restrict OAuth apps that access organization data.",
+   "aliases": [
+    "approve oauth app",
+    "app access restrictions"
+   ]
+  },
+  {
+   "id": "org.settings.pat-policy",
+   "title": "Personal access token policy",
+   "path": [
+    "Organization",
+    "Settings",
+    "Personal access tokens"
+   ],
+   "url": "/organizations/{org}/settings/personal-access-tokens",
+   "scope": "org",
+   "desc": "Allow, restrict or require approval for tokens that access org resources.",
+   "aliases": [
+    "approve token requests",
+    "block classic tokens"
+   ]
+  },
+  {
+   "id": "org.settings.audit-log",
+   "title": "Organization audit log",
+   "path": [
+    "Organization",
+    "Settings",
+    "Audit log"
+   ],
+   "url": "/organizations/{org}/settings/audit-log",
+   "scope": "org",
+   "desc": "Who did what in the organization, searchable.",
+   "aliases": [
+    "org activity history",
+    "admin actions log"
+   ]
+  },
+  {
+   "id": "org.settings.domains",
+   "title": "Verified domains",
+   "path": [
+    "Organization",
+    "Settings",
+    "Verified and approved domains"
+   ],
+   "url": "/organizations/{org}/settings/domains",
+   "scope": "org",
+   "desc": "Verify domains the organization owns.",
+   "aliases": [
+    "verify company domain",
+    "dns txt record"
+   ]
+  },
+  {
+   "id": "org.settings.copilot",
+   "title": "Organization Copilot",
+   "path": [
+    "Organization",
+    "Settings",
+    "Copilot"
+   ],
+   "url": "/organizations/{org}/settings/copilot",
+   "scope": "org",
+   "desc": "Assign Copilot seats and set Copilot policies for members.",
+   "aliases": [
+    "copilot seats",
+    "enable copilot for team"
+   ]
+  },
+  {
+   "id": "org.settings.blocked",
+   "title": "Organization blocked users",
+   "path": [
+    "Organization",
+    "Settings",
+    "Moderation",
+    "Blocked users"
+   ],
+   "url": "/organizations/{org}/settings/blocked_users",
+   "scope": "org",
+   "desc": "Block users from the organization's repositories.",
+   "aliases": [
+    "ban user from org"
+   ]
+  }
+ ],
+ "workflows": [
+  {
+   "id": "wf.protect-branch",
+   "title": "Protect the main branch",
+   "desc": "Stop direct pushes and require pull requests with reviews and passing checks.",
+   "aliases": [
+    "branch protection setup",
+    "require PR reviews on main",
+    "guard default branch"
+   ],
+   "steps": [
+    {
+     "node": "repo.settings",
+     "do": "Check the default branch name"
+    },
+    {
+     "node": "repo.settings.branches",
+     "do": "Click Add classic branch protection rule, enter the branch name"
+    },
+    {
+     "node": "repo.settings.rulesets",
+     "do": "Or: New ruleset, New branch ruleset, target the default branch"
+    }
+   ]
+  },
+  {
+   "id": "wf.add-collaborator",
+   "title": "Add a collaborator",
+   "desc": "Give another person access to a repository.",
+   "aliases": [
+    "invite someone to repo",
+    "share private repo with a friend"
+   ],
+   "steps": [
+    {
+     "node": "repo.settings.access",
+     "do": "Click Add people"
+    },
+    {
+     "node": "repo.settings.access",
+     "do": "Search the username and pick a role; they must accept the invite"
+    }
+   ]
+  },
+  {
+   "id": "wf.create-pat",
+   "title": "Create a personal access token",
+   "desc": "Make a token for scripts, the API or git over HTTPS.",
+   "aliases": [
+    "generate API token",
+    "get a token for git push"
+   ],
+   "steps": [
+    {
+     "node": "user.settings.tokens.fine-grained",
+     "do": "Prefer fine-grained; click Generate new token"
+    },
+    {
+     "node": "user.settings.tokens.fine-grained.new",
+     "do": "Choose repositories, permissions and expiry, then Generate and copy it"
+    },
+    {
+     "node": "user.settings.tokens.classic.new",
+     "do": "Only if a tool needs a classic token: pick scopes"
+    }
+   ]
+  },
+  {
+   "id": "wf.add-actions-secret",
+   "title": "Add a secret for GitHub Actions",
+   "desc": "Store a credential that workflows read as secrets.NAME.",
+   "aliases": [
+    "CI secret setup",
+    "put api key in workflow"
+   ],
+   "steps": [
+    {
+     "node": "repo.settings.secrets.actions",
+     "do": "Click New repository secret, name it and paste the value"
+    },
+    {
+     "node": "repo.settings.environments",
+     "do": "Optional: add it to an environment instead to gate it"
+    },
+    {
+     "node": "repo.actions",
+     "do": "Reference it as ${{ secrets.NAME }} and re-run the workflow"
+    }
+   ]
+  },
+  {
+   "id": "wf.enable-pages",
+   "title": "Publish a GitHub Pages site",
+   "desc": "Host a static website from the repository.",
+   "aliases": [
+    "make a website from repo",
+    "turn on pages"
+   ],
+   "steps": [
+    {
+     "node": "repo.settings.pages",
+     "do": "Under Build and deployment pick a branch or GitHub Actions"
+    },
+    {
+     "node": "repo.actions",
+     "do": "Watch the pages-build-deployment run"
+    },
+    {
+     "node": "repo.settings.pages",
+     "do": "Copy the site URL, optionally add a custom domain"
+    }
+   ]
+  },
+  {
+   "id": "wf.setup-2fa",
+   "title": "Set up two-factor authentication",
+   "desc": "Protect your account with an authenticator app or passkey.",
+   "aliases": [
+    "enable 2FA",
+    "secure my login"
+   ],
+   "steps": [
+    {
+     "node": "user.settings.security",
+     "do": "Click Enable two-factor authentication"
+    },
+    {
+     "node": "user.settings.security",
+     "do": "Scan the QR code, enter the code and save recovery codes"
+    }
+   ]
+  },
+  {
+   "id": "wf.add-ssh-key",
+   "title": "Add an SSH key",
+   "desc": "Use SSH to push and pull without a password.",
+   "aliases": [
+    "ssh setup",
+    "git over ssh"
+   ],
+   "steps": [
+    {
+     "node": "user.settings.keys",
+     "do": "Generate a key locally with ssh-keygen -t ed25519"
+    },
+    {
+     "node": "user.settings.ssh.new",
+     "do": "Paste the .pub file, choose Authentication key, Add"
+    }
+   ]
+  },
+  {
+   "id": "wf.transfer-repo",
+   "title": "Transfer a repository",
+   "desc": "Move a repository to another account or organization.",
+   "aliases": [
+    "move repository to org",
+    "hand over repo"
+   ],
+   "steps": [
+    {
+     "node": "repo.settings.transfer",
+     "do": "Danger Zone, Transfer; enter the new owner"
+    },
+    {
+     "node": "org.repositories",
+     "do": "Confirm it appears under the new owner"
+    }
+   ]
+  },
+  {
+   "id": "wf.archive-repo",
+   "title": "Archive a repository",
+   "desc": "Make a repository read-only.",
+   "aliases": [
+    "retire project",
+    "freeze repo"
+   ],
+   "steps": [
+    {
+     "node": "repo.settings.archive",
+     "do": "Danger Zone, Archive this repository"
+    },
+    {
+     "node": "profile.repos",
+     "do": "It now shows an Archived badge"
+    }
+   ]
+  },
+  {
+   "id": "wf.delete-repo",
+   "title": "Delete a repository",
+   "desc": "Permanently remove a repository.",
+   "aliases": [
+    "remove repo",
+    "erase project"
+   ],
+   "steps": [
+    {
+     "node": "repo.settings.delete",
+     "do": "Danger Zone, Delete this repository, confirm"
+    },
+    {
+     "node": "user.settings.repositories",
+     "do": "Restore within 90 days if needed"
+    }
+   ]
+  },
+  {
+   "id": "wf.change-visibility",
+   "title": "Make a repository public or private",
+   "desc": "Change who can see a repository.",
+   "aliases": [
+    "publish repo publicly",
+    "hide repository"
+   ],
+   "steps": [
+    {
+     "node": "repo.settings.visibility",
+     "do": "Danger Zone, Change visibility"
+    },
+    {
+     "node": "repo.settings.security-analysis",
+     "do": "If public, review security features"
+    }
+   ]
+  },
+  {
+   "id": "wf.create-release",
+   "title": "Publish a release",
+   "desc": "Tag a version and publish release notes and binaries.",
+   "aliases": [
+    "ship a version",
+    "release v2"
+   ],
+   "steps": [
+    {
+     "node": "repo.tags",
+     "do": "Check the latest tag"
+    },
+    {
+     "node": "repo.releases.new",
+     "do": "Choose a new tag, Generate release notes, attach files, Publish"
+    },
+    {
+     "node": "repo.releases",
+     "do": "Verify it is marked Latest"
+    }
+   ]
+  },
+  {
+   "id": "wf.setup-webhook",
+   "title": "Set up a webhook",
+   "desc": "Notify an external service when repository events occur.",
+   "aliases": [
+    "connect server to repo events",
+    "post to my endpoint"
+   ],
+   "steps": [
+    {
+     "node": "repo.settings.hooks",
+     "do": "Add webhook: payload URL, content type, secret, events"
+    },
+    {
+     "node": "repo.settings.hooks",
+     "do": "Open the webhook's Recent Deliveries to check the ping"
+    }
+   ]
+  },
+  {
+   "id": "wf.enable-dependabot",
+   "title": "Enable Dependabot alerts and updates",
+   "desc": "Get warned about vulnerable dependencies and automatic upgrade PRs.",
+   "aliases": [
+    "turn on vulnerability alerts",
+    "auto update dependencies"
+   ],
+   "steps": [
+    {
+     "node": "repo.settings.security-analysis",
+     "do": "Enable Dependency graph, Dependabot alerts and security updates"
+    },
+    {
+     "node": "repo.security.dependabot",
+     "do": "Review alerts"
+    },
+    {
+     "node": "repo.pulls",
+     "do": "Merge Dependabot's PRs"
+    }
+   ]
+  },
+  {
+   "id": "wf.invite-org-member",
+   "title": "Invite someone to an organization",
+   "desc": "Add a person as a member and put them on a team.",
+   "aliases": [
+    "add employee to org",
+    "onboard teammate"
+   ],
+   "steps": [
+    {
+     "node": "org.people",
+     "do": "Click Invite member, enter username or email, choose role"
+    },
+    {
+     "node": "org.teams",
+     "do": "Add them to a team for repo access"
+    }
+   ]
+  },
+  {
+   "id": "wf.rename-default-branch",
+   "title": "Rename master to main",
+   "desc": "Rename the default branch and update links.",
+   "aliases": [
+    "switch to main branch"
+   ],
+   "steps": [
+    {
+     "node": "repo.branches",
+     "do": "Rename the branch with the pencil icon"
+    },
+    {
+     "node": "repo.settings.default-branch",
+     "do": "Confirm main is the default"
+    }
+   ]
+  },
+  {
+   "id": "wf.restore-deleted-repo",
+   "title": "Restore a deleted repository",
+   "desc": "Bring back a repository you deleted recently.",
+   "aliases": [
+    "undo repo deletion"
+   ],
+   "steps": [
+    {
+     "node": "user.settings.repositories",
+     "do": "Open Deleted repositories, click Restore"
+    }
+   ]
+  }
+ ]
+}

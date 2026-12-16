@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>GitHub Nav</title>
+<link rel="stylesheet" href="palette.css">
+<body>
+  <main>
+    <form id="f" autocomplete="off">
+      <input id="q" type="search" placeholder="What do you want to do on GitHub?" autofocus aria-label="Search GitHub pages">
+    </form>
+    <div id="ctx" class="ctx"></div>
+    <div id="auto" class="auto" hidden><span id="autoText"></span><div class="bar"><i></i></div></div>
+    <ol id="results" role="listbox"></ol>
+    <footer><span id="status">Starting…</span><a href="options.html" target="_blank" id="opts">Settings</a></footer>
+  </main>
+  <script type="module" src="palette.js"></script>
+</body>
+</html>

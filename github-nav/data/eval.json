@@ -1,0 +1,910 @@
+[
+ {
+  "q": "how do I stop people pushing straight to main",
+  "expect": [
+   "repo.settings.branches",
+   "repo.settings.rulesets",
+   "wf.protect-branch"
+  ]
+ },
+ {
+  "q": "access token",
+  "expect": [
+   "user.settings.tokens.fine-grained",
+   "user.settings.tokens.classic",
+   "wf.create-pat"
+  ]
+ },
+ {
+  "q": "make my repo private",
+  "expect": [
+   "repo.settings.visibility",
+   "wf.change-visibility"
+  ]
+ },
+ {
+  "q": "where are my api keys",
+  "expect": [
+   "user.settings.tokens.fine-grained",
+   "user.settings.tokens.classic",
+   "repo.settings.secrets.actions"
+  ]
+ },
+ {
+  "q": "ssh",
+  "expect": [
+   "user.settings.keys",
+   "user.settings.ssh.new",
+   "wf.add-ssh-key"
+  ]
+ },
+ {
+  "q": "dark theme please",
+  "expect": [
+   "user.settings.appearance"
+  ]
+ },
+ {
+  "q": "change my profile pic",
+  "expect": [
+   "user.settings.profile"
+  ]
+ },
+ {
+  "q": "my username is embarrassing, can i change it",
+  "expect": [
+   "user.settings.account"
+  ]
+ },
+ {
+  "q": "I want to get rid of this repo completely",
+  "expect": [
+   "repo.settings.delete",
+   "wf.delete-repo"
+  ]
+ },
+ {
+  "q": "put this project in read-only mode",
+  "expect": [
+   "repo.settings.archive",
+   "wf.archive-repo"
+  ]
+ },
+ {
+  "q": "give my coworker access to the code",
+  "expect": [
+   "repo.settings.access",
+   "wf.add-collaborator"
+  ]
+ },
+ {
+  "q": "hand this repo over to my company's org",
+  "expect": [
+   "repo.settings.transfer",
+   "wf.transfer-repo"
+  ]
+ },
+ {
+  "q": "turn on two step login",
+  "expect": [
+   "user.settings.security",
+   "wf.setup-2fa"
+  ]
+ },
+ {
+  "q": "lost phone authenticator recovery",
+  "expect": [
+   "user.settings.security"
+  ]
+ },
+ {
+  "q": "change pasword",
+  "expect": [
+   "user.settings.security"
+  ]
+ },
+ {
+  "q": "forgot which devices are logged in",
+  "expect": [
+   "user.settings.sessions"
+  ]
+ },
+ {
+  "q": "log out everywhere",
+  "expect": [
+   "user.settings.sessions"
+  ]
+ },
+ {
+  "q": "too many emails from github",
+  "expect": [
+   "user.settings.notifications",
+   "notifications.subscriptions"
+  ]
+ },
+ {
+  "q": "unfollow a repository i'm watching",
+  "expect": [
+   "notifications.subscriptions"
+  ]
+ },
+ {
+  "q": "what's waiting for me",
+  "expect": [
+   "notifications",
+   "pulls.review-requested",
+   "issues.assigned"
+  ]
+ },
+ {
+  "q": "prs i need to look at",
+  "expect": [
+   "pulls.review-requested",
+   "repo.pulls.review-requested"
+  ]
+ },
+ {
+  "q": "pull requests waiting on my approval in this project",
+  "expect": [
+   "repo.pulls.review-requested",
+   "pulls.review-requested"
+  ]
+ },
+ {
+  "q": "my open PRs",
+  "expect": [
+   "pulls.created",
+   "repo.pulls.mine"
+  ]
+ },
+ {
+  "q": "bugs assigned to me",
+  "expect": [
+   "issues.assigned",
+   "repo.issues.assigned"
+  ]
+ },
+ {
+  "q": "report a bug",
+  "expect": [
+   "repo.issues.new"
+  ]
+ },
+ {
+  "q": "create isue",
+  "expect": [
+   "repo.issues.new"
+  ]
+ },
+ {
+  "q": "see all the open tickets",
+  "expect": [
+   "repo.issues"
+  ]
+ },
+ {
+  "q": "where did the build fail",
+  "expect": [
+   "repo.actions"
+  ]
+ },
+ {
+  "q": "set up CI for my node project",
+  "expect": [
+   "repo.actions.new",
+   "repo.actions"
+  ]
+ },
+ {
+  "q": "github actions secret",
+  "expect": [
+   "repo.settings.secrets.actions",
+   "wf.add-actions-secret"
+  ]
+ },
+ {
+  "q": "how do I pass a password to my workflow without committing it",
+  "expect": [
+   "wf.add-actions-secret",
+   "repo.settings.secrets.actions",
+   "repo.settings.environments"
+  ]
+ },
+ {
+  "q": "non-secret config value for workflow",
+  "expect": [
+   "repo.settings.variables.actions"
+  ]
+ },
+ {
+  "q": "require approval before deploying to prod",
+  "expect": [
+   "repo.settings.environments"
+  ]
+ },
+ {
+  "q": "run jobs on my own server",
+  "expect": [
+   "repo.settings.runners",
+   "org.settings.runners"
+  ]
+ },
+ {
+  "q": "only allow verified actions",
+  "expect": [
+   "repo.settings.actions",
+   "org.settings.actions"
+  ]
+ },
+ {
+  "q": "host a website for free",
+  "expect": [
+   "repo.settings.pages",
+   "wf.enable-pages"
+  ]
+ },
+ {
+  "q": "github.io",
+  "expect": [
+   "repo.settings.pages",
+   "wf.enable-pages"
+  ]
+ },
+ {
+  "q": "point my domain at my pages site",
+  "expect": [
+   "repo.settings.pages",
+   "user.settings.pages"
+  ]
+ },
+ {
+  "q": "notify my server when someone pushes",
+  "expect": [
+   "repo.settings.hooks",
+   "wf.setup-webhook"
+  ]
+ },
+ {
+  "q": "webhok",
+  "expect": [
+   "repo.settings.hooks",
+   "org.settings.hooks",
+   "wf.setup-webhook"
+  ]
+ },
+ {
+  "q": "give my deploy server read access to just one repo",
+  "expect": [
+   "repo.settings.keys"
+  ]
+ },
+ {
+  "q": "vulnerable dependencies",
+  "expect": [
+   "repo.security.dependabot",
+   "wf.enable-dependabot",
+   "repo.settings.security-analysis"
+  ]
+ },
+ {
+  "q": "turn on automatic security updates",
+  "expect": [
+   "repo.settings.security-analysis",
+   "wf.enable-dependabot"
+  ]
+ },
+ {
+  "q": "did I leak a password in my commits",
+  "expect": [
+   "repo.security.secret-scanning"
+  ]
+ },
+ {
+  "q": "codeql",
+  "expect": [
+   "repo.security.code-scanning",
+   "repo.settings.security-analysis"
+  ]
+ },
+ {
+  "q": "how to responsibly report a vuln in this project",
+  "expect": [
+   "repo.security.policy",
+   "repo.security.advisories"
+  ]
+ },
+ {
+  "q": "which libraries does this project use",
+  "expect": [
+   "repo.network.dependencies"
+  ]
+ },
+ {
+  "q": "how many people visited my repo",
+  "expect": [
+   "repo.graphs.traffic"
+  ]
+ },
+ {
+  "q": "who contributes most",
+  "expect": [
+   "repo.graphs.contributors"
+  ]
+ },
+ {
+  "q": "is this project still active",
+  "expect": [
+   "repo.insights",
+   "repo.graphs.commit-activity",
+   "repo.activity"
+  ]
+ },
+ {
+  "q": "who forced pushed and wiped my commits",
+  "expect": [
+   "repo.activity"
+  ]
+ },
+ {
+  "q": "list of forks",
+  "expect": [
+   "repo.forks"
+  ]
+ },
+ {
+  "q": "make a copy of this repo under my account",
+  "expect": [
+   "repo.fork"
+  ]
+ },
+ {
+  "q": "start a new project from this template",
+  "expect": [
+   "repo.generate"
+  ]
+ },
+ {
+  "q": "new repository",
+  "expect": [
+   "new.repo"
+  ]
+ },
+ {
+  "q": "move my code from gitlab to github",
+  "expect": [
+   "new.import"
+  ]
+ },
+ {
+  "q": "i want to create a company account",
+  "expect": [
+   "new.org"
+  ]
+ },
+ {
+  "q": "ship a new version",
+  "expect": [
+   "repo.releases.new",
+   "wf.create-release"
+  ]
+ },
+ {
+  "q": "where can i download the latest build",
+  "expect": [
+   "repo.releases"
+  ]
+ },
+ {
+  "q": "diff between two branches",
+  "expect": [
+   "repo.compare"
+  ]
+ },
+ {
+  "q": "delete old branches",
+  "expect": [
+   "repo.branches"
+  ]
+ },
+ {
+  "q": "rename master to main",
+  "expect": [
+   "wf.rename-default-branch",
+   "repo.settings.default-branch",
+   "repo.branches"
+  ]
+ },
+ {
+  "q": "allow squash merges only",
+  "expect": [
+   "repo.settings.merge"
+  ]
+ },
+ {
+  "q": "automatically delete branch after PR merged",
+  "expect": [
+   "repo.settings.merge"
+  ]
+ },
+ {
+  "q": "disable the wiki",
+  "expect": [
+   "repo.settings.features"
+  ]
+ },
+ {
+  "q": "turn on discussions",
+  "expect": [
+   "repo.settings.features"
+  ]
+ },
+ {
+  "q": "project wiki",
+  "expect": [
+   "repo.wiki"
+  ]
+ },
+ {
+  "q": "community Q and A for this repo",
+  "expect": [
+   "repo.discussions"
+  ]
+ },
+ {
+  "q": "kanban",
+  "expect": [
+   "repo.projects",
+   "projects.mine",
+   "org.projects"
+  ]
+ },
+ {
+  "q": "organize issues by tag",
+  "expect": [
+   "repo.labels"
+  ]
+ },
+ {
+  "q": "group issues for the next version",
+  "expect": [
+   "repo.milestones"
+  ]
+ },
+ {
+  "q": "link JIRA-123 to our jira",
+  "expect": [
+   "repo.settings.autolinks"
+  ]
+ },
+ {
+  "q": "spam comments on my issues",
+  "expect": [
+   "repo.settings.interaction-limits",
+   "user.settings.blocked"
+  ]
+ },
+ {
+  "q": "block a troll",
+  "expect": [
+   "user.settings.blocked",
+   "org.settings.blocked"
+  ]
+ },
+ {
+  "q": "which apps can see my repo",
+  "expect": [
+   "repo.settings.installations",
+   "user.settings.installations"
+  ]
+ },
+ {
+  "q": "revoke an app i logged into with github",
+  "expect": [
+   "user.settings.applications"
+  ]
+ },
+ {
+  "q": "build my own github app",
+  "expect": [
+   "user.settings.developer.apps"
+  ]
+ },
+ {
+  "q": "sign in with github for my website",
+  "expect": [
+   "user.settings.developer.oauth"
+  ]
+ },
+ {
+  "q": "client secret",
+  "expect": [
+   "user.settings.developer.oauth",
+   "user.settings.developer.apps"
+  ]
+ },
+ {
+  "q": "token for git push over https",
+  "expect": [
+   "user.settings.tokens.classic",
+   "user.settings.tokens.fine-grained",
+   "wf.create-pat"
+  ]
+ },
+ {
+  "q": "personal acess token",
+  "expect": [
+   "user.settings.tokens.fine-grained",
+   "user.settings.tokens.classic",
+   "wf.create-pat"
+  ]
+ },
+ {
+  "q": "signed commits show verified",
+  "expect": [
+   "user.settings.gpg.new",
+   "user.settings.keys"
+  ]
+ },
+ {
+  "q": "upload my public key",
+  "expect": [
+   "user.settings.ssh.new",
+   "user.settings.keys",
+   "wf.add-ssh-key"
+  ]
+ },
+ {
+  "q": "git keeps asking for password",
+  "expect": [
+   "wf.add-ssh-key",
+   "wf.create-pat",
+   "user.settings.keys"
+  ]
+ },
+ {
+  "q": "my credit card",
+  "expect": [
+   "user.settings.billing",
+   "org.settings.billing"
+  ]
+ },
+ {
+  "q": "download invoice",
+  "expect": [
+   "user.settings.billing",
+   "org.settings.billing"
+  ]
+ },
+ {
+  "q": "how much does it cost",
+  "expect": [
+   "pricing"
+  ]
+ },
+ {
+  "q": "hide my email address in commits",
+  "expect": [
+   "user.settings.emails"
+  ]
+ },
+ {
+  "q": "add a second email",
+  "expect": [
+   "user.settings.emails"
+  ]
+ },
+ {
+  "q": "delete my github account",
+  "expect": [
+   "user.settings.delete-account",
+   "user.settings.account"
+  ]
+ },
+ {
+  "q": "leave an organization",
+  "expect": [
+   "user.settings.organizations"
+  ]
+ },
+ {
+  "q": "larger font for tabs / tab size",
+  "expect": [
+   "user.settings.appearance"
+  ]
+ },
+ {
+  "q": "disable keyboard shortcuts",
+  "expect": [
+   "user.settings.accessibility"
+  ]
+ },
+ {
+  "q": "restore repo i deleted yesterday",
+  "expect": [
+   "user.settings.repositories",
+   "wf.restore-deleted-repo"
+  ]
+ },
+ {
+  "q": "dotfiles for codespaces",
+  "expect": [
+   "user.settings.codespaces"
+  ]
+ },
+ {
+  "q": "my cloud dev environments",
+  "expect": [
+   "codespaces"
+  ]
+ },
+ {
+  "q": "open this in vscode in the browser",
+  "expect": [
+   "repo.codespace.new",
+   "codespaces"
+  ]
+ },
+ {
+  "q": "copilot",
+  "expect": [
+   "user.settings.copilot",
+   "copilot",
+   "features.copilot"
+  ]
+ },
+ {
+  "q": "ask the ai about my code",
+  "expect": [
+   "copilot"
+  ]
+ },
+ {
+  "q": "canned replies",
+  "expect": [
+   "user.settings.replies"
+  ]
+ },
+ {
+  "q": "login history",
+  "expect": [
+   "user.settings.security-log"
+  ]
+ },
+ {
+  "q": "people in my org",
+  "expect": [
+   "org.people"
+  ]
+ },
+ {
+  "q": "add someone to the company github",
+  "expect": [
+   "org.people",
+   "wf.invite-org-member"
+  ]
+ },
+ {
+  "q": "create a team for frontend devs",
+  "expect": [
+   "org.teams.new",
+   "org.teams"
+  ]
+ },
+ {
+  "q": "force everyone in the org to use 2fa",
+  "expect": [
+   "org.settings.security"
+  ]
+ },
+ {
+  "q": "SAML single sign on",
+  "expect": [
+   "org.settings.security"
+  ]
+ },
+ {
+  "q": "what can members do by default in our org",
+  "expect": [
+   "org.settings.member-privileges"
+  ]
+ },
+ {
+  "q": "org audit log",
+  "expect": [
+   "org.settings.audit-log"
+  ]
+ },
+ {
+  "q": "shared secret for all company repos",
+  "expect": [
+   "org.settings.secrets"
+  ]
+ },
+ {
+  "q": "org billing seats",
+  "expect": [
+   "org.settings.billing"
+  ]
+ },
+ {
+  "q": "give copilot to the team",
+  "expect": [
+   "org.settings.copilot"
+  ]
+ },
+ {
+  "q": "rename my organisation",
+  "expect": [
+   "org.settings.profile"
+  ]
+ },
+ {
+  "q": "starred repos",
+  "expect": [
+   "stars"
+  ]
+ },
+ {
+  "q": "whats popular this week",
+  "expect": [
+   "trending"
+  ]
+ },
+ {
+  "q": "discover cool projects",
+  "expect": [
+   "explore",
+   "trending",
+   "topics"
+  ]
+ },
+ {
+  "q": "find a repo about machine learning",
+  "expect": [
+   "search",
+   "topics",
+   "explore"
+  ]
+ },
+ {
+  "q": "search for a function in this repo",
+  "expect": [
+   "repo.code.search",
+   "repo.code.find-file"
+  ]
+ },
+ {
+  "q": "open a file quickly",
+  "expect": [
+   "repo.code.find-file"
+  ]
+ },
+ {
+  "q": "is github down right now",
+  "expect": [
+   "status"
+  ]
+ },
+ {
+  "q": "documentation",
+  "expect": [
+   "docs"
+  ]
+ },
+ {
+  "q": "talk to someone at github",
+  "expect": [
+   "support"
+  ]
+ },
+ {
+  "q": "share a code snippet",
+  "expect": [
+   "new.gist"
+  ]
+ },
+ {
+  "q": "my gists",
+  "expect": [
+   "gist.mine"
+  ]
+ },
+ {
+  "q": "donate to an open source maintainer",
+  "expect": [
+   "sponsors"
+  ]
+ },
+ {
+  "q": "get paid for my open source",
+  "expect": [
+   "sponsors.accounts",
+   "sponsors"
+  ]
+ },
+ {
+  "q": "find actions in marketplace",
+  "expect": [
+   "marketplace"
+  ]
+ },
+ {
+  "q": "home",
+  "expect": [
+   "dashboard"
+  ]
+ },
+ {
+  "q": "my contribution graph",
+  "expect": [
+   "profile"
+  ]
+ },
+ {
+  "q": "setup branch protection",
+  "expect": [
+   "wf.protect-branch",
+   "repo.settings.branches",
+   "repo.settings.rulesets"
+  ]
+ },
+ {
+  "q": "protect tags from being deleted",
+  "expect": [
+   "repo.settings.rulesets"
+  ]
+ },
+ {
+  "q": "make repo publc",
+  "expect": [
+   "repo.settings.visibility",
+   "wf.change-visibility"
+  ]
+ },
+ {
+  "q": "prepare a release with notes",
+  "expect": [
+   "wf.create-release",
+   "repo.releases.new"
+  ]
+ },
+ {
+  "q": "onboard new hire to our github org",
+  "expect": [
+   "wf.invite-org-member",
+   "org.people"
+  ]
+ },
+ {
+  "q": "book a flight",
+  "expect": []
+ },
+ {
+  "q": "what's the weather in paris",
+  "expect": []
+ },
+ {
+  "q": "order a pizza",
+  "expect": []
+ },
+ {
+  "q": "translate this sentence to french",
+  "expect": []
+ },
+ {
+  "q": "my bank balance",
+  "expect": []
+ },
+ {
+  "q": "play some music",
+  "expect": []
+ },
+ {
+  "q": "nearest coffee shop",
+  "expect": []
+ },
+ {
+  "q": "reset my gmail password",
+  "expect": []
+ }
+]
