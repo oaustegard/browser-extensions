@@ -1,6 +1,8 @@
 {
  "version": 1,
- "verified_on": {},
+ "verified_on": {
+  "jira": "11.3.12"
+ },
  "nodes": [
   {
    "id": "jira.dashboard",
@@ -17,7 +19,7 @@
     "my gadgets",
     "start page"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.dashboards.manage",
@@ -28,14 +30,14 @@
     "Dashboards",
     "Manage dashboards"
    ],
-   "url": "/secure/ConfigurePortalPages!default.jspa",
+   "url": "/secure/ConfigurePortalPages.jspa",
    "desc": "List, create, copy, share and delete dashboards; see popular and shared ones.",
    "aliases": [
     "create a dashboard",
     "share a dashboard",
     "find someone's dashboard"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.search",
@@ -54,7 +56,7 @@
     "issue navigator",
     "find tickets"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.search.mine",
@@ -72,7 +74,7 @@
     "tickets assigned to me",
     "my tasks"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.search.reported",
@@ -89,7 +91,7 @@
     "tickets I opened",
     "bugs I filed"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.search.project",
@@ -106,7 +108,7 @@
     "list project tickets",
     "search this project"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.filters",
@@ -125,7 +127,7 @@
     "filter subscription",
     "email me a filter"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.create",
@@ -143,7 +145,7 @@
     "raise an issue",
     "log a story"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.projects",
@@ -161,7 +163,7 @@
     "all projects",
     "find a project"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.boards",
@@ -180,7 +182,7 @@
     "new scrum board",
     "kanban board"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.profile",
@@ -233,7 +235,7 @@
     "open the project",
     "project page"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.project.releases",
@@ -251,7 +253,7 @@
     "release notes",
     "ship a version"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.project.components",
@@ -268,7 +270,7 @@
     "component list",
     "who owns a component"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.project.reports",
@@ -287,7 +289,7 @@
     "sprint report",
     "metrics"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.board",
@@ -303,7 +305,7 @@
     "sprint board",
     "active sprint"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.board.config",
@@ -324,12 +326,12 @@
     "estimation statistic",
     "card colors"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.pc.summary",
    "app": "jira",
-   "title": "Project settings",
+   "title": "Summary",
    "path": [
     "Jira",
     "Project settings",
@@ -342,7 +344,7 @@
     "project admin",
     "configure project"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.pc.details",
@@ -361,8 +363,8 @@
     "project avatar",
     "project description"
    ],
-   "tip": "Use Details in the sidebar.",
-   "verified": false
+   "tip": "Open Project settings, then click Details in the left sidebar. The direct link uses a numeric project id.",
+   "verified": true
   },
   {
    "id": "jira.pc.roles",
@@ -383,7 +385,7 @@
     "project members",
     "make someone project admin"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.pc.permissions",
@@ -402,7 +404,7 @@
     "who can delete issues",
     "browse permission"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.pc.issuesecurity",
@@ -411,7 +413,7 @@
    "path": [
     "Jira",
     "Project settings",
-    "Issue security"
+    "Issue Security"
    ],
    "url": "/plugins/servlet/project-config/{project}/issuesecurity",
    "desc": "Security levels that hide individual issues from people who can otherwise see the project.",
@@ -420,7 +422,7 @@
     "private tickets",
     "security level"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.pc.notifications",
@@ -439,7 +441,7 @@
     "notification scheme",
     "from address"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.pc.workflows",
@@ -459,7 +461,7 @@
     "edit workflow",
     "add a column status"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.pc.screens",
@@ -478,7 +480,7 @@
     "screen scheme",
     "reorder fields"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.pc.fields",
@@ -497,7 +499,7 @@
     "field configuration",
     "hide field"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.pc.issuetypes",
@@ -515,7 +517,7 @@
     "epic story bug task",
     "issue type scheme"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.pc.priorities",
@@ -532,7 +534,7 @@
     "priority levels",
     "change priorities"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.pc.versions",
@@ -551,7 +553,7 @@
     "archive version",
     "release date"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.pc.components",
@@ -569,7 +571,7 @@
     "component lead",
     "auto assign by component"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.pc.collectors",
@@ -586,7 +588,7 @@
     "feedback widget",
     "bug report form on website"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.pc.devtools",
@@ -597,14 +599,15 @@
     "Project settings",
     "Development tools"
    ],
-   "url": "/plugins/servlet/project-config/{project}/devtools",
+   "url": "/plugins/servlet/project-config/{project}/summary",
    "desc": "Which linked source and CI tools can show development information on issues.",
    "aliases": [
     "link bitbucket",
     "commits on issues",
     "dev panel"
    ],
-   "verified": false
+   "verified": true,
+   "tip": "Click Development tools in the project settings sidebar; the page itself carries a numeric project id."
   },
   {
    "id": "jira.pc.automation",
@@ -623,7 +626,7 @@
     "when issue created then",
     "rule audit log"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.dashboard",
@@ -1814,6 +1817,1864 @@
     "project hooks"
    ],
    "verified": false
+  },
+  {
+   "id": "jira.pc.auditlog",
+   "app": "jira",
+   "title": "Audit log",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Audit log"
+   ],
+   "url": "/plugins/servlet/project-config/{project}/summary",
+   "tip": "Click Audit log in the project settings sidebar.",
+   "desc": "Shows who changed this project's settings and when. Project administrators can open it.",
+   "aliases": [
+    "who changed project settings",
+    "project change history",
+    "audit trail for project",
+    "see what was edited in my project"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.pc.reindex",
+   "app": "jira",
+   "title": "Re-index project",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Re-index project"
+   ],
+   "url": "/plugins/servlet/project-config/{project}/summary",
+   "tip": "Click Re-index project in the project settings sidebar.",
+   "desc": "Rebuilds the search index for this project when issues are missing from search results or boards. Project administrators can run it.",
+   "aliases": [
+    "reindex project",
+    "issues missing from search",
+    "search not finding my tickets",
+    "rebuild project index"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.pc.links",
+   "app": "jira",
+   "title": "Project links",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Project links"
+   ],
+   "url": "/plugins/servlet/project-config/{project}/summary",
+   "tip": "Click Project links in the project settings sidebar.",
+   "desc": "Links this project to a project or space in another Atlassian application, such as a Confluence space. Project administrators can manage the links.",
+   "aliases": [
+    "link project to confluence space",
+    "connect jira project to confluence",
+    "project application links",
+    "link to another app"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.project.issues",
+   "app": "jira",
+   "title": "Issues",
+   "path": [
+    "Jira",
+    "Project",
+    "Issues"
+   ],
+   "url": "/projects/{project}/issues",
+   "desc": "Lists the issues in the project with filters on status, type and assignee. Anyone who can browse the project can use it.",
+   "aliases": [
+    "issues in this project",
+    "list project tickets",
+    "all tickets for project",
+    "project issue list"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.board.filter",
+   "app": "jira",
+   "title": "Board settings: General",
+   "path": [
+    "Jira",
+    "Board",
+    "Board settings",
+    "General"
+   ],
+   "url": "/secure/RapidView.jspa?rapidView={board}&tab=filter",
+   "desc": "Sets the board's name, administrators and the filter query that decides which issues it shows. Board administrators can change it.",
+   "aliases": [
+    "board filter",
+    "change what issues show on board",
+    "rename board",
+    "board administrators",
+    "board query"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.board.columns",
+   "app": "jira",
+   "title": "Board settings: Columns",
+   "path": [
+    "Jira",
+    "Board",
+    "Board settings",
+    "Columns"
+   ],
+   "url": "/secure/RapidView.jspa?rapidView={board}&tab=columns",
+   "desc": "Adds, renames and reorders board columns and maps statuses to them. Board administrators can change it.",
+   "aliases": [
+    "add a column to the board",
+    "map status to column",
+    "board columns",
+    "rename kanban column",
+    "column constraints"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.board.swimlanes",
+   "app": "jira",
+   "title": "Board settings: Swimlanes",
+   "path": [
+    "Jira",
+    "Board",
+    "Board settings",
+    "Swimlanes"
+   ],
+   "url": "/secure/RapidView.jspa?rapidView={board}&tab=swimlanes",
+   "desc": "Chooses how the board groups issues into horizontal swimlanes, for example by assignee or epic. Board administrators can change it.",
+   "aliases": [
+    "group board by assignee",
+    "board swimlanes",
+    "split board into rows",
+    "swim lanes"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.board.quickfilters",
+   "app": "jira",
+   "title": "Board settings: Quick Filters",
+   "path": [
+    "Jira",
+    "Board",
+    "Board settings",
+    "Quick Filters"
+   ],
+   "url": "/secure/RapidView.jspa?rapidView={board}&tab=quickFilters",
+   "desc": "Defines the one-click filter buttons shown above the board. Board administrators can add and edit them.",
+   "aliases": [
+    "add quick filter to board",
+    "filter buttons on board",
+    "only my issues button",
+    "quick filters"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.board.cardcolors",
+   "app": "jira",
+   "title": "Board settings: Card colors",
+   "path": [
+    "Jira",
+    "Board",
+    "Board settings",
+    "Card colors"
+   ],
+   "url": "/secure/RapidView.jspa?rapidView={board}&tab=cardColors",
+   "desc": "Colors board cards by issue type, priority, assignee or a JQL query. Board administrators can change it.",
+   "aliases": [
+    "change card color",
+    "color cards by priority",
+    "board card colours",
+    "color code tickets"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.board.cardlayout",
+   "app": "jira",
+   "title": "Board settings: Card layout",
+   "path": [
+    "Jira",
+    "Board",
+    "Board settings",
+    "Card layout"
+   ],
+   "url": "/secure/RapidView.jspa?rapidView={board}&tab=cardLayout",
+   "desc": "Chooses which extra fields appear on cards in the backlog and on the active board. Board administrators can change it.",
+   "aliases": [
+    "add field to board card",
+    "show fields on cards",
+    "card fields",
+    "customize card layout"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.board.estimation",
+   "app": "jira",
+   "title": "Board settings: Estimation",
+   "path": [
+    "Jira",
+    "Board",
+    "Board settings",
+    "Estimation"
+   ],
+   "url": "/secure/RapidView.jspa?rapidView={board}&tab=estimation",
+   "desc": "Chooses the estimation statistic (story points, original time estimate) and the time tracking display for the board. Board administrators can change it.",
+   "aliases": [
+    "use story points",
+    "change estimation",
+    "board estimate field",
+    "time tracking on board"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.board.workingdays",
+   "app": "jira",
+   "title": "Board settings: Working days",
+   "path": [
+    "Jira",
+    "Board",
+    "Board settings",
+    "Working days"
+   ],
+   "url": "/secure/RapidView.jspa?rapidView={board}&tab=time",
+   "desc": "Sets the working days and non-working days that burndown and sprint reports use. Board administrators can change it.",
+   "aliases": [
+    "set working days",
+    "exclude weekends from burndown",
+    "non working days",
+    "holidays on sprint report"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.board.detailview",
+   "app": "jira",
+   "title": "Board settings: Issue Detail View",
+   "path": [
+    "Jira",
+    "Board",
+    "Board settings",
+    "Issue Detail View"
+   ],
+   "url": "/secure/RapidView.jspa?rapidView={board}&tab=detailView",
+   "desc": "Chooses which fields appear in the issue detail panel on the board. Board administrators can change it.",
+   "aliases": [
+    "fields in issue detail panel",
+    "board issue view fields",
+    "detail view fields",
+    "side panel fields"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.issue.edit",
+   "app": "jira",
+   "title": "Edit issue",
+   "path": [
+    "Jira",
+    "Issue",
+    "Edit"
+   ],
+   "url": "/issues/",
+   "desc": "Changes the fields of an issue such as summary, description and priority. Anyone with edit permission on the issue can use it.",
+   "aliases": [
+    "change ticket fields",
+    "edit issue",
+    "update ticket details",
+    "chnage a ticket"
+   ],
+   "tip": "Open an issue, then click Edit in the action bar.",
+   "verified": true
+  },
+  {
+   "id": "jira.issue.comment",
+   "app": "jira",
+   "title": "Add comment",
+   "path": [
+    "Jira",
+    "Issue",
+    "Add comment"
+   ],
+   "url": "/issues/",
+   "desc": "Adds a comment to an issue for the people watching it. Anyone with comment permission can use it.",
+   "aliases": [
+    "reply to ticket",
+    "comment on issue",
+    "leave a note on a ticket",
+    "post update to issue"
+   ],
+   "tip": "Open an issue, then click Add comment.",
+   "verified": true
+  },
+  {
+   "id": "jira.issue.assign",
+   "app": "jira",
+   "title": "Assign issue",
+   "path": [
+    "Jira",
+    "Issue",
+    "Assign"
+   ],
+   "url": "/issues/",
+   "desc": "Sets the assignee of an issue, including assigning it to yourself. Anyone with assign permission can use it.",
+   "aliases": [
+    "give ticket to someone",
+    "assign issue to me",
+    "change assignee",
+    "asign ticket"
+   ],
+   "tip": "Open an issue, then click Assign.",
+   "verified": true
+  },
+  {
+   "id": "jira.issue.transition",
+   "app": "jira",
+   "title": "Issue status (workflow transition)",
+   "path": [
+    "Jira",
+    "Issue",
+    "Status menu"
+   ],
+   "url": "/issues/",
+   "desc": "Moves an issue to the next workflow status, for example from Open to Done. The options depend on the workflow and the user's permissions.",
+   "aliases": [
+    "change status of ticket",
+    "transition issue",
+    "move ticket to done",
+    "close a ticket"
+   ],
+   "tip": "Open an issue, then click the status button at the top of the action bar.",
+   "verified": true
+  },
+  {
+   "id": "jira.issue.more",
+   "app": "jira",
+   "title": "More menu",
+   "path": [
+    "Jira",
+    "Issue",
+    "More"
+   ],
+   "url": "/issues/",
+   "desc": "Lists the less common actions for an issue, such as Move, Link, Labels, Watch, Log work and Delete. Available to anyone who can view the issue; each item depends on permissions.",
+   "aliases": [
+    "more options on ticket",
+    "three dots on issue",
+    "ellipsis menu",
+    "extra actions for issue"
+   ],
+   "tip": "Open an issue, then click More.",
+   "verified": true
+  },
+  {
+   "id": "jira.issue.move",
+   "app": "jira",
+   "title": "Move issue",
+   "path": [
+    "Jira",
+    "Issue",
+    "More",
+    "Move"
+   ],
+   "url": "/issues/",
+   "desc": "Moves an issue to another project or issue type. Needs move permission in both projects.",
+   "aliases": [
+    "move ticket to another project",
+    "change issue project",
+    "relocate issue",
+    "transfer ticket to other team"
+   ],
+   "tip": "Open an issue, then More, then Move.",
+   "verified": true
+  },
+  {
+   "id": "jira.issue.watch",
+   "app": "jira",
+   "title": "Watch issue",
+   "path": [
+    "Jira",
+    "Issue",
+    "More",
+    "Watch issue"
+   ],
+   "url": "/issues/",
+   "desc": "Adds you to the watchers of an issue so you get notified about its changes. Any user who can view the issue can watch it.",
+   "aliases": [
+    "follow ticket",
+    "get notified about ticket",
+    "subscribe to issue updates",
+    "stop watching issue"
+   ],
+   "tip": "Open an issue, then More, then Watch issue.",
+   "verified": true
+  },
+  {
+   "id": "jira.issue.vote",
+   "app": "jira",
+   "title": "Vote for issue",
+   "path": [
+    "Jira",
+    "Issue",
+    "More",
+    "Add vote"
+   ],
+   "url": "/issues/",
+   "desc": "Records your vote for an issue to show that you need it. Voters and Watchers are listed in the same menu.",
+   "aliases": [
+    "vote for ticket",
+    "upvote issue",
+    "see who voted",
+    "show I need this"
+   ],
+   "tip": "Open an issue, then More, then Add vote. Voters lists who voted.",
+   "verified": true
+  },
+  {
+   "id": "jira.issue.logwork",
+   "app": "jira",
+   "title": "Log work",
+   "path": [
+    "Jira",
+    "Issue",
+    "More",
+    "Log work"
+   ],
+   "url": "/issues/",
+   "desc": "Records time spent on an issue as a worklog entry. Anyone with work-logging permission can use it.",
+   "aliases": [
+    "log time on ticket",
+    "add worklog",
+    "track hours on issue",
+    "record time spent"
+   ],
+   "tip": "Open an issue, then More, then Log work.",
+   "verified": true
+  },
+  {
+   "id": "jira.issue.subtask",
+   "app": "jira",
+   "title": "Create sub-task",
+   "path": [
+    "Jira",
+    "Issue",
+    "More",
+    "Create sub-task"
+   ],
+   "url": "/issues/",
+   "desc": "Creates a sub-task under an issue. The issue type must allow sub-tasks.",
+   "aliases": [
+    "add subtask",
+    "child issue",
+    "break ticket down",
+    "new sub task"
+   ],
+   "tip": "Open an issue, then More, then Create sub-task.",
+   "verified": true
+  },
+  {
+   "id": "jira.issue.linkedcreate",
+   "app": "jira",
+   "title": "Create linked issue",
+   "path": [
+    "Jira",
+    "Issue",
+    "More",
+    "Create linked issue"
+   ],
+   "url": "/issues/",
+   "desc": "Creates a new issue and links it to the current one. Needs permission to create issues.",
+   "aliases": [
+    "create related issue",
+    "new linked ticket",
+    "make a follow up ticket",
+    "spin off a new issue"
+   ],
+   "tip": "Open an issue, then More, then Create linked issue.",
+   "verified": true
+  },
+  {
+   "id": "jira.issue.link",
+   "app": "jira",
+   "title": "Link issue",
+   "path": [
+    "Jira",
+    "Issue",
+    "More",
+    "Link"
+   ],
+   "url": "/issues/",
+   "desc": "Links the current issue to another issue with a chosen link type, such as blocks or relates to. Needs link permission.",
+   "aliases": [
+    "link two tickets",
+    "relate issues",
+    "add issue link",
+    "blocks relationship"
+   ],
+   "tip": "Open an issue, then More, then Link.",
+   "verified": true
+  },
+  {
+   "id": "jira.issue.labels",
+   "app": "jira",
+   "title": "Labels",
+   "path": [
+    "Jira",
+    "Issue",
+    "More",
+    "Labels"
+   ],
+   "url": "/issues/",
+   "desc": "Adds or removes free-text labels on an issue. Labels are shared across all issues.",
+   "aliases": [
+    "tag issue",
+    "add label to ticket",
+    "tags on issue",
+    "mark ticket with keyword"
+   ],
+   "tip": "Open an issue, then More, then Labels.",
+   "verified": true
+  },
+  {
+   "id": "jira.issue.attach",
+   "app": "jira",
+   "title": "Attach files",
+   "path": [
+    "Jira",
+    "Issue",
+    "More",
+    "Attach files"
+   ],
+   "url": "/issues/",
+   "desc": "Uploads one or more files to an issue. Needs attach permission and the attachments feature enabled.",
+   "aliases": [
+    "upload file to ticket",
+    "add attachment",
+    "attach screenshot",
+    "put a file on a ticket"
+   ],
+   "tip": "Open an issue, then More, then Attach files. The Attachments panel also accepts drag and drop.",
+   "verified": true
+  },
+  {
+   "id": "jira.issue.rank",
+   "app": "jira",
+   "title": "Rank to top or bottom",
+   "path": [
+    "Jira",
+    "Issue",
+    "More",
+    "Rank to Top"
+   ],
+   "url": "/issues/",
+   "desc": "Moves an issue to the top or bottom of its ranked list, such as a backlog. Needs rank permission on the board.",
+   "aliases": [
+    "move issue up backlog",
+    "prioritise ticket order",
+    "top of backlog",
+    "rank ticket first"
+   ],
+   "tip": "Open an issue, then More, then Rank to Top or Rank to Bottom.",
+   "verified": true
+  },
+  {
+   "id": "jira.issue.delete",
+   "app": "jira",
+   "title": "Delete issue",
+   "path": [
+    "Jira",
+    "Issue",
+    "More",
+    "Delete"
+   ],
+   "url": "/issues/",
+   "desc": "Permanently deletes an issue and its history. Only users with delete permission see the item, and it cannot be undone.",
+   "aliases": [
+    "delete ticket",
+    "remove issue",
+    "get rid of a ticket",
+    "trash issue"
+   ],
+   "tip": "Open an issue, then More, then Delete. Do not confirm unless you mean it.",
+   "verified": true
+  },
+  {
+   "id": "jira.issue.archive",
+   "app": "jira",
+   "title": "Archive issue",
+   "path": [
+    "Jira",
+    "Issue",
+    "More",
+    "Archive"
+   ],
+   "url": "/issues/",
+   "desc": "Hides an issue from search results without deleting it. Archived issues are listed under the Issues menu.",
+   "aliases": [
+    "archive ticket",
+    "hide closed issue",
+    "retire issue",
+    "get old ticket out of the way"
+   ],
+   "tip": "Open an issue, then More, then Archive.",
+   "verified": true
+  },
+  {
+   "id": "jira.issue.share",
+   "app": "jira",
+   "title": "Share issue",
+   "path": [
+    "Jira",
+    "Issue",
+    "Share"
+   ],
+   "url": "/issues/",
+   "desc": "Emails a link to an issue to other users. Any user who can view the issue can share it.",
+   "aliases": [
+    "email ticket to someone",
+    "share issue link",
+    "send issue to colleague",
+    "forward ticket"
+   ],
+   "tip": "Open an issue, then click the Share icon in the action bar.",
+   "verified": true
+  },
+  {
+   "id": "jira.issue.export",
+   "app": "jira",
+   "title": "Export issue",
+   "path": [
+    "Jira",
+    "Issue",
+    "Export"
+   ],
+   "url": "/issues/",
+   "desc": "Exports one issue as Word, XML, JSON or a printable page. Third-party export options also appear in this menu.",
+   "aliases": [
+    "download ticket as word",
+    "export single issue",
+    "print issue",
+    "get issue as json"
+   ],
+   "tip": "Open an issue, then click Export at the top right.",
+   "verified": true
+  },
+  {
+   "id": "jira.issue.admin",
+   "app": "jira",
+   "title": "Admin menu on issue",
+   "path": [
+    "Jira",
+    "Issue",
+    "Admin"
+   ],
+   "url": "/issues/",
+   "desc": "Shows field helpers on an issue: Add field, Where is my field, Permission helper and Notification helper. Visible to project administrators.",
+   "aliases": [
+    "add custom field to ticket",
+    "permission helper",
+    "where is my field",
+    "why cant i see this issue"
+   ],
+   "tip": "Open an issue as a project administrator, then click Admin.",
+   "verified": true
+  },
+  {
+   "id": "jira.search.jql",
+   "app": "jira",
+   "title": "Advanced search (JQL)",
+   "path": [
+    "Jira",
+    "Issues",
+    "Search for issues",
+    "Advanced"
+   ],
+   "url": "/issues/",
+   "desc": "Searches issues with a query language (JQL) typed into the Advanced Query box. Any user can search issues they can see.",
+   "aliases": [
+    "write a jql query",
+    "advanced search",
+    "query language search",
+    "type a search query"
+   ],
+   "tip": "Issues, Search for issues. Use Switch to basic search to return to the form.",
+   "verified": true
+  },
+  {
+   "id": "jira.search.save",
+   "app": "jira",
+   "title": "Save as (save search)",
+   "path": [
+    "Jira",
+    "Issues",
+    "Search for issues",
+    "Save as"
+   ],
+   "url": "/issues/",
+   "desc": "Saves the current search as a named filter that you can reuse and share. Creates a filter; it does not change issues.",
+   "aliases": [
+    "save search",
+    "save filter",
+    "keep this query",
+    "save this query for later"
+   ],
+   "tip": "Run a search, then click Save as.",
+   "verified": true
+  },
+  {
+   "id": "jira.search.share",
+   "app": "jira",
+   "title": "Share search",
+   "path": [
+    "Jira",
+    "Issues",
+    "Search for issues",
+    "Share"
+   ],
+   "url": "/issues/",
+   "desc": "Shares the current search results by email or link with other users.",
+   "aliases": [
+    "share filter",
+    "share search results",
+    "send search to someone",
+    "share the list"
+   ],
+   "tip": "Run a search, then click Share.",
+   "verified": true
+  },
+  {
+   "id": "jira.search.export",
+   "app": "jira",
+   "title": "Export search results",
+   "path": [
+    "Jira",
+    "Issues",
+    "Search for issues",
+    "Export"
+   ],
+   "url": "/issues/",
+   "desc": "Exports the current search results as CSV, Excel, XML, JSON, Word or a printable page. Some formats are added by apps.",
+   "aliases": [
+    "export search results",
+    "download issues csv",
+    "excel of search",
+    "get list as spreadsheet"
+   ],
+   "tip": "Run a search, then click Export and choose a format.",
+   "verified": true
+  },
+  {
+   "id": "jira.search.columns",
+   "app": "jira",
+   "title": "Columns (search results)",
+   "path": [
+    "Jira",
+    "Issues",
+    "Search for issues",
+    "Columns"
+   ],
+   "url": "/issues/",
+   "desc": "Chooses which fields appear as columns in the search results table. Applies to the current view.",
+   "aliases": [
+    "choose columns",
+    "change issue list columns",
+    "add column to search",
+    "show more fields in list"
+   ],
+   "tip": "Run a search, then click Columns.",
+   "verified": true
+  },
+  {
+   "id": "jira.search.bulk",
+   "app": "jira",
+   "title": "Bulk change",
+   "path": [
+    "Jira",
+    "Issues",
+    "Search for issues",
+    "Tools",
+    "Bulk Change"
+   ],
+   "url": "/issues/",
+   "desc": "Edits many issues at once from search results, for example to change assignee or priority. Needs edit permission on every issue selected. Changes issues, so review each step.",
+   "aliases": [
+    "bulk edit issues",
+    "change many tickets at once",
+    "mass update tickets",
+    "edit all issues in list"
+   ],
+   "tip": "Run a search, click Tools, then Bulk Change, then choose the issues and fields.",
+   "verified": true
+  },
+  {
+   "id": "jira.search.archived",
+   "app": "jira",
+   "title": "Archived issues",
+   "path": [
+    "Jira",
+    "Issues",
+    "Archived issues"
+   ],
+   "url": "/secure/BrowseArchivedIssues!default.jspa",
+   "desc": "Lists issues that were archived, filtered by project, status and reporter. Any user with access to the project can see the archived issues they can view.",
+   "aliases": [
+    "find archived ticket",
+    "old issues that were archived",
+    "hidden tickets",
+    "unarchive ticket"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.search.import",
+   "app": "jira",
+   "title": "Import issues from CSV",
+   "path": [
+    "Jira",
+    "Issues",
+    "Import issues from CSV"
+   ],
+   "url": "/secure/BulkCreateSetupPage!default.jspa",
+   "desc": "Starts a wizard that creates issues from a CSV file: Setup, Settings, Map fields, Map values. Creates issues in bulk; typically limited to administrators.",
+   "aliases": [
+    "import tickets from csv",
+    "upload spreadsheet of issues",
+    "bulk create issues",
+    "load issues from file"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.filter.popular",
+   "app": "jira",
+   "title": "Popular filters",
+   "path": [
+    "Jira",
+    "Issues",
+    "Manage filters",
+    "Popular"
+   ],
+   "url": "/secure/ManageFilters.jspa",
+   "desc": "Lists the filters that other users use most, with their owners and subscriber counts. Any user can open them.",
+   "aliases": [
+    "popular filters",
+    "filters other people use",
+    "most used searches",
+    "shared filters list"
+   ],
+   "tip": "Open Manage filters, then the Popular tab.",
+   "verified": true
+  },
+  {
+   "id": "jira.filter.search",
+   "app": "jira",
+   "title": "Search filters",
+   "path": [
+    "Jira",
+    "Issues",
+    "Manage filters",
+    "Search"
+   ],
+   "url": "/secure/ManageFilters.jspa",
+   "desc": "Searches saved filters by name, owner or shared-with group. Any user can search filters they can see.",
+   "aliases": [
+    "find a filter by name",
+    "search saved filters",
+    "look up filter by owner",
+    "find someone's filter"
+   ],
+   "tip": "Open Manage filters, then the Search tab.",
+   "verified": true
+  },
+  {
+   "id": "jira.filter.favourites",
+   "app": "jira",
+   "title": "Favourite filters",
+   "path": [
+    "Jira",
+    "Issues",
+    "Manage filters",
+    "Favourites"
+   ],
+   "url": "/secure/ManageFilters.jspa",
+   "desc": "Shows the filters you starred, so they appear in the Issues menu and the sidebar. Use the star to add or remove a favourite.",
+   "aliases": [
+    "starred filters",
+    "my favourite searches",
+    "pinned filters",
+    "filters i starred"
+   ],
+   "tip": "Click Manage filters, then Favourites in the left sidebar.",
+   "verified": true
+  },
+  {
+   "id": "jira.dash.search",
+   "app": "jira",
+   "title": "Search dashboards",
+   "path": [
+    "Jira",
+    "Dashboards",
+    "Manage dashboards",
+    "Search"
+   ],
+   "url": "/secure/ConfigurePortalPages.jspa",
+   "desc": "Finds dashboards that other users shared with you by name or owner. Any user can search visible dashboards.",
+   "aliases": [
+    "find a dashboard",
+    "search dashboards",
+    "look for someone's dashboard",
+    "find shared dashboard"
+   ],
+   "tip": "Dashboards, Manage dashboards, then Search in the left sidebar.",
+   "verified": true
+  },
+  {
+   "id": "jira.dash.my",
+   "app": "jira",
+   "title": "My dashboards",
+   "path": [
+    "Jira",
+    "Dashboards",
+    "Manage dashboards",
+    "My"
+   ],
+   "url": "/secure/ConfigurePortalPages.jspa",
+   "desc": "Lists the dashboards you own, with their sharing settings. Use it to edit sharing or delete a dashboard you created.",
+   "aliases": [
+    "dashboards I own",
+    "my own dashboards",
+    "dashboards I made",
+    "change sharing on dashboard"
+   ],
+   "tip": "Dashboards, Manage dashboards, then My in the left sidebar.",
+   "verified": true
+  },
+  {
+   "id": "jira.dash.create",
+   "app": "jira",
+   "title": "Create new dashboard",
+   "path": [
+    "Jira",
+    "Dashboards",
+    "Manage dashboards",
+    "Create new dashboard"
+   ],
+   "url": "/secure/ConfigurePortalPages.jspa",
+   "desc": "Opens a form to create a dashboard with a name, description, starting layout, viewers and editors. Any user can create dashboards.",
+   "aliases": [
+    "make a new dashboard",
+    "add dashboard",
+    "start a dashboard",
+    "new dashboard form"
+   ],
+   "tip": "Dashboards, Manage dashboards, then Create new dashboard.",
+   "verified": true
+  },
+  {
+   "id": "jira.dash.tools",
+   "app": "jira",
+   "title": "Dashboard tools menu",
+   "path": [
+    "Jira",
+    "Dashboards",
+    "Dashboard",
+    "Tools"
+   ],
+   "url": "/secure/Dashboard.jspa",
+   "desc": "Gives the dashboard actions Copy Dashboard, Find Dashboards, Create Dashboard, View as wallboard and Set up wallboard. Any user who can view the dashboard can open it.",
+   "aliases": [
+    "copy my dashboard",
+    "wallboard mode",
+    "full screen dashboard",
+    "tv display for dashboard"
+   ],
+   "tip": "Open a dashboard, then click the ... (Tools) button at the top right.",
+   "verified": true
+  },
+  {
+   "id": "jira.misc.shortcuts",
+   "app": "jira",
+   "title": "Keyboard shortcuts",
+   "path": [
+    "Jira",
+    "Help",
+    "Keyboard Shortcuts"
+   ],
+   "url": "/secure/Dashboard.jspa",
+   "desc": "Shows the list of Jira keyboard shortcuts for global, issue, search and board actions. Available to all users.",
+   "aliases": [
+    "keyboard shortcuts",
+    "hotkeys",
+    "shortcut keys list",
+    "what keys can i press"
+   ],
+   "tip": "Click the Help (?) icon in the header, then Keyboard Shortcuts.",
+   "verified": true
+  },
+  {
+   "id": "jira.misc.help",
+   "app": "jira",
+   "title": "Help menu",
+   "path": [
+    "Jira",
+    "Help"
+   ],
+   "url": "/secure/Dashboard.jspa",
+   "desc": "Opens product help for Jira Software and admin help, plus Keyboard Shortcuts and About Jira. Any user can open it; the help pages are external.",
+   "aliases": [
+    "jira help",
+    "documentation link",
+    "how do i use jira",
+    "about jira version"
+   ],
+   "tip": "Click the Help (?) icon in the header.",
+   "verified": true
+  },
+  {
+   "id": "jira.misc.theme",
+   "app": "jira",
+   "title": "Theme",
+   "path": [
+    "Jira",
+    "Profile menu",
+    "Theme"
+   ],
+   "url": "/secure/Dashboard.jspa",
+   "desc": "Switches the display theme between the default and other available themes for your own account only.",
+   "aliases": [
+    "dark mode",
+    "change color theme",
+    "switch to dark theme",
+    "light mode"
+   ],
+   "tip": "Click your avatar at the top right, then Theme.",
+   "verified": true
+  },
+  {
+   "id": "jira.misc.accessibility",
+   "app": "jira",
+   "title": "Accessibility settings",
+   "path": [
+    "Jira",
+    "Profile menu",
+    "Accessibility"
+   ],
+   "url": "/secure/Dashboard.jspa",
+   "desc": "Sets personal accessibility options for your own account, such as keyboard and display preferences.",
+   "aliases": [
+    "accessibility options",
+    "screen reader settings",
+    "make jira easier to read",
+    "keyboard navigation option"
+   ],
+   "tip": "Click your avatar at the top right, then Accessibility.",
+   "verified": true
+  },
+  {
+   "id": "jira.board.backlog",
+   "app": "jira",
+   "title": "Backlog",
+   "path": [
+    "Jira",
+    "Board",
+    "Backlog"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}",
+   "desc": "Lists unscheduled issues and sprints for a Scrum board so team members can plan the next sprint. Anyone with board access can open it.",
+   "aliases": [
+    "backlog",
+    "scrum backlog",
+    "plan my sprint",
+    "unscheduled work",
+    "backlg"
+   ],
+   "tip": "Left board sidebar, Backlog icon.",
+   "verified": true
+  },
+  {
+   "id": "jira.board.reports",
+   "app": "jira",
+   "title": "Reports",
+   "path": [
+    "Jira",
+    "Board",
+    "Reports"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}&view=reporting&chart=burnupChart",
+   "desc": "Opens the board reports view, with charts for sprint progress, velocity and flow. Anyone with board access can open it.",
+   "aliases": [
+    "board reports",
+    "charts",
+    "metrics",
+    "reportz",
+    "team stats"
+   ],
+   "tip": "Left board sidebar, chart icon.",
+   "verified": true
+  },
+  {
+   "id": "jira.report.burnup",
+   "app": "jira",
+   "title": "Burnup Chart",
+   "path": [
+    "Jira",
+    "Board",
+    "Reports",
+    "Burnup Chart"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}&view=reporting&chart=burnupChart",
+   "desc": "Compares completed work with total sprint scope to show scope creep. Anyone with board access can view it.",
+   "aliases": [
+    "burnup",
+    "burn up chart",
+    "scope creep chart",
+    "completed vs scope"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.report.burndown",
+   "app": "jira",
+   "title": "Burndown Chart",
+   "path": [
+    "Jira",
+    "Board",
+    "Reports",
+    "Burndown Chart"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}&view=reporting&chart=burndownChart",
+   "desc": "Shows remaining work in the sprint over time against the ideal line. Anyone with board access can view it.",
+   "aliases": [
+    "burndown",
+    "burn down",
+    "sprint burndown",
+    "remaining work chart"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.report.sprint",
+   "app": "jira",
+   "title": "Sprint Report",
+   "path": [
+    "Jira",
+    "Board",
+    "Reports",
+    "Sprint Report"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}&view=reporting&chart=sprintRetrospective",
+   "desc": "Summarises what a sprint completed, added and left unfinished. Anyone with board access can view it.",
+   "aliases": [
+    "sprint report",
+    "sprint summary",
+    "what got done",
+    "carried over",
+    "retro report"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.report.velocity",
+   "app": "jira",
+   "title": "Velocity Chart",
+   "path": [
+    "Jira",
+    "Board",
+    "Reports",
+    "Velocity Chart"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}&view=reporting&chart=velocityChart",
+   "desc": "Compares committed and completed work across recent sprints to estimate team capacity. Anyone with board access can view it.",
+   "aliases": [
+    "velocity",
+    "team velocity",
+    "sprint velocity",
+    "how much can we do per sprint",
+    "throughput"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.report.control",
+   "app": "jira",
+   "title": "Control Chart",
+   "path": [
+    "Jira",
+    "Board",
+    "Reports",
+    "Control Chart"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}&view=reporting&chart=controlChart",
+   "desc": "Shows cycle time for finished issues to spot outliers and trends. Anyone with board access can view it.",
+   "aliases": [
+    "control chart",
+    "cycle time",
+    "lead time chart",
+    "how long issues take"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.report.cfd",
+   "app": "jira",
+   "title": "Cumulative Flow Diagram",
+   "path": [
+    "Jira",
+    "Board",
+    "Reports",
+    "Cumulative Flow Diagram"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}&view=reporting&chart=cumulativeFlowDiagram",
+   "desc": "Shows how issues move through board columns over time to reveal bottlenecks. Anyone with board access can view it.",
+   "aliases": [
+    "cfd",
+    "cumulative flow",
+    "flow diagram",
+    "bottleneck chart",
+    "work in progress over time"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.report.epic",
+   "app": "jira",
+   "title": "Epic Report",
+   "path": [
+    "Jira",
+    "Board",
+    "Reports",
+    "Epic Report"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}&view=reporting&chart=epicReport",
+   "desc": "Shows progress of epics on the board, counting completed and open issues. Anyone with board access can view it.",
+   "aliases": [
+    "epic report",
+    "epic progress",
+    "epic status",
+    "how far along is the epic"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.report.epicburndown",
+   "app": "jira",
+   "title": "Epic Burndown",
+   "path": [
+    "Jira",
+    "Board",
+    "Reports",
+    "Epic Burndown"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}&view=reporting&chart=epicBurndown",
+   "desc": "Shows remaining story points in one epic over time. Anyone with board access can view it.",
+   "aliases": [
+    "epic burndown",
+    "epic burn down",
+    "epic remaining points"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.report.version",
+   "app": "jira",
+   "title": "Version Report",
+   "path": [
+    "Jira",
+    "Board",
+    "Reports",
+    "Version Report"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}&view=reporting&chart=versionReport",
+   "desc": "Shows progress of issues assigned to one fix version. Anyone with board access can view it.",
+   "aliases": [
+    "version report",
+    "fix version progress",
+    "release progress",
+    "version status"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.report.releaseburndown",
+   "app": "jira",
+   "title": "Release Burndown",
+   "path": [
+    "Jira",
+    "Board",
+    "Reports",
+    "Release Burndown"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}&view=reporting&chart=releaseBurndown",
+   "desc": "Shows remaining work toward a release version over time. Anyone with board access can view it.",
+   "aliases": [
+    "release burndown",
+    "release burn down",
+    "release forecast chart",
+    "how close is the release"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.board.create",
+   "app": "jira",
+   "title": "Create board",
+   "path": [
+    "Jira",
+    "Boards",
+    "Create board"
+   ],
+   "url": "/secure/ManageRapidViews.jspa",
+   "desc": "Starts creating a new Scrum or Kanban board from a project or a saved filter. Users with permission to create boards can use it.",
+   "aliases": [
+    "create board",
+    "new board",
+    "make a board",
+    "add a board",
+    "start a kanban board"
+   ],
+   "tip": "Boards page, Create board button at the top right; Board menu also has Create board.",
+   "verified": true
+  },
+  {
+   "id": "jira.sprint.switch",
+   "app": "jira",
+   "title": "Switch sprint",
+   "path": [
+    "Jira",
+    "Board",
+    "Switch sprint"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}",
+   "desc": "Changes which sprint the board view shows, including All sprints. Anyone with board access can use it.",
+   "aliases": [
+    "switch sprint",
+    "change sprint",
+    "view another sprint",
+    "all sprints view",
+    "which sprint am I looking at"
+   ],
+   "tip": "Board header, Switch sprint dropdown next to the board name.",
+   "verified": true
+  },
+  {
+   "id": "jira.boards.all",
+   "app": "jira",
+   "title": "All boards",
+   "path": [
+    "Jira",
+    "Boards",
+    "View all boards",
+    "All boards"
+   ],
+   "url": "/secure/ManageRapidViews.jspa",
+   "desc": "Lists every board the user can see, with type, owner and saved filter. Anyone can open it.",
+   "aliases": [
+    "all boards",
+    "list of boards",
+    "find a board",
+    "browse boards"
+   ],
+   "tip": "Boards page, All boards tab on the left.",
+   "verified": true
+  },
+  {
+   "id": "jira.boards.recent",
+   "app": "jira",
+   "title": "Recently visited boards",
+   "path": [
+    "Jira",
+    "Boards",
+    "View all boards",
+    "Recently visited boards"
+   ],
+   "url": "/secure/ManageRapidViews.jspa",
+   "desc": "Lists boards the user opened recently. Anyone can open it.",
+   "aliases": [
+    "recent boards",
+    "recently visited boards",
+    "boards i opened lately",
+    "my last boards"
+   ],
+   "tip": "Boards page, Recently visited boards tab on the left.",
+   "verified": true
+  },
+  {
+   "id": "jira.plans.view",
+   "app": "jira",
+   "title": "View plans",
+   "path": [
+    "Jira",
+    "Plans",
+    "View plans"
+   ],
+   "url": "/secure/PortfolioPortfolioManage.jspa",
+   "desc": "Lists Advanced Roadmaps plans and programs the user can see, grouped by program. Plan owners and admins manage them here.",
+   "aliases": [
+    "view plans",
+    "all plans",
+    "roadmap plans",
+    "advanced roadmaps",
+    "manage plans"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.plans.create",
+   "app": "jira",
+   "title": "Create plan or program",
+   "path": [
+    "Jira",
+    "Plans",
+    "View plans",
+    "Create plan or program"
+   ],
+   "url": "/secure/PortfolioPortfolioManage.jspa",
+   "desc": "Starts a new Advanced Roadmaps plan or program. Do not submit the form when only looking. Users with plan permission can use it.",
+   "aliases": [
+    "create plan",
+    "new plan",
+    "new program",
+    "make a roadmap",
+    "start a plan"
+   ],
+   "tip": "View plans page, Create plan or program button at the top right.",
+   "verified": true
+  },
+  {
+   "id": "jira.plans.sharedteams",
+   "app": "jira",
+   "title": "Manage Shared Teams",
+   "path": [
+    "Jira",
+    "Plans",
+    "Manage Shared Teams"
+   ],
+   "url": "/secure/PortfolioPortfolioManage.jspa",
+   "desc": "Manages teams shared across Advanced Roadmaps plans. Plan administrators use it.",
+   "aliases": [
+    "shared teams",
+    "manage teams",
+    "teams for plans",
+    "team list for roadmap"
+   ],
+   "tip": "Plans menu in the top bar, Manage Shared Teams.",
+   "verified": true
+  },
+  {
+   "id": "jira.board.kanban",
+   "app": "jira",
+   "title": "Kanban board",
+   "path": [
+    "Jira",
+    "Board",
+    "Kanban board"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}",
+   "desc": "Shows a Kanban board with columns, swimlanes and quick filters for continuous flow work. Anyone with board access can use it.",
+   "aliases": [
+    "kanban board",
+    "kanban",
+    "flow board",
+    "continuous board"
+   ],
+   "tip": "Use the board id of a Kanban board from All boards.",
+   "verified": true
+  },
+  {
+   "id": "jira.board.kanbanreports",
+   "app": "jira",
+   "title": "Kanban reports",
+   "path": [
+    "Jira",
+    "Board",
+    "Kanban board",
+    "Reports"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}&view=reporting&chart=cumulativeFlowDiagram",
+   "desc": "Opens the reports for a Kanban board, such as the cumulative flow diagram and control chart. Anyone with board access can view it.",
+   "aliases": [
+    "kanban reports",
+    "kanban charts",
+    "kanban metrics",
+    "flow metrics"
+   ],
+   "tip": "Left board sidebar, chart icon, on a Kanban board.",
+   "verified": true
+  },
+  {
+   "id": "jira.project.summary",
+   "app": "jira",
+   "title": "Summary",
+   "path": [
+    "Jira",
+    "Project",
+    "Summary"
+   ],
+   "url": "/projects/{project}/summary",
+   "desc": "Project overview with the project lead, key, category and an activity feed. Any project member can view it.",
+   "aliases": [
+    "project overview",
+    "project home",
+    "project activity feed",
+    "whats going on in the project",
+    "project sumary"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.project.version",
+   "app": "jira",
+   "title": "Version page",
+   "path": [
+    "Jira",
+    "Project",
+    "Releases",
+    "Version name"
+   ],
+   "url": "/projects/{project}?selectedItem=com.atlassian.jira.jira-projects-plugin:release-page",
+   "tip": "Click a version name in the Releases list. The version page URL uses a numeric version id.",
+   "desc": "Shows one version with its release notes and release report tabs. Project members can view it; release actions are on the same page.",
+   "aliases": [
+    "version details",
+    "single release page",
+    "release page for a version",
+    "version tabs",
+    "relese details"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.project.version.releasenotes",
+   "app": "jira",
+   "title": "Release Notes",
+   "path": [
+    "Jira",
+    "Project",
+    "Releases",
+    "Version name",
+    "Release Notes"
+   ],
+   "url": "/projects/{project}?selectedItem=com.atlassian.jira.jira-projects-plugin:release-page",
+   "tip": "Open a version, then click Release Notes.",
+   "desc": "Generates release notes for a version from its issues. Project members can view and generate them.",
+   "aliases": [
+    "release notes",
+    "generate release notes",
+    "changelog for a version",
+    "relese notes",
+    "what shipped in a version"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.project.report.createdvsresolved",
+   "app": "jira",
+   "title": "Created vs. Resolved Issues Report",
+   "path": [
+    "Jira",
+    "Project",
+    "Reports",
+    "Created vs. Resolved Issues Report"
+   ],
+   "url": "/secure/ConfigureReport!default.jspa?projectOrFilterName={project}&reportKey=com.atlassian.jira.jira-core-reports-plugin:createdvsresolved-report",
+   "desc": "Charts how many issues were created and resolved over time in the project. Project members can run it.",
+   "aliases": [
+    "created vs resolved",
+    "issues opened vs closed",
+    "throughput chart",
+    "backlog growth report",
+    "created versus resolved"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.project.report.resolutiontime",
+   "app": "jira",
+   "title": "Resolution Time Report",
+   "path": [
+    "Jira",
+    "Project",
+    "Reports",
+    "Resolution Time Report"
+   ],
+   "url": "/secure/ConfigureReport!default.jspa?projectOrFilterName={project}&reportKey=com.atlassian.jira.jira-core-reports-plugin:resolutiontime-report",
+   "desc": "Shows how long issues take to resolve, as a distribution over time. Project members can run it.",
+   "aliases": [
+    "how long to resolve",
+    "resolution time",
+    "time to close tickets",
+    "resolve time chart",
+    "resoltion time"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.project.report.averageage",
+   "app": "jira",
+   "title": "Average Age Report",
+   "path": [
+    "Jira",
+    "Project",
+    "Reports",
+    "Average Age Report"
+   ],
+   "url": "/secure/ConfigureReport!default.jspa?projectOrFilterName={project}&reportKey=com.atlassian.jira.jira-core-reports-plugin:averageage-report",
+   "desc": "Shows the average age of unresolved issues in the project. Project members can run it.",
+   "aliases": [
+    "average age of open issues",
+    "how old are the tickets",
+    "issue age report",
+    "avg age",
+    "aging report"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.project.report.pie",
+   "app": "jira",
+   "title": "Pie Chart Report",
+   "path": [
+    "Jira",
+    "Project",
+    "Reports",
+    "Pie Chart Report"
+   ],
+   "url": "/secure/ConfigureReport!default.jspa?projectOrFilterName={project}&reportKey=com.atlassian.jira.jira-core-reports-plugin:pie-report",
+   "desc": "Shows the share of project issues by a field such as status or priority. Project members can run it.",
+   "aliases": [
+    "pie chart",
+    "breakdown of issues",
+    "issues by status pie",
+    "percent of issues by priority",
+    "pie chrt"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.project.report.recentlycreated",
+   "app": "jira",
+   "title": "Recently Created Issues Report",
+   "path": [
+    "Jira",
+    "Project",
+    "Reports",
+    "Recently Created Issues Report"
+   ],
+   "url": "/secure/ConfigureReport!default.jspa?projectOrFilterName={project}&reportKey=com.atlassian.jira.jira-core-reports-plugin:recentlycreated-report",
+   "desc": "Lists issues created in a recent period. Project members can run it.",
+   "aliases": [
+    "new issues this week",
+    "recently created tickets",
+    "what was created lately",
+    "newest issues",
+    "recnt created"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.project.report.timesince",
+   "app": "jira",
+   "title": "Time Since Issues Report",
+   "path": [
+    "Jira",
+    "Project",
+    "Reports",
+    "Time Since Issues Report"
+   ],
+   "url": "/secure/ConfigureReport!default.jspa?projectOrFilterName={project}&reportKey=com.atlassian.jira.jira-core-reports-plugin:timesince-report",
+   "desc": "Shows time elapsed since issues were created, updated or resolved. Project members can run it.",
+   "aliases": [
+    "time since last update",
+    "stale issues",
+    "how long since tickets changed",
+    "time since report",
+    "idle tickets"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.project.report.singlelevelgroupby",
+   "app": "jira",
+   "title": "Single Level Group By Report",
+   "path": [
+    "Jira",
+    "Project",
+    "Reports",
+    "Single Level Group By Report"
+   ],
+   "url": "/secure/ConfigureReport!default.jspa?projectOrFilterName={project}&reportKey=com.atlassian.jira.jira-core-reports-plugin:singlelevelgroupby",
+   "desc": "Counts project issues grouped by one field such as assignee or component. Project members can run it.",
+   "aliases": [
+    "group issues by",
+    "count by assignee",
+    "issues grouped by field",
+    "single level group",
+    "grouping report"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.project.report.timetracking",
+   "app": "jira",
+   "title": "Time Tracking Report",
+   "path": [
+    "Jira",
+    "Project",
+    "Reports",
+    "Time Tracking Report"
+   ],
+   "url": "/secure/ConfigureReport!default.jspa?projectOrFilterName={project}&reportKey=com.atlassian.jira.jira-core-reports-plugin:time-tracking",
+   "desc": "Summarises estimated and logged time on project issues. Project members can run it.",
+   "aliases": [
+    "time logged",
+    "estimates vs actuals",
+    "hours spent report",
+    "time tracking",
+    "worklog report"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.project.report.userworkload",
+   "app": "jira",
+   "title": "User Workload Report",
+   "path": [
+    "Jira",
+    "Project",
+    "Reports",
+    "User Workload Report"
+   ],
+   "url": "/secure/ConfigureReport!default.jspa?projectOrFilterName={project}&reportKey=com.atlassian.jira.jira-core-reports-plugin:developer-workload",
+   "desc": "Shows how much open work each assignee has in the project. Project members can run it.",
+   "aliases": [
+    "who has the most work",
+    "workload per person",
+    "assignee workload",
+    "user workload",
+    "who is overloaded"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.project.report.versionworkload",
+   "app": "jira",
+   "title": "Version Workload Report",
+   "path": [
+    "Jira",
+    "Project",
+    "Reports",
+    "Version Workload Report"
+   ],
+   "url": "/secure/ConfigureReport!default.jspa?projectOrFilterName={project}&reportKey=com.atlassian.jira.plugins.jira-software-plugin:version-workload-report",
+   "desc": "Shows the remaining estimated work for each version. Project members can run it.",
+   "aliases": [
+    "work left per release",
+    "version workload",
+    "remaining work for version",
+    "release workload",
+    "version wrkload"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.project.issues.switchfilter",
+   "app": "jira",
+   "title": "Switch filter",
+   "path": [
+    "Jira",
+    "Project",
+    "Issues",
+    "Switch filter"
+   ],
+   "url": "/projects/{project}/issues",
+   "tip": "On the Issues page, open the Switch filter menu. Options include My open issues, Reported by me, All issues, Open issues, Done issues, Viewed recently, Created recently, Resolved recently and Updated recently.",
+   "desc": "Switches the project issue list between preset filters such as open, done or recently updated issues.",
+   "aliases": [
+    "my open issues",
+    "recently updated issues",
+    "done issues in project",
+    "filter issues",
+    "saved filters dropdown"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.pc.issuetype",
+   "app": "jira",
+   "title": "Issue type",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Issue types",
+    "Issue type name"
+   ],
+   "url": "/plugins/servlet/project-config/{project}/issuetypes",
+   "tip": "Click an issue type name in the list. Its page URL uses a numeric id.",
+   "desc": "Shows one issue type and its issue type scheme settings for the project. Project administrators can view it.",
+   "aliases": [
+    "edit issue type",
+    "bug issue type settings",
+    "issue type config",
+    "issue types for project",
+    "isue type"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.pc.workflow",
+   "app": "jira",
+   "title": "Workflow",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Workflows",
+    "Workflow name"
+   ],
+   "url": "/plugins/servlet/project-config/{project}/workflows",
+   "tip": "Click a workflow name in the list to open its diagram view.",
+   "desc": "Shows the statuses and transitions of a workflow used by the project. Project administrators can view it.",
+   "aliases": [
+    "workflow diagram",
+    "status flow",
+    "transitions for issues",
+    "project workflow",
+    "wrokflow"
+   ],
+   "verified": true
+  },
+  {
+   "id": "jira.pc.automation.projectrules",
+   "app": "jira",
+   "title": "Project rules",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Automation",
+    "Project rules"
+   ],
+   "url": "/secure/AutomationProjectAdminAction!default.jspa?projectKey={project}",
+   "tip": "Open the Project rules tab on the Automation page.",
+   "desc": "Lists the automation rules that apply only to this project. Project administrators can view them.",
+   "aliases": [
+    "project automation rules",
+    "automation for this project",
+    "project rules",
+    "automatic actions",
+    "auto rules"
+   ],
+   "verified": true
   }
  ],
  "workflows": [

@@ -338,5 +338,750 @@
   "q": "upgrade bitbucket",
   "app": "bitbucket",
   "expect": []
+ },
+ {
+  "q": "how do i rename a kanban column",
+  "app": "jira",
+  "expect": [
+   "jira.board.columns"
+  ]
+ },
+ {
+  "q": "group my board by assignee",
+  "app": "jira",
+  "expect": [
+   "jira.board.swimlanes"
+  ]
+ },
+ {
+  "q": "make high priority cards red",
+  "app": "jira",
+  "expect": [
+   "jira.board.cardcolors"
+  ]
+ },
+ {
+  "q": "show fields on board cards",
+  "app": "jira",
+  "expect": [
+   "jira.board.cardlayout"
+  ]
+ },
+ {
+  "q": "turn on story points for the board",
+  "app": "jira",
+  "expect": [
+   "jira.board.estimation"
+  ]
+ },
+ {
+  "q": "exclude weekends from the burndown",
+  "app": "jira",
+  "expect": [
+   "jira.board.workingdays"
+  ]
+ },
+ {
+  "q": "add an only my issues button to the board",
+  "app": "jira",
+  "expect": [
+   "jira.board.quickfilters"
+  ]
+ },
+ {
+  "q": "change the filter behind my board",
+  "app": "jira",
+  "expect": [
+   "jira.board.filter"
+  ]
+ },
+ {
+  "q": "who changed my project settings",
+  "app": "jira",
+  "expect": [
+   "jira.pc.auditlog"
+  ]
+ },
+ {
+  "q": "my tickets are missing from search",
+  "app": "jira",
+  "expect": [
+   "jira.pc.reindex"
+  ]
+ },
+ {
+  "q": "link jira project to a confluence space",
+  "app": "jira",
+  "expect": [
+   "jira.pc.links"
+  ]
+ },
+ {
+  "q": "list all tickets in this project",
+  "app": "jira",
+  "expect": [
+   "jira.project.issues"
+  ]
+ },
+ {
+  "q": "where do i make a new dash",
+  "app": "jira",
+  "expect": [
+   "jira.dashboards.manage"
+  ]
+ },
+ {
+  "q": "share my dashboard with the team",
+  "app": "jira",
+  "expect": [
+   "jira.dashboards.manage"
+  ]
+ },
+ {
+  "q": "main page after i log in",
+  "app": "jira",
+  "expect": [
+   "jira.dashboard"
+  ]
+ },
+ {
+  "q": "find issues with a query language",
+  "app": "jira",
+  "expect": [
+   "jira.search"
+  ]
+ },
+ {
+  "q": "stuff i opened myself",
+  "app": "jira",
+  "expect": [
+   "jira.search.reported"
+  ]
+ },
+ {
+  "q": "all open stuff on the project",
+  "app": "jira",
+  "expect": [
+   "jira.search.project"
+  ]
+ },
+ {
+  "q": "my saved queries page",
+  "app": "jira",
+  "expect": [
+   "jira.filters"
+  ]
+ },
+ {
+  "q": "email myself a report every morning",
+  "app": "jira",
+  "expect": [
+   "jira.filters"
+  ]
+ },
+ {
+  "q": "make a new ticket for the team",
+  "app": "jira",
+  "expect": [
+   "jira.create"
+  ]
+ },
+ {
+  "q": "open a new issue form",
+  "app": "jira",
+  "expect": [
+   "jira.create"
+  ]
+ },
+ {
+  "q": "scrum and kanban boards list",
+  "app": "jira",
+  "expect": [
+   "jira.boards"
+  ]
+ },
+ {
+  "q": "set up a new board",
+  "app": "jira",
+  "expect": [
+   "jira.boards"
+  ]
+ },
+ {
+  "q": "change my timezone in jira",
+  "app": "jira",
+  "expect": [
+   "jira.profile"
+  ]
+ },
+ {
+  "q": "token so my script can call jira",
+  "app": "jira",
+  "expect": [
+   "jira.pat"
+  ]
+ },
+ {
+  "q": "project page with board and backlog",
+  "app": "jira",
+  "expect": [
+   "jira.project"
+  ]
+ },
+ {
+  "q": "when is the next version going out",
+  "app": "jira",
+  "expect": [
+   "jira.project.releases"
+  ]
+ },
+ {
+  "q": "who owns the frontend bits",
+  "app": "jira",
+  "expect": [
+   "jira.project.components"
+  ]
+ },
+ {
+  "q": "sprint velocity chart",
+  "app": "jira",
+  "expect": [
+   "jira.project.reports"
+  ]
+ },
+ {
+  "q": "current sprint view",
+  "app": "jira",
+  "expect": [
+   "jira.board"
+  ]
+ },
+ {
+  "q": "board admin settings",
+  "app": "jira",
+  "expect": [
+   "jira.board.config"
+  ]
+ },
+ {
+  "q": "project settings overview",
+  "app": "jira",
+  "expect": [
+   "jira.pc.summary"
+  ]
+ },
+ {
+  "q": "rename the project key",
+  "app": "jira",
+  "expect": [
+   "jira.pc.details"
+  ]
+ },
+ {
+  "q": "remove someone from the team on this project",
+  "app": "jira",
+  "expect": [
+   "jira.pc.roles"
+  ]
+ },
+ {
+  "q": "who is allowed to delete tickets",
+  "app": "jira",
+  "expect": [
+   "jira.pc.permissions"
+  ]
+ },
+ {
+  "q": "contractors cant see one bug",
+  "app": "jira",
+  "expect": [
+   "jira.pc.issuesecurity"
+  ]
+ },
+ {
+  "q": "emails for the project go to wrong people",
+  "app": "jira",
+  "expect": [
+   "jira.pc.notifications"
+  ]
+ },
+ {
+  "q": "statuses and transitions editor",
+  "app": "jira",
+  "expect": [
+   "jira.pc.workflows"
+  ]
+ },
+ {
+  "q": "which fields show on the create form",
+  "app": "jira",
+  "expect": [
+   "jira.pc.screens"
+  ]
+ },
+ {
+  "q": "field is hidden everywhere",
+  "app": "jira",
+  "expect": [
+   "jira.pc.fields"
+  ]
+ },
+ {
+  "q": "which issue types can we use",
+  "app": "jira",
+  "expect": [
+   "jira.pc.issuetypes"
+  ]
+ },
+ {
+  "q": "change the priority names",
+  "app": "jira",
+  "expect": [
+   "jira.pc.priorities"
+  ]
+ },
+ {
+  "q": "archive an old version",
+  "app": "jira",
+  "expect": [
+   "jira.pc.versions"
+  ]
+ },
+ {
+  "q": "default assignee for component",
+  "app": "jira",
+  "expect": [
+   "jira.pc.components"
+  ]
+ },
+ {
+  "q": "feedback form on our website",
+  "app": "jira",
+  "expect": [
+   "jira.pc.collectors"
+  ]
+ },
+ {
+  "q": "connect bitbucket commits to tickets",
+  "app": "jira",
+  "expect": [
+   "jira.pc.devtools"
+  ]
+ },
+ {
+  "q": "auto move tickets when something happens",
+  "app": "jira",
+  "expect": [
+   "jira.pc.automation"
+  ]
+ },
+ {
+  "q": "set up the outgoing mail server",
+  "app": "jira",
+  "expect": []
+ },
+ {
+  "q": "add a custom field for every project",
+  "app": "jira",
+  "expect": []
+ },
+ {
+  "q": "upgrade jira to the newest version",
+  "app": "jira",
+  "expect": []
+ },
+ {
+  "q": "make a pivot table in excel",
+  "app": "jira",
+  "expect": []
+ },
+ {
+  "q": "how do i move a ticket to another project",
+  "app": "jira",
+  "expect": [
+   "jira.issue.move"
+  ]
+ },
+ {
+  "q": "log hours on a ticket",
+  "app": "jira",
+  "expect": [
+   "jira.issue.logwork"
+  ]
+ },
+ {
+  "q": "make a sub task under this issue",
+  "app": "jira",
+  "expect": [
+   "jira.issue.subtask"
+  ]
+ },
+ {
+  "q": "link two tickets together",
+  "app": "jira",
+  "expect": [
+   "jira.issue.link"
+  ]
+ },
+ {
+  "q": "watch a ticket so i get updates",
+  "app": "jira",
+  "expect": [
+   "jira.issue.watch"
+  ]
+ },
+ {
+  "q": "vote for an issue",
+  "app": "jira",
+  "expect": [
+   "jira.issue.vote"
+  ]
+ },
+ {
+  "q": "attach a screenshot to a ticket",
+  "app": "jira",
+  "expect": [
+   "jira.issue.attach"
+  ]
+ },
+ {
+  "q": "email a ticket to a colleague",
+  "app": "jira",
+  "expect": [
+   "jira.issue.share"
+  ]
+ },
+ {
+  "q": "change the status of a ticket",
+  "app": "jira",
+  "expect": [
+   "jira.issue.transition"
+  ]
+ },
+ {
+  "q": "assign this ticket to me",
+  "app": "jira",
+  "expect": [
+   "jira.issue.assign"
+  ]
+ },
+ {
+  "q": "save my search so I can reuse it",
+  "app": "jira",
+  "expect": [
+   "jira.search.save"
+  ]
+ },
+ {
+  "q": "export search results to excel",
+  "app": "jira",
+  "expect": [
+   "jira.search.export"
+  ]
+ },
+ {
+  "q": "bulk edit many issues at once",
+  "app": "jira",
+  "expect": [
+   "jira.search.bulk"
+  ]
+ },
+ {
+  "q": "write a jql query",
+  "app": "jira",
+  "expect": [
+   "jira.search.jql"
+  ]
+ },
+ {
+  "q": "import tickets from a csv file",
+  "app": "jira",
+  "expect": [
+   "jira.search.import"
+  ]
+ },
+ {
+  "q": "find an archived issue",
+  "app": "jira",
+  "expect": [
+   "jira.search.archived"
+  ]
+ },
+ {
+  "q": "list of keyboard shortcuts",
+  "app": "jira",
+  "expect": [
+   "jira.misc.shortcuts"
+  ]
+ },
+ {
+  "q": "switch to dark mode",
+  "app": "jira",
+  "expect": [
+   "jira.misc.theme"
+  ]
+ },
+ {
+  "q": "create a new dashboard",
+  "app": "jira",
+  "expect": [
+   "jira.dash.create"
+  ]
+ },
+ {
+  "q": "put a dashboard on a wallboard screen",
+  "app": "jira",
+  "expect": [
+   "jira.dash.tools"
+  ]
+ },
+ {
+  "q": "show me the burnup chart for my sprint",
+  "app": "jira",
+  "expect": [
+   "jira.report.burnup"
+  ]
+ },
+ {
+  "q": "where do I see the burndown for this sprint",
+  "app": "jira",
+  "expect": [
+   "jira.report.burndown"
+  ]
+ },
+ {
+  "q": "sprint report with what got done and what carried over",
+  "app": "jira",
+  "expect": [
+   "jira.report.sprint"
+  ]
+ },
+ {
+  "q": "how many points is my team finishing per sprint",
+  "app": "jira",
+  "expect": [
+   "jira.report.velocity"
+  ]
+ },
+ {
+  "q": "cycle time chart for our issues",
+  "app": "jira",
+  "expect": [
+   "jira.report.control"
+  ]
+ },
+ {
+  "q": "find the bottleneck in our workflow columns",
+  "app": "jira",
+  "expect": [
+   "jira.report.cfd"
+  ]
+ },
+ {
+  "q": "how close is the release, show the release chart",
+  "app": "jira",
+  "expect": [
+   "jira.report.releaseburndown"
+  ]
+ },
+ {
+  "q": "progress of my epics on the board",
+  "app": "jira",
+  "expect": [
+   "jira.report.epic"
+  ]
+ },
+ {
+  "q": "I want to set up a new board",
+  "app": "jira",
+  "expect": [
+   "jira.board.create"
+  ]
+ },
+ {
+  "q": "switch the board to another sprint",
+  "app": "jira",
+  "expect": [
+   "jira.sprint.switch"
+  ]
+ },
+ {
+  "q": "where is the backlog for my team",
+  "app": "jira",
+  "expect": [
+   "jira.board.backlog"
+  ]
+ },
+ {
+  "q": "list all the advanced roadmaps plans",
+  "app": "jira",
+  "expect": [
+   "jira.plans.view"
+  ]
+ },
+ {
+  "q": "start a new roadmap program",
+  "app": "jira",
+  "expect": [
+   "jira.plans.create"
+  ]
+ },
+ {
+  "q": "add people to shared teams for planning",
+  "app": "jira",
+  "expect": [
+   "jira.plans.sharedteams"
+  ]
+ },
+ {
+  "q": "browse all the projects we have",
+  "app": "jira",
+  "expect": [
+   "jira.projects"
+  ]
+ },
+ {
+  "q": "set up a global Jira system backup schedule",
+  "app": "jira",
+  "expect": []
+ },
+ {
+  "q": "change which columns show on the board",
+  "app": "jira",
+  "expect": [
+   "jira.board.columns"
+  ]
+ },
+ {
+  "q": "how do I see the workload for each person",
+  "app": "jira",
+  "expect": [
+   "jira.project.report.userworkload"
+  ]
+ },
+ {
+  "q": "show me how long issues take to close",
+  "app": "jira",
+  "expect": [
+   "jira.project.report.resolutiontime"
+  ]
+ },
+ {
+  "q": "average age of open tickets",
+  "app": "jira",
+  "expect": [
+   "jira.project.report.averageage"
+  ]
+ },
+ {
+  "q": "chart of issues created versus resolved",
+  "app": "jira",
+  "expect": [
+   "jira.project.report.createdvsresolved"
+  ]
+ },
+ {
+  "q": "make release notes for a version",
+  "app": "jira",
+  "expect": [
+   "jira.project.version.releasenotes"
+  ]
+ },
+ {
+  "q": "how much work is left in a release",
+  "app": "jira",
+  "expect": [
+   "jira.project.report.versionworkload"
+  ]
+ },
+ {
+  "q": "where do I see the project releases",
+  "app": "jira",
+  "expect": [
+   "jira.project.releases"
+  ]
+ },
+ {
+  "q": "what components does the project have",
+  "app": "jira",
+  "expect": [
+   "jira.project.components"
+  ]
+ },
+ {
+  "q": "pie chart of issues by status",
+  "app": "jira",
+  "expect": [
+   "jira.project.report.pie"
+  ]
+ },
+ {
+  "q": "which issues were created this week",
+  "app": "jira",
+  "expect": [
+   "jira.project.report.recentlycreated"
+  ]
+ },
+ {
+  "q": "time logged on issues in the project",
+  "app": "jira",
+  "expect": [
+   "jira.project.report.timetracking"
+  ]
+ },
+ {
+  "q": "cumulative flow diagram for the board",
+  "app": "jira",
+  "expect": [
+   "jira.report.cfd"
+  ]
+ },
+ {
+  "q": "change who can see issues with a security level",
+  "app": "jira",
+  "expect": [
+   "jira.pc.issuesecurity"
+  ]
+ },
+ {
+  "q": "where is the workflow of this project",
+  "app": "jira",
+  "expect": [
+   "jira.pc.workflow",
+   "jira.pc.workflows"
+  ]
+ },
+ {
+  "q": "set up notification emails for the project",
+  "app": "jira",
+  "expect": [
+   "jira.pc.notifications"
+  ]
+ },
+ {
+  "q": "add a user to a role in the project",
+  "app": "jira",
+  "expect": [
+   "jira.pc.roles"
+  ]
+ },
+ {
+  "q": "reindex the project search",
+  "app": "jira",
+  "expect": [
+   "jira.pc.reindex"
+  ]
+ },
+ {
+  "q": "what issue types are used in this project",
+  "app": "jira",
+  "expect": [
+   "jira.pc.issuetypes"
+  ]
+ },
+ {
+  "q": "install a new Jira plugin from the marketplace",
+  "app": "jira",
+  "expect": []
  }
 ]

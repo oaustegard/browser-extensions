@@ -1,0 +1,578 @@
+{
+ "verified": [
+  "jira.boards",
+  "jira.board",
+  "jira.projects"
+ ],
+ "fix": {},
+ "add": [
+  {
+   "id": "jira.board.backlog",
+   "app": "jira",
+   "title": "Backlog",
+   "path": [
+    "Jira",
+    "Board",
+    "Backlog"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}",
+   "desc": "Lists unscheduled issues and sprints for a Scrum board so team members can plan the next sprint. Anyone with board access can open it.",
+   "aliases": [
+    "backlog",
+    "scrum backlog",
+    "plan my sprint",
+    "unscheduled work",
+    "backlg"
+   ],
+   "tip": "Left board sidebar, Backlog icon."
+  },
+  {
+   "id": "jira.board.reports",
+   "app": "jira",
+   "title": "Reports",
+   "path": [
+    "Jira",
+    "Board",
+    "Reports"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}&view=reporting&chart=burnupChart",
+   "desc": "Opens the board reports view, with charts for sprint progress, velocity and flow. Anyone with board access can open it.",
+   "aliases": [
+    "board reports",
+    "charts",
+    "metrics",
+    "reportz",
+    "team stats"
+   ],
+   "tip": "Left board sidebar, chart icon."
+  },
+  {
+   "id": "jira.report.burnup",
+   "app": "jira",
+   "title": "Burnup Chart",
+   "path": [
+    "Jira",
+    "Board",
+    "Reports",
+    "Burnup Chart"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}&view=reporting&chart=burnupChart",
+   "desc": "Compares completed work with total sprint scope to show scope creep. Anyone with board access can view it.",
+   "aliases": [
+    "burnup",
+    "burn up chart",
+    "scope creep chart",
+    "completed vs scope"
+   ]
+  },
+  {
+   "id": "jira.report.burndown",
+   "app": "jira",
+   "title": "Burndown Chart",
+   "path": [
+    "Jira",
+    "Board",
+    "Reports",
+    "Burndown Chart"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}&view=reporting&chart=burndownChart",
+   "desc": "Shows remaining work in the sprint over time against the ideal line. Anyone with board access can view it.",
+   "aliases": [
+    "burndown",
+    "burn down",
+    "sprint burndown",
+    "remaining work chart"
+   ]
+  },
+  {
+   "id": "jira.report.sprint",
+   "app": "jira",
+   "title": "Sprint Report",
+   "path": [
+    "Jira",
+    "Board",
+    "Reports",
+    "Sprint Report"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}&view=reporting&chart=sprintRetrospective",
+   "desc": "Summarises what a sprint completed, added and left unfinished. Anyone with board access can view it.",
+   "aliases": [
+    "sprint report",
+    "sprint summary",
+    "what got done",
+    "carried over",
+    "retro report"
+   ]
+  },
+  {
+   "id": "jira.report.velocity",
+   "app": "jira",
+   "title": "Velocity Chart",
+   "path": [
+    "Jira",
+    "Board",
+    "Reports",
+    "Velocity Chart"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}&view=reporting&chart=velocityChart",
+   "desc": "Compares committed and completed work across recent sprints to estimate team capacity. Anyone with board access can view it.",
+   "aliases": [
+    "velocity",
+    "team velocity",
+    "sprint velocity",
+    "how much can we do per sprint",
+    "throughput"
+   ]
+  },
+  {
+   "id": "jira.report.control",
+   "app": "jira",
+   "title": "Control Chart",
+   "path": [
+    "Jira",
+    "Board",
+    "Reports",
+    "Control Chart"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}&view=reporting&chart=controlChart",
+   "desc": "Shows cycle time for finished issues to spot outliers and trends. Anyone with board access can view it.",
+   "aliases": [
+    "control chart",
+    "cycle time",
+    "lead time chart",
+    "how long issues take"
+   ]
+  },
+  {
+   "id": "jira.report.cfd",
+   "app": "jira",
+   "title": "Cumulative Flow Diagram",
+   "path": [
+    "Jira",
+    "Board",
+    "Reports",
+    "Cumulative Flow Diagram"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}&view=reporting&chart=cumulativeFlowDiagram",
+   "desc": "Shows how issues move through board columns over time to reveal bottlenecks. Anyone with board access can view it.",
+   "aliases": [
+    "cfd",
+    "cumulative flow",
+    "flow diagram",
+    "bottleneck chart",
+    "work in progress over time"
+   ]
+  },
+  {
+   "id": "jira.report.epic",
+   "app": "jira",
+   "title": "Epic Report",
+   "path": [
+    "Jira",
+    "Board",
+    "Reports",
+    "Epic Report"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}&view=reporting&chart=epicReport",
+   "desc": "Shows progress of epics on the board, counting completed and open issues. Anyone with board access can view it.",
+   "aliases": [
+    "epic report",
+    "epic progress",
+    "epic status",
+    "how far along is the epic"
+   ]
+  },
+  {
+   "id": "jira.report.epicburndown",
+   "app": "jira",
+   "title": "Epic Burndown",
+   "path": [
+    "Jira",
+    "Board",
+    "Reports",
+    "Epic Burndown"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}&view=reporting&chart=epicBurndown",
+   "desc": "Shows remaining story points in one epic over time. Anyone with board access can view it.",
+   "aliases": [
+    "epic burndown",
+    "epic burn down",
+    "epic remaining points"
+   ]
+  },
+  {
+   "id": "jira.report.version",
+   "app": "jira",
+   "title": "Version Report",
+   "path": [
+    "Jira",
+    "Board",
+    "Reports",
+    "Version Report"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}&view=reporting&chart=versionReport",
+   "desc": "Shows progress of issues assigned to one fix version. Anyone with board access can view it.",
+   "aliases": [
+    "version report",
+    "fix version progress",
+    "release progress",
+    "version status"
+   ]
+  },
+  {
+   "id": "jira.report.releaseburndown",
+   "app": "jira",
+   "title": "Release Burndown",
+   "path": [
+    "Jira",
+    "Board",
+    "Reports",
+    "Release Burndown"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}&view=reporting&chart=releaseBurndown",
+   "desc": "Shows remaining work toward a release version over time. Anyone with board access can view it.",
+   "aliases": [
+    "release burndown",
+    "release burn down",
+    "release forecast chart",
+    "how close is the release"
+   ]
+  },
+  {
+   "id": "jira.board.create",
+   "app": "jira",
+   "title": "Create board",
+   "path": [
+    "Jira",
+    "Boards",
+    "Create board"
+   ],
+   "url": "/secure/ManageRapidViews.jspa",
+   "desc": "Starts creating a new Scrum or Kanban board from a project or a saved filter. Users with permission to create boards can use it.",
+   "aliases": [
+    "create board",
+    "new board",
+    "make a board",
+    "add a board",
+    "start a kanban board"
+   ],
+   "tip": "Boards page, Create board button at the top right; Board menu also has Create board."
+  },
+  {
+   "id": "jira.sprint.switch",
+   "app": "jira",
+   "title": "Switch sprint",
+   "path": [
+    "Jira",
+    "Board",
+    "Switch sprint"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}",
+   "desc": "Changes which sprint the board view shows, including All sprints. Anyone with board access can use it.",
+   "aliases": [
+    "switch sprint",
+    "change sprint",
+    "view another sprint",
+    "all sprints view",
+    "which sprint am I looking at"
+   ],
+   "tip": "Board header, Switch sprint dropdown next to the board name."
+  },
+  {
+   "id": "jira.boards.all",
+   "app": "jira",
+   "title": "All boards",
+   "path": [
+    "Jira",
+    "Boards",
+    "View all boards",
+    "All boards"
+   ],
+   "url": "/secure/ManageRapidViews.jspa",
+   "desc": "Lists every board the user can see, with type, owner and saved filter. Anyone can open it.",
+   "aliases": [
+    "all boards",
+    "list of boards",
+    "find a board",
+    "browse boards"
+   ],
+   "tip": "Boards page, All boards tab on the left."
+  },
+  {
+   "id": "jira.boards.recent",
+   "app": "jira",
+   "title": "Recently visited boards",
+   "path": [
+    "Jira",
+    "Boards",
+    "View all boards",
+    "Recently visited boards"
+   ],
+   "url": "/secure/ManageRapidViews.jspa",
+   "desc": "Lists boards the user opened recently. Anyone can open it.",
+   "aliases": [
+    "recent boards",
+    "recently visited boards",
+    "boards i opened lately",
+    "my last boards"
+   ],
+   "tip": "Boards page, Recently visited boards tab on the left."
+  },
+  {
+   "id": "jira.plans.view",
+   "app": "jira",
+   "title": "View plans",
+   "path": [
+    "Jira",
+    "Plans",
+    "View plans"
+   ],
+   "url": "/secure/PortfolioPortfolioManage.jspa",
+   "desc": "Lists Advanced Roadmaps plans and programs the user can see, grouped by program. Plan owners and admins manage them here.",
+   "aliases": [
+    "view plans",
+    "all plans",
+    "roadmap plans",
+    "advanced roadmaps",
+    "manage plans"
+   ]
+  },
+  {
+   "id": "jira.plans.create",
+   "app": "jira",
+   "title": "Create plan or program",
+   "path": [
+    "Jira",
+    "Plans",
+    "View plans",
+    "Create plan or program"
+   ],
+   "url": "/secure/PortfolioPortfolioManage.jspa",
+   "desc": "Starts a new Advanced Roadmaps plan or program. Do not submit the form when only looking. Users with plan permission can use it.",
+   "aliases": [
+    "create plan",
+    "new plan",
+    "new program",
+    "make a roadmap",
+    "start a plan"
+   ],
+   "tip": "View plans page, Create plan or program button at the top right."
+  },
+  {
+   "id": "jira.plans.sharedteams",
+   "app": "jira",
+   "title": "Manage Shared Teams",
+   "path": [
+    "Jira",
+    "Plans",
+    "Manage Shared Teams"
+   ],
+   "url": "/secure/PortfolioPortfolioManage.jspa",
+   "desc": "Manages teams shared across Advanced Roadmaps plans. Plan administrators use it.",
+   "aliases": [
+    "shared teams",
+    "manage teams",
+    "teams for plans",
+    "team list for roadmap"
+   ],
+   "tip": "Plans menu in the top bar, Manage Shared Teams."
+  },
+  {
+   "id": "jira.board.kanban",
+   "app": "jira",
+   "title": "Kanban board",
+   "path": [
+    "Jira",
+    "Board",
+    "Kanban board"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}",
+   "desc": "Shows a Kanban board with columns, swimlanes and quick filters for continuous flow work. Anyone with board access can use it.",
+   "aliases": [
+    "kanban board",
+    "kanban",
+    "flow board",
+    "continuous board"
+   ],
+   "tip": "Use the board id of a Kanban board from All boards."
+  },
+  {
+   "id": "jira.board.kanbanreports",
+   "app": "jira",
+   "title": "Kanban reports",
+   "path": [
+    "Jira",
+    "Board",
+    "Kanban board",
+    "Reports"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}&view=reporting&chart=cumulativeFlowDiagram",
+   "desc": "Opens the reports for a Kanban board, such as the cumulative flow diagram and control chart. Anyone with board access can view it.",
+   "aliases": [
+    "kanban reports",
+    "kanban charts",
+    "kanban metrics",
+    "flow metrics"
+   ],
+   "tip": "Left board sidebar, chart icon, on a Kanban board."
+  }
+ ],
+ "remove": {},
+ "workflows_add": [],
+ "eval_add": [
+  {
+   "q": "show me the burnup chart for my sprint",
+   "app": "jira",
+   "expect": [
+    "jira.report.burnup"
+   ]
+  },
+  {
+   "q": "where do I see the burndown for this sprint",
+   "app": "jira",
+   "expect": [
+    "jira.report.burndown"
+   ]
+  },
+  {
+   "q": "sprint report with what got done and what carried over",
+   "app": "jira",
+   "expect": [
+    "jira.report.sprint"
+   ]
+  },
+  {
+   "q": "how many points is my team finishing per sprint",
+   "app": "jira",
+   "expect": [
+    "jira.report.velocity"
+   ]
+  },
+  {
+   "q": "cycle time chart for our issues",
+   "app": "jira",
+   "expect": [
+    "jira.report.control"
+   ]
+  },
+  {
+   "q": "find the bottleneck in our workflow columns",
+   "app": "jira",
+   "expect": [
+    "jira.report.cfd"
+   ]
+  },
+  {
+   "q": "how close is the release, show the release chart",
+   "app": "jira",
+   "expect": [
+    "jira.report.releaseburndown"
+   ]
+  },
+  {
+   "q": "progress of my epics on the board",
+   "app": "jira",
+   "expect": [
+    "jira.report.epic"
+   ]
+  },
+  {
+   "q": "make a copy of my scrum board",
+   "app": "jira",
+   "expect": []
+  },
+  {
+   "q": "I want to set up a new board",
+   "app": "jira",
+   "expect": [
+    "jira.board.create"
+   ]
+  },
+  {
+   "q": "print the cards off the board",
+   "app": "jira",
+   "expect": []
+  },
+  {
+   "q": "get rid of the epic names on the cards",
+   "app": "jira",
+   "expect": []
+  },
+  {
+   "q": "switch the board to another sprint",
+   "app": "jira",
+   "expect": [
+    "jira.sprint.switch"
+   ]
+  },
+  {
+   "q": "where is the backlog for my team",
+   "app": "jira",
+   "expect": [
+    "jira.board.backlog"
+   ]
+  },
+  {
+   "q": "list all the advanced roadmaps plans",
+   "app": "jira",
+   "expect": [
+    "jira.plans.view"
+   ]
+  },
+  {
+   "q": "start a new roadmap program",
+   "app": "jira",
+   "expect": [
+    "jira.plans.create"
+   ]
+  },
+  {
+   "q": "add people to shared teams for planning",
+   "app": "jira",
+   "expect": [
+    "jira.plans.sharedteams"
+   ]
+  },
+  {
+   "q": "browse all the projects we have",
+   "app": "jira",
+   "expect": [
+    "jira.projects"
+   ]
+  },
+  {
+   "q": "set up a global Jira system backup schedule",
+   "app": "jira",
+   "expect": []
+  },
+  {
+   "q": "change which columns show on the board",
+   "app": "jira",
+   "expect": [
+    "jira.board.columns"
+   ]
+  }
+ ],
+ "notes": {
+  "meta_tags": {
+   "jira issue": [],
+   "jira board": [],
+   "confluence page": [],
+   "bitbucket repo": []
+  },
+  "sysadmin_only": [],
+  "apps_seen": [
+   "Xray (Document Generator entry in the Board menu)",
+   "Xporter (top navigation)"
+  ],
+  "open_questions": [
+   "Scrum backlog URL, Create sprint, sprint \u2022\u2022\u2022 menu and board Quick filters not verified; Backlog node uses the board URL plus a tip.",
+   "Project creation (Create project on Browse projects) not checked; not added.",
+   "Plan views (Timeline, Scope, Releases, Dependencies, Calendar) and plan settings need a numeric plan id; not added.",
+   "Meta tags not inspected in this slice."
+  ]
+ },
+ "verified_on": {
+  "jira": "11.3.12"
+ }
+}

@@ -1,0 +1,962 @@
+{
+ "verified_on": {
+  "jira": "11.3"
+ },
+ "verified": [
+  "jira.search",
+  "jira.search.mine",
+  "jira.search.reported",
+  "jira.search.project",
+  "jira.filters",
+  "jira.create",
+  "jira.dashboard",
+  "jira.dashboards.manage"
+ ],
+ "fix": {},
+ "add": [
+  {
+   "id": "jira.issue.edit",
+   "app": "jira",
+   "title": "Edit issue",
+   "path": [
+    "Jira",
+    "Issue",
+    "Edit"
+   ],
+   "url": "/issues/",
+   "desc": "Changes the fields of an issue such as summary, description and priority. Anyone with edit permission on the issue can use it.",
+   "aliases": [
+    "change ticket fields",
+    "edit issue",
+    "update ticket details",
+    "chnage a ticket"
+   ],
+   "tip": "Open an issue, then click Edit in the action bar."
+  },
+  {
+   "id": "jira.issue.comment",
+   "app": "jira",
+   "title": "Add comment",
+   "path": [
+    "Jira",
+    "Issue",
+    "Add comment"
+   ],
+   "url": "/issues/",
+   "desc": "Adds a comment to an issue for the people watching it. Anyone with comment permission can use it.",
+   "aliases": [
+    "reply to ticket",
+    "comment on issue",
+    "leave a note on a ticket",
+    "post update to issue"
+   ],
+   "tip": "Open an issue, then click Add comment."
+  },
+  {
+   "id": "jira.issue.assign",
+   "app": "jira",
+   "title": "Assign issue",
+   "path": [
+    "Jira",
+    "Issue",
+    "Assign"
+   ],
+   "url": "/issues/",
+   "desc": "Sets the assignee of an issue, including assigning it to yourself. Anyone with assign permission can use it.",
+   "aliases": [
+    "give ticket to someone",
+    "assign issue to me",
+    "change assignee",
+    "asign ticket"
+   ],
+   "tip": "Open an issue, then click Assign."
+  },
+  {
+   "id": "jira.issue.transition",
+   "app": "jira",
+   "title": "Issue status (workflow transition)",
+   "path": [
+    "Jira",
+    "Issue",
+    "Status menu"
+   ],
+   "url": "/issues/",
+   "desc": "Moves an issue to the next workflow status, for example from Open to Done. The options depend on the workflow and the user's permissions.",
+   "aliases": [
+    "change status of ticket",
+    "transition issue",
+    "move ticket to done",
+    "close a ticket"
+   ],
+   "tip": "Open an issue, then click the status button at the top of the action bar."
+  },
+  {
+   "id": "jira.issue.more",
+   "app": "jira",
+   "title": "More menu",
+   "path": [
+    "Jira",
+    "Issue",
+    "More"
+   ],
+   "url": "/issues/",
+   "desc": "Lists the less common actions for an issue, such as Move, Link, Labels, Watch, Log work and Delete. Available to anyone who can view the issue; each item depends on permissions.",
+   "aliases": [
+    "more options on ticket",
+    "three dots on issue",
+    "ellipsis menu",
+    "extra actions for issue"
+   ],
+   "tip": "Open an issue, then click More."
+  },
+  {
+   "id": "jira.issue.move",
+   "app": "jira",
+   "title": "Move issue",
+   "path": [
+    "Jira",
+    "Issue",
+    "More",
+    "Move"
+   ],
+   "url": "/issues/",
+   "desc": "Moves an issue to another project or issue type. Needs move permission in both projects.",
+   "aliases": [
+    "move ticket to another project",
+    "change issue project",
+    "relocate issue",
+    "transfer ticket to other team"
+   ],
+   "tip": "Open an issue, then More, then Move."
+  },
+  {
+   "id": "jira.issue.watch",
+   "app": "jira",
+   "title": "Watch issue",
+   "path": [
+    "Jira",
+    "Issue",
+    "More",
+    "Watch issue"
+   ],
+   "url": "/issues/",
+   "desc": "Adds you to the watchers of an issue so you get notified about its changes. Any user who can view the issue can watch it.",
+   "aliases": [
+    "follow ticket",
+    "get notified about ticket",
+    "subscribe to issue updates",
+    "stop watching issue"
+   ],
+   "tip": "Open an issue, then More, then Watch issue."
+  },
+  {
+   "id": "jira.issue.vote",
+   "app": "jira",
+   "title": "Vote for issue",
+   "path": [
+    "Jira",
+    "Issue",
+    "More",
+    "Add vote"
+   ],
+   "url": "/issues/",
+   "desc": "Records your vote for an issue to show that you need it. Voters and Watchers are listed in the same menu.",
+   "aliases": [
+    "vote for ticket",
+    "upvote issue",
+    "see who voted",
+    "show I need this"
+   ],
+   "tip": "Open an issue, then More, then Add vote. Voters lists who voted."
+  },
+  {
+   "id": "jira.issue.logwork",
+   "app": "jira",
+   "title": "Log work",
+   "path": [
+    "Jira",
+    "Issue",
+    "More",
+    "Log work"
+   ],
+   "url": "/issues/",
+   "desc": "Records time spent on an issue as a worklog entry. Anyone with work-logging permission can use it.",
+   "aliases": [
+    "log time on ticket",
+    "add worklog",
+    "track hours on issue",
+    "record time spent"
+   ],
+   "tip": "Open an issue, then More, then Log work."
+  },
+  {
+   "id": "jira.issue.subtask",
+   "app": "jira",
+   "title": "Create sub-task",
+   "path": [
+    "Jira",
+    "Issue",
+    "More",
+    "Create sub-task"
+   ],
+   "url": "/issues/",
+   "desc": "Creates a sub-task under an issue. The issue type must allow sub-tasks.",
+   "aliases": [
+    "add subtask",
+    "child issue",
+    "break ticket down",
+    "new sub task"
+   ],
+   "tip": "Open an issue, then More, then Create sub-task."
+  },
+  {
+   "id": "jira.issue.linkedcreate",
+   "app": "jira",
+   "title": "Create linked issue",
+   "path": [
+    "Jira",
+    "Issue",
+    "More",
+    "Create linked issue"
+   ],
+   "url": "/issues/",
+   "desc": "Creates a new issue and links it to the current one. Needs permission to create issues.",
+   "aliases": [
+    "create related issue",
+    "new linked ticket",
+    "make a follow up ticket",
+    "spin off a new issue"
+   ],
+   "tip": "Open an issue, then More, then Create linked issue."
+  },
+  {
+   "id": "jira.issue.link",
+   "app": "jira",
+   "title": "Link issue",
+   "path": [
+    "Jira",
+    "Issue",
+    "More",
+    "Link"
+   ],
+   "url": "/issues/",
+   "desc": "Links the current issue to another issue with a chosen link type, such as blocks or relates to. Needs link permission.",
+   "aliases": [
+    "link two tickets",
+    "relate issues",
+    "add issue link",
+    "blocks relationship"
+   ],
+   "tip": "Open an issue, then More, then Link."
+  },
+  {
+   "id": "jira.issue.labels",
+   "app": "jira",
+   "title": "Labels",
+   "path": [
+    "Jira",
+    "Issue",
+    "More",
+    "Labels"
+   ],
+   "url": "/issues/",
+   "desc": "Adds or removes free-text labels on an issue. Labels are shared across all issues.",
+   "aliases": [
+    "tag issue",
+    "add label to ticket",
+    "tags on issue",
+    "mark ticket with keyword"
+   ],
+   "tip": "Open an issue, then More, then Labels."
+  },
+  {
+   "id": "jira.issue.attach",
+   "app": "jira",
+   "title": "Attach files",
+   "path": [
+    "Jira",
+    "Issue",
+    "More",
+    "Attach files"
+   ],
+   "url": "/issues/",
+   "desc": "Uploads one or more files to an issue. Needs attach permission and the attachments feature enabled.",
+   "aliases": [
+    "upload file to ticket",
+    "add attachment",
+    "attach screenshot",
+    "put a file on a ticket"
+   ],
+   "tip": "Open an issue, then More, then Attach files. The Attachments panel also accepts drag and drop."
+  },
+  {
+   "id": "jira.issue.rank",
+   "app": "jira",
+   "title": "Rank to top or bottom",
+   "path": [
+    "Jira",
+    "Issue",
+    "More",
+    "Rank to Top"
+   ],
+   "url": "/issues/",
+   "desc": "Moves an issue to the top or bottom of its ranked list, such as a backlog. Needs rank permission on the board.",
+   "aliases": [
+    "move issue up backlog",
+    "prioritise ticket order",
+    "top of backlog",
+    "rank ticket first"
+   ],
+   "tip": "Open an issue, then More, then Rank to Top or Rank to Bottom."
+  },
+  {
+   "id": "jira.issue.delete",
+   "app": "jira",
+   "title": "Delete issue",
+   "path": [
+    "Jira",
+    "Issue",
+    "More",
+    "Delete"
+   ],
+   "url": "/issues/",
+   "desc": "Permanently deletes an issue and its history. Only users with delete permission see the item, and it cannot be undone.",
+   "aliases": [
+    "delete ticket",
+    "remove issue",
+    "get rid of a ticket",
+    "trash issue"
+   ],
+   "tip": "Open an issue, then More, then Delete. Do not confirm unless you mean it."
+  },
+  {
+   "id": "jira.issue.archive",
+   "app": "jira",
+   "title": "Archive issue",
+   "path": [
+    "Jira",
+    "Issue",
+    "More",
+    "Archive"
+   ],
+   "url": "/issues/",
+   "desc": "Hides an issue from search results without deleting it. Archived issues are listed under the Issues menu.",
+   "aliases": [
+    "archive ticket",
+    "hide closed issue",
+    "retire issue",
+    "get old ticket out of the way"
+   ],
+   "tip": "Open an issue, then More, then Archive."
+  },
+  {
+   "id": "jira.issue.share",
+   "app": "jira",
+   "title": "Share issue",
+   "path": [
+    "Jira",
+    "Issue",
+    "Share"
+   ],
+   "url": "/issues/",
+   "desc": "Emails a link to an issue to other users. Any user who can view the issue can share it.",
+   "aliases": [
+    "email ticket to someone",
+    "share issue link",
+    "send issue to colleague",
+    "forward ticket"
+   ],
+   "tip": "Open an issue, then click the Share icon in the action bar."
+  },
+  {
+   "id": "jira.issue.export",
+   "app": "jira",
+   "title": "Export issue",
+   "path": [
+    "Jira",
+    "Issue",
+    "Export"
+   ],
+   "url": "/issues/",
+   "desc": "Exports one issue as Word, XML, JSON or a printable page. Third-party export options also appear in this menu.",
+   "aliases": [
+    "download ticket as word",
+    "export single issue",
+    "print issue",
+    "get issue as json"
+   ],
+   "tip": "Open an issue, then click Export at the top right."
+  },
+  {
+   "id": "jira.issue.admin",
+   "app": "jira",
+   "title": "Admin menu on issue",
+   "path": [
+    "Jira",
+    "Issue",
+    "Admin"
+   ],
+   "url": "/issues/",
+   "desc": "Shows field helpers on an issue: Add field, Where is my field, Permission helper and Notification helper. Visible to project administrators.",
+   "aliases": [
+    "add custom field to ticket",
+    "permission helper",
+    "where is my field",
+    "why cant i see this issue"
+   ],
+   "tip": "Open an issue as a project administrator, then click Admin."
+  },
+  {
+   "id": "jira.search.jql",
+   "app": "jira",
+   "title": "Advanced search (JQL)",
+   "path": [
+    "Jira",
+    "Issues",
+    "Search for issues",
+    "Advanced"
+   ],
+   "url": "/issues/",
+   "desc": "Searches issues with a query language (JQL) typed into the Advanced Query box. Any user can search issues they can see.",
+   "aliases": [
+    "write a jql query",
+    "advanced search",
+    "query language search",
+    "type a search query"
+   ],
+   "tip": "Issues, Search for issues. Use Switch to basic search to return to the form."
+  },
+  {
+   "id": "jira.search.save",
+   "app": "jira",
+   "title": "Save as (save search)",
+   "path": [
+    "Jira",
+    "Issues",
+    "Search for issues",
+    "Save as"
+   ],
+   "url": "/issues/",
+   "desc": "Saves the current search as a named filter that you can reuse and share. Creates a filter; it does not change issues.",
+   "aliases": [
+    "save search",
+    "save filter",
+    "keep this query",
+    "save this query for later"
+   ],
+   "tip": "Run a search, then click Save as."
+  },
+  {
+   "id": "jira.search.share",
+   "app": "jira",
+   "title": "Share search",
+   "path": [
+    "Jira",
+    "Issues",
+    "Search for issues",
+    "Share"
+   ],
+   "url": "/issues/",
+   "desc": "Shares the current search results by email or link with other users.",
+   "aliases": [
+    "share filter",
+    "share search results",
+    "send search to someone",
+    "share the list"
+   ],
+   "tip": "Run a search, then click Share."
+  },
+  {
+   "id": "jira.search.export",
+   "app": "jira",
+   "title": "Export search results",
+   "path": [
+    "Jira",
+    "Issues",
+    "Search for issues",
+    "Export"
+   ],
+   "url": "/issues/",
+   "desc": "Exports the current search results as CSV, Excel, XML, JSON, Word or a printable page. Some formats are added by apps.",
+   "aliases": [
+    "export search results",
+    "download issues csv",
+    "excel of search",
+    "get list as spreadsheet"
+   ],
+   "tip": "Run a search, then click Export and choose a format."
+  },
+  {
+   "id": "jira.search.columns",
+   "app": "jira",
+   "title": "Columns (search results)",
+   "path": [
+    "Jira",
+    "Issues",
+    "Search for issues",
+    "Columns"
+   ],
+   "url": "/issues/",
+   "desc": "Chooses which fields appear as columns in the search results table. Applies to the current view.",
+   "aliases": [
+    "choose columns",
+    "change issue list columns",
+    "add column to search",
+    "show more fields in list"
+   ],
+   "tip": "Run a search, then click Columns."
+  },
+  {
+   "id": "jira.search.bulk",
+   "app": "jira",
+   "title": "Bulk change",
+   "path": [
+    "Jira",
+    "Issues",
+    "Search for issues",
+    "Tools",
+    "Bulk Change"
+   ],
+   "url": "/issues/",
+   "desc": "Edits many issues at once from search results, for example to change assignee or priority. Needs edit permission on every issue selected. Changes issues, so review each step.",
+   "aliases": [
+    "bulk edit issues",
+    "change many tickets at once",
+    "mass update tickets",
+    "edit all issues in list"
+   ],
+   "tip": "Run a search, click Tools, then Bulk Change, then choose the issues and fields."
+  },
+  {
+   "id": "jira.search.archived",
+   "app": "jira",
+   "title": "Archived issues",
+   "path": [
+    "Jira",
+    "Issues",
+    "Archived issues"
+   ],
+   "url": "/secure/BrowseArchivedIssues!default.jspa",
+   "desc": "Lists issues that were archived, filtered by project, status and reporter. Any user with access to the project can see the archived issues they can view.",
+   "aliases": [
+    "find archived ticket",
+    "old issues that were archived",
+    "hidden tickets",
+    "unarchive ticket"
+   ]
+  },
+  {
+   "id": "jira.search.import",
+   "app": "jira",
+   "title": "Import issues from CSV",
+   "path": [
+    "Jira",
+    "Issues",
+    "Import issues from CSV"
+   ],
+   "url": "/secure/BulkCreateSetupPage!default.jspa",
+   "desc": "Starts a wizard that creates issues from a CSV file: Setup, Settings, Map fields, Map values. Creates issues in bulk; typically limited to administrators.",
+   "aliases": [
+    "import tickets from csv",
+    "upload spreadsheet of issues",
+    "bulk create issues",
+    "load issues from file"
+   ]
+  },
+  {
+   "id": "jira.filter.popular",
+   "app": "jira",
+   "title": "Popular filters",
+   "path": [
+    "Jira",
+    "Issues",
+    "Manage filters",
+    "Popular"
+   ],
+   "url": "/secure/ManageFilters.jspa",
+   "desc": "Lists the filters that other users use most, with their owners and subscriber counts. Any user can open them.",
+   "aliases": [
+    "popular filters",
+    "filters other people use",
+    "most used searches",
+    "shared filters list"
+   ],
+   "tip": "Open Manage filters, then the Popular tab."
+  },
+  {
+   "id": "jira.filter.search",
+   "app": "jira",
+   "title": "Search filters",
+   "path": [
+    "Jira",
+    "Issues",
+    "Manage filters",
+    "Search"
+   ],
+   "url": "/secure/ManageFilters.jspa",
+   "desc": "Searches saved filters by name, owner or shared-with group. Any user can search filters they can see.",
+   "aliases": [
+    "find a filter by name",
+    "search saved filters",
+    "look up filter by owner",
+    "find someone's filter"
+   ],
+   "tip": "Open Manage filters, then the Search tab."
+  },
+  {
+   "id": "jira.filter.favourites",
+   "app": "jira",
+   "title": "Favourite filters",
+   "path": [
+    "Jira",
+    "Issues",
+    "Manage filters",
+    "Favourites"
+   ],
+   "url": "/secure/ManageFilters.jspa",
+   "desc": "Shows the filters you starred, so they appear in the Issues menu and the sidebar. Use the star to add or remove a favourite.",
+   "aliases": [
+    "starred filters",
+    "my favourite searches",
+    "pinned filters",
+    "filters i starred"
+   ],
+   "tip": "Click Manage filters, then Favourites in the left sidebar."
+  },
+  {
+   "id": "jira.dash.search",
+   "app": "jira",
+   "title": "Search dashboards",
+   "path": [
+    "Jira",
+    "Dashboards",
+    "Manage dashboards",
+    "Search"
+   ],
+   "url": "/secure/ConfigurePortalPages.jspa",
+   "desc": "Finds dashboards that other users shared with you by name or owner. Any user can search visible dashboards.",
+   "aliases": [
+    "find a dashboard",
+    "search dashboards",
+    "look for someone's dashboard",
+    "find shared dashboard"
+   ],
+   "tip": "Dashboards, Manage dashboards, then Search in the left sidebar."
+  },
+  {
+   "id": "jira.dash.my",
+   "app": "jira",
+   "title": "My dashboards",
+   "path": [
+    "Jira",
+    "Dashboards",
+    "Manage dashboards",
+    "My"
+   ],
+   "url": "/secure/ConfigurePortalPages.jspa",
+   "desc": "Lists the dashboards you own, with their sharing settings. Use it to edit sharing or delete a dashboard you created.",
+   "aliases": [
+    "dashboards I own",
+    "my own dashboards",
+    "dashboards I made",
+    "change sharing on dashboard"
+   ],
+   "tip": "Dashboards, Manage dashboards, then My in the left sidebar."
+  },
+  {
+   "id": "jira.dash.create",
+   "app": "jira",
+   "title": "Create new dashboard",
+   "path": [
+    "Jira",
+    "Dashboards",
+    "Manage dashboards",
+    "Create new dashboard"
+   ],
+   "url": "/secure/ConfigurePortalPages.jspa",
+   "desc": "Opens a form to create a dashboard with a name, description, starting layout, viewers and editors. Any user can create dashboards.",
+   "aliases": [
+    "make a new dashboard",
+    "add dashboard",
+    "start a dashboard",
+    "new dashboard form"
+   ],
+   "tip": "Dashboards, Manage dashboards, then Create new dashboard."
+  },
+  {
+   "id": "jira.dash.tools",
+   "app": "jira",
+   "title": "Dashboard tools menu",
+   "path": [
+    "Jira",
+    "Dashboards",
+    "Dashboard",
+    "Tools"
+   ],
+   "url": "/secure/Dashboard.jspa",
+   "desc": "Gives the dashboard actions Copy Dashboard, Find Dashboards, Create Dashboard, View as wallboard and Set up wallboard. Any user who can view the dashboard can open it.",
+   "aliases": [
+    "copy my dashboard",
+    "wallboard mode",
+    "full screen dashboard",
+    "tv display for dashboard"
+   ],
+   "tip": "Open a dashboard, then click the ... (Tools) button at the top right."
+  },
+  {
+   "id": "jira.misc.shortcuts",
+   "app": "jira",
+   "title": "Keyboard shortcuts",
+   "path": [
+    "Jira",
+    "Help",
+    "Keyboard Shortcuts"
+   ],
+   "url": "/secure/Dashboard.jspa",
+   "desc": "Shows the list of Jira keyboard shortcuts for global, issue, search and board actions. Available to all users.",
+   "aliases": [
+    "keyboard shortcuts",
+    "hotkeys",
+    "shortcut keys list",
+    "what keys can i press"
+   ],
+   "tip": "Click the Help (?) icon in the header, then Keyboard Shortcuts."
+  },
+  {
+   "id": "jira.misc.help",
+   "app": "jira",
+   "title": "Help menu",
+   "path": [
+    "Jira",
+    "Help"
+   ],
+   "url": "/secure/Dashboard.jspa",
+   "desc": "Opens product help for Jira Software and admin help, plus Keyboard Shortcuts and About Jira. Any user can open it; the help pages are external.",
+   "aliases": [
+    "jira help",
+    "documentation link",
+    "how do i use jira",
+    "about jira version"
+   ],
+   "tip": "Click the Help (?) icon in the header."
+  },
+  {
+   "id": "jira.misc.theme",
+   "app": "jira",
+   "title": "Theme",
+   "path": [
+    "Jira",
+    "Profile menu",
+    "Theme"
+   ],
+   "url": "/secure/Dashboard.jspa",
+   "desc": "Switches the display theme between the default and other available themes for your own account only.",
+   "aliases": [
+    "dark mode",
+    "change color theme",
+    "switch to dark theme",
+    "light mode"
+   ],
+   "tip": "Click your avatar at the top right, then Theme."
+  },
+  {
+   "id": "jira.misc.accessibility",
+   "app": "jira",
+   "title": "Accessibility settings",
+   "path": [
+    "Jira",
+    "Profile menu",
+    "Accessibility"
+   ],
+   "url": "/secure/Dashboard.jspa",
+   "desc": "Sets personal accessibility options for your own account, such as keyboard and display preferences.",
+   "aliases": [
+    "accessibility options",
+    "screen reader settings",
+    "make jira easier to read",
+    "keyboard navigation option"
+   ],
+   "tip": "Click your avatar at the top right, then Accessibility."
+  }
+ ],
+ "remove": {},
+ "workflows_add": [],
+ "eval_add": [
+  {
+   "q": "how do i move a ticket to another project",
+   "app": "jira",
+   "expect": [
+    "jira.issue.move"
+   ]
+  },
+  {
+   "q": "log hours on a ticket",
+   "app": "jira",
+   "expect": [
+    "jira.issue.logwork"
+   ]
+  },
+  {
+   "q": "make a sub task under this issue",
+   "app": "jira",
+   "expect": [
+    "jira.issue.subtask"
+   ]
+  },
+  {
+   "q": "link two tickets together",
+   "app": "jira",
+   "expect": [
+    "jira.issue.link"
+   ]
+  },
+  {
+   "q": "watch a ticket so i get updates",
+   "app": "jira",
+   "expect": [
+    "jira.issue.watch"
+   ]
+  },
+  {
+   "q": "vote for an issue",
+   "app": "jira",
+   "expect": [
+    "jira.issue.vote"
+   ]
+  },
+  {
+   "q": "attach a screenshot to a ticket",
+   "app": "jira",
+   "expect": [
+    "jira.issue.attach"
+   ]
+  },
+  {
+   "q": "email a ticket to a colleague",
+   "app": "jira",
+   "expect": [
+    "jira.issue.share"
+   ]
+  },
+  {
+   "q": "change the status of a ticket",
+   "app": "jira",
+   "expect": [
+    "jira.issue.transition"
+   ]
+  },
+  {
+   "q": "assign this ticket to me",
+   "app": "jira",
+   "expect": [
+    "jira.issue.assign"
+   ]
+  },
+  {
+   "q": "save my search so I can reuse it",
+   "app": "jira",
+   "expect": [
+    "jira.search.save"
+   ]
+  },
+  {
+   "q": "export search results to excel",
+   "app": "jira",
+   "expect": [
+    "jira.search.export"
+   ]
+  },
+  {
+   "q": "bulk edit many issues at once",
+   "app": "jira",
+   "expect": [
+    "jira.search.bulk"
+   ]
+  },
+  {
+   "q": "write a jql query",
+   "app": "jira",
+   "expect": [
+    "jira.search.jql"
+   ]
+  },
+  {
+   "q": "import tickets from a csv file",
+   "app": "jira",
+   "expect": [
+    "jira.search.import"
+   ]
+  },
+  {
+   "q": "find an archived issue",
+   "app": "jira",
+   "expect": [
+    "jira.search.archived"
+   ]
+  },
+  {
+   "q": "list of keyboard shortcuts",
+   "app": "jira",
+   "expect": [
+    "jira.misc.shortcuts"
+   ]
+  },
+  {
+   "q": "switch to dark mode",
+   "app": "jira",
+   "expect": [
+    "jira.misc.theme"
+   ]
+  },
+  {
+   "q": "create a new dashboard",
+   "app": "jira",
+   "expect": [
+    "jira.dash.create"
+   ]
+  },
+  {
+   "q": "put a dashboard on a wallboard screen",
+   "app": "jira",
+   "expect": [
+    "jira.dash.tools"
+   ]
+  },
+  {
+   "q": "add a gadget to my dashboard",
+   "app": "jira",
+   "expect": []
+  }
+ ],
+ "notes": {
+  "meta_tags": {
+   "jira issue": [],
+   "jira board": [],
+   "confluence page": [],
+   "bitbucket repo": []
+  },
+  "sysadmin_only": [
+   "Gear menu > Jira Administration (Applications, Projects, Issues, User management, Manage apps, Latest upgrade report, System, ScriptRunner) (path)"
+  ],
+  "apps_seen": [
+   "Xporter (header menu and Export menu)",
+   "Risk Manager Plus (Help menu)",
+   "ScriptRunner (Jira Administration menu)",
+   "Xray (profile menu notification settings)",
+   "Advanced Roadmaps (header menu)",
+   "Templates (header menu)",
+   "SonarQube Connector and Version & Component Sync (project sidebar)",
+   "Doc Generator (Export menu)"
+  ],
+  "open_questions": [
+   "Dashboard Edit layout and Add gadget were not reached; they seem to sit behind a gear or Edit control on the dashboard header and were not added.",
+   "Manage dashboards Popular tab URL was not confirmed; the link returned the Favorites tab.",
+   "Create issue dialog URL is the short Create Issue page; confirm whether it opens as a dialog from the header Create button.",
+   "Bulk change wizard URL returned a server error when opened directly; it only works from the Tools menu after a search.",
+   "Notifications bell popover showed nothing when clicked; the page for notifications was not identified.",
+   "Keyboard shortcuts open from the Help menu, not by pressing the question mark key.",
+   "Profile page was skipped (password prompt); Theme and Accessibility are assumed to sit in the profile menu with their own pages.",
+   "Archive and Import issues from CSV may be restricted to administrators; confirm for a non-admin account."
+  ]
+ }
+}

@@ -1,0 +1,52 @@
+{
+  "verified_on": {"jira": "11.3.12"},
+  "verified": ["jira.dashboard","jira.search","jira.filters","jira.create","jira.projects","jira.boards","jira.project","jira.project.releases","jira.project.components","jira.project.reports","jira.board","jira.board.config","jira.pc.summary","jira.pc.roles","jira.pc.permissions","jira.pc.notifications","jira.pc.workflows","jira.pc.screens","jira.pc.fields","jira.pc.issuetypes","jira.pc.priorities","jira.pc.versions","jira.pc.components","jira.pc.collectors","jira.pc.automation"],
+  "fix": {
+    "jira.dashboards.manage": {"url": "/secure/ConfigurePortalPages.jspa"},
+    "jira.pc.issuesecurity": {"path": ["Jira", "Project settings", "Issue Security"]},
+    "jira.pc.details": {"tip": "Click Details in the project settings sidebar; the page itself carries a numeric project id."},
+    "jira.pc.devtools": {"url": "/plugins/servlet/project-config/{project}/summary", "tip": "Click Development tools in the project settings sidebar; the page itself carries a numeric project id."}
+  },
+  "add": [
+    {"id":"jira.pc.auditlog","app":"jira","title":"Audit log","path":["Jira","Project settings","Audit log"],"url":"/plugins/servlet/project-config/{project}/summary","tip":"Click Audit log in the project settings sidebar.","desc":"Shows who changed this project's settings and when. Project administrators can open it.","aliases":["who changed project settings","project change history","audit trail for project","see what was edited in my project"]},
+    {"id":"jira.pc.reindex","app":"jira","title":"Re-index project","path":["Jira","Project settings","Re-index project"],"url":"/plugins/servlet/project-config/{project}/summary","tip":"Click Re-index project in the project settings sidebar.","desc":"Rebuilds the search index for this project when issues are missing from search results or boards. Project administrators can run it.","aliases":["reindex project","issues missing from search","search not finding my tickets","rebuild project index"]},
+    {"id":"jira.pc.links","app":"jira","title":"Project links","path":["Jira","Project settings","Project links"],"url":"/plugins/servlet/project-config/{project}/summary","tip":"Click Project links in the project settings sidebar.","desc":"Links this project to a project or space in another Atlassian application, such as a Confluence space. Project administrators can manage the links.","aliases":["link project to confluence space","connect jira project to confluence","project application links","link to another app"]},
+    {"id":"jira.project.issues","app":"jira","title":"Issues","path":["Jira","Project","Issues"],"url":"/projects/{project}/issues","desc":"Lists the issues in the project with filters on status, type and assignee. Anyone who can browse the project can use it.","aliases":["issues in this project","list project tickets","all tickets for project","project issue list"]},
+    {"id":"jira.board.filter","app":"jira","title":"Board settings: General","path":["Jira","Board","Board settings","General"],"url":"/secure/RapidView.jspa?rapidView={board}&tab=filter","desc":"Sets the board's name, administrators and the filter query that decides which issues it shows. Board administrators can change it.","aliases":["board filter","change what issues show on board","rename board","board administrators","board query"]},
+    {"id":"jira.board.columns","app":"jira","title":"Board settings: Columns","path":["Jira","Board","Board settings","Columns"],"url":"/secure/RapidView.jspa?rapidView={board}&tab=columns","desc":"Adds, renames and reorders board columns and maps statuses to them. Board administrators can change it.","aliases":["add a column to the board","map status to column","board columns","rename kanban column","column constraints"]},
+    {"id":"jira.board.swimlanes","app":"jira","title":"Board settings: Swimlanes","path":["Jira","Board","Board settings","Swimlanes"],"url":"/secure/RapidView.jspa?rapidView={board}&tab=swimlanes","desc":"Chooses how the board groups issues into horizontal swimlanes, for example by assignee or epic. Board administrators can change it.","aliases":["group board by assignee","board swimlanes","split board into rows","swim lanes"]},
+    {"id":"jira.board.quickfilters","app":"jira","title":"Board settings: Quick Filters","path":["Jira","Board","Board settings","Quick Filters"],"url":"/secure/RapidView.jspa?rapidView={board}&tab=quickFilters","desc":"Defines the one-click filter buttons shown above the board. Board administrators can add and edit them.","aliases":["add quick filter to board","filter buttons on board","only my issues button","quick filters"]},
+    {"id":"jira.board.cardcolors","app":"jira","title":"Board settings: Card colors","path":["Jira","Board","Board settings","Card colors"],"url":"/secure/RapidView.jspa?rapidView={board}&tab=cardColors","desc":"Colors board cards by issue type, priority, assignee or a JQL query. Board administrators can change it.","aliases":["change card color","color cards by priority","board card colours","color code tickets"]},
+    {"id":"jira.board.cardlayout","app":"jira","title":"Board settings: Card layout","path":["Jira","Board","Board settings","Card layout"],"url":"/secure/RapidView.jspa?rapidView={board}&tab=cardLayout","desc":"Chooses which extra fields appear on cards in the backlog and on the active board. Board administrators can change it.","aliases":["add field to board card","show fields on cards","card fields","customize card layout"]},
+    {"id":"jira.board.estimation","app":"jira","title":"Board settings: Estimation","path":["Jira","Board","Board settings","Estimation"],"url":"/secure/RapidView.jspa?rapidView={board}&tab=estimation","desc":"Chooses the estimation statistic (story points, original time estimate) and the time tracking display for the board. Board administrators can change it.","aliases":["use story points","change estimation","board estimate field","time tracking on board"]},
+    {"id":"jira.board.workingdays","app":"jira","title":"Board settings: Working days","path":["Jira","Board","Board settings","Working days"],"url":"/secure/RapidView.jspa?rapidView={board}&tab=time","desc":"Sets the working days and non-working days that burndown and sprint reports use. Board administrators can change it.","aliases":["set working days","exclude weekends from burndown","non working days","holidays on sprint report"]},
+    {"id":"jira.board.detailview","app":"jira","title":"Board settings: Issue Detail View","path":["Jira","Board","Board settings","Issue Detail View"],"url":"/secure/RapidView.jspa?rapidView={board}&tab=detailView","desc":"Chooses which fields appear in the issue detail panel on the board. Board administrators can change it.","aliases":["fields in issue detail panel","board issue view fields","detail view fields","side panel fields"]}
+  ],
+  "eval_add": [
+    {"q":"how do i rename a kanban column","app":"jira","expect":["jira.board.columns"]},
+    {"q":"group my board by assignee","app":"jira","expect":["jira.board.swimlanes"]},
+    {"q":"make high priority cards red","app":"jira","expect":["jira.board.cardcolors"]},
+    {"q":"show fields on board cards","app":"jira","expect":["jira.board.cardlayout"]},
+    {"q":"turn on story points for the board","app":"jira","expect":["jira.board.estimation"]},
+    {"q":"exclude weekends from the burndown","app":"jira","expect":["jira.board.workingdays"]},
+    {"q":"add an only my issues button to the board","app":"jira","expect":["jira.board.quickfilters"]},
+    {"q":"change the filter behind my board","app":"jira","expect":["jira.board.filter"]},
+    {"q":"who changed my project settings","app":"jira","expect":["jira.pc.auditlog"]},
+    {"q":"my tickets are missing from search","app":"jira","expect":["jira.pc.reindex"]},
+    {"q":"link jira project to a confluence space","app":"jira","expect":["jira.pc.links"]},
+    {"q":"list all tickets in this project","app":"jira","expect":["jira.project.issues"]}
+  ],
+  "notes": {
+    "meta_tags": {"jira issue": [], "jira board": [], "confluence page": [], "bitbucket repo": [],
+      "jira dashboard page": ["ajs-remote-user","ajs-remote-user-fullname","ajs-version-number","ajs-build-number","ajs-base-url","ajs-context-path","ajs-is-admin","ajs-is-sysadmin","ajs-in-admin-mode","ajs-dashboard-id","ajs-app-title"]},
+    "sysadmin_only": [],
+    "apps_seen": ["Xporter","Xray","SonarQube Connector","Version & Component Sync","Structure-style hierarchy and templates menus (Plans, Templates)","Automation for Jira"],
+    "open_questions": [
+      "ViewProfile.jspa and the profile menu's Profile item go through an Administrator Access (WebSudo) password prompt on this instance, so the profile page tabs are not crawled. Needs the user to confirm the password in the browser.",
+      "Dashboards > Manage Dashboards is /secure/ConfigurePortalPages.jspa; the existing node's ConfigurePortalPages!default.jspa returns an error page.",
+      "Project settings Details and Development tools carry a numeric project id in the URL (pid=...), so they cannot be templated.",
+      "ajs-project-key not present on the dashboard page; still to check on an issue, board and project page.",
+      "Issues, Boards, Plans menus and the Create dialog not yet walked; Issues menu items seen: Current search, Search for issues, Archived issues, Import Issues from CSV, Filters list."
+    ]
+  }
+}

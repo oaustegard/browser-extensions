@@ -1,0 +1,564 @@
+{
+ "verified_on": {
+  "jira": "11.3.12"
+ },
+ "verified": [
+  "jira.project.releases",
+  "jira.project.components",
+  "jira.project.reports",
+  "jira.pc.roles",
+  "jira.pc.permissions",
+  "jira.pc.issuesecurity",
+  "jira.pc.notifications",
+  "jira.pc.workflows",
+  "jira.pc.screens",
+  "jira.pc.fields",
+  "jira.pc.issuetypes",
+  "jira.pc.priorities",
+  "jira.pc.versions",
+  "jira.pc.components",
+  "jira.pc.collectors",
+  "jira.pc.automation"
+ ],
+ "fix": {
+  "jira.pc.summary": {
+   "title": "Summary",
+   "url": "/plugins/servlet/project-config/{project}/summary",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Summary"
+   ]
+  },
+  "jira.pc.details": {
+   "url": "/plugins/servlet/project-config/{project}/summary",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Details"
+   ],
+   "tip": "Open Project settings, then click Details in the left sidebar. The direct link uses a numeric project id."
+  },
+  "jira.pc.devtools": {
+   "url": "/plugins/servlet/project-config/{project}/summary",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Development tools"
+   ],
+   "tip": "Click Development tools in the project settings sidebar; the page itself carries a numeric project id."
+  }
+ },
+ "add": [
+  {
+   "id": "jira.project.summary",
+   "app": "jira",
+   "title": "Summary",
+   "path": [
+    "Jira",
+    "Project",
+    "Summary"
+   ],
+   "url": "/projects/{project}/summary",
+   "desc": "Project overview with the project lead, key, category and an activity feed. Any project member can view it.",
+   "aliases": [
+    "project overview",
+    "project home",
+    "project activity feed",
+    "whats going on in the project",
+    "project sumary"
+   ]
+  },
+  {
+   "id": "jira.project.version",
+   "app": "jira",
+   "title": "Version page",
+   "path": [
+    "Jira",
+    "Project",
+    "Releases",
+    "Version name"
+   ],
+   "url": "/projects/{project}?selectedItem=com.atlassian.jira.jira-projects-plugin:release-page",
+   "tip": "Click a version name in the Releases list. The version page URL uses a numeric version id.",
+   "desc": "Shows one version with its release notes and release report tabs. Project members can view it; release actions are on the same page.",
+   "aliases": [
+    "version details",
+    "single release page",
+    "release page for a version",
+    "version tabs",
+    "relese details"
+   ]
+  },
+  {
+   "id": "jira.project.version.releasenotes",
+   "app": "jira",
+   "title": "Release Notes",
+   "path": [
+    "Jira",
+    "Project",
+    "Releases",
+    "Version name",
+    "Release Notes"
+   ],
+   "url": "/projects/{project}?selectedItem=com.atlassian.jira.jira-projects-plugin:release-page",
+   "tip": "Open a version, then click Release Notes.",
+   "desc": "Generates release notes for a version from its issues. Project members can view and generate them.",
+   "aliases": [
+    "release notes",
+    "generate release notes",
+    "changelog for a version",
+    "relese notes",
+    "what shipped in a version"
+   ]
+  },
+  {
+   "id": "jira.project.report.createdvsresolved",
+   "app": "jira",
+   "title": "Created vs. Resolved Issues Report",
+   "path": [
+    "Jira",
+    "Project",
+    "Reports",
+    "Created vs. Resolved Issues Report"
+   ],
+   "url": "/secure/ConfigureReport!default.jspa?projectOrFilterName={project}&reportKey=com.atlassian.jira.jira-core-reports-plugin:createdvsresolved-report",
+   "desc": "Charts how many issues were created and resolved over time in the project. Project members can run it.",
+   "aliases": [
+    "created vs resolved",
+    "issues opened vs closed",
+    "throughput chart",
+    "backlog growth report",
+    "created versus resolved"
+   ]
+  },
+  {
+   "id": "jira.project.report.resolutiontime",
+   "app": "jira",
+   "title": "Resolution Time Report",
+   "path": [
+    "Jira",
+    "Project",
+    "Reports",
+    "Resolution Time Report"
+   ],
+   "url": "/secure/ConfigureReport!default.jspa?projectOrFilterName={project}&reportKey=com.atlassian.jira.jira-core-reports-plugin:resolutiontime-report",
+   "desc": "Shows how long issues take to resolve, as a distribution over time. Project members can run it.",
+   "aliases": [
+    "how long to resolve",
+    "resolution time",
+    "time to close tickets",
+    "resolve time chart",
+    "resoltion time"
+   ]
+  },
+  {
+   "id": "jira.project.report.averageage",
+   "app": "jira",
+   "title": "Average Age Report",
+   "path": [
+    "Jira",
+    "Project",
+    "Reports",
+    "Average Age Report"
+   ],
+   "url": "/secure/ConfigureReport!default.jspa?projectOrFilterName={project}&reportKey=com.atlassian.jira.jira-core-reports-plugin:averageage-report",
+   "desc": "Shows the average age of unresolved issues in the project. Project members can run it.",
+   "aliases": [
+    "average age of open issues",
+    "how old are the tickets",
+    "issue age report",
+    "avg age",
+    "aging report"
+   ]
+  },
+  {
+   "id": "jira.project.report.pie",
+   "app": "jira",
+   "title": "Pie Chart Report",
+   "path": [
+    "Jira",
+    "Project",
+    "Reports",
+    "Pie Chart Report"
+   ],
+   "url": "/secure/ConfigureReport!default.jspa?projectOrFilterName={project}&reportKey=com.atlassian.jira.jira-core-reports-plugin:pie-report",
+   "desc": "Shows the share of project issues by a field such as status or priority. Project members can run it.",
+   "aliases": [
+    "pie chart",
+    "breakdown of issues",
+    "issues by status pie",
+    "percent of issues by priority",
+    "pie chrt"
+   ]
+  },
+  {
+   "id": "jira.project.report.recentlycreated",
+   "app": "jira",
+   "title": "Recently Created Issues Report",
+   "path": [
+    "Jira",
+    "Project",
+    "Reports",
+    "Recently Created Issues Report"
+   ],
+   "url": "/secure/ConfigureReport!default.jspa?projectOrFilterName={project}&reportKey=com.atlassian.jira.jira-core-reports-plugin:recentlycreated-report",
+   "desc": "Lists issues created in a recent period. Project members can run it.",
+   "aliases": [
+    "new issues this week",
+    "recently created tickets",
+    "what was created lately",
+    "newest issues",
+    "recnt created"
+   ]
+  },
+  {
+   "id": "jira.project.report.timesince",
+   "app": "jira",
+   "title": "Time Since Issues Report",
+   "path": [
+    "Jira",
+    "Project",
+    "Reports",
+    "Time Since Issues Report"
+   ],
+   "url": "/secure/ConfigureReport!default.jspa?projectOrFilterName={project}&reportKey=com.atlassian.jira.jira-core-reports-plugin:timesince-report",
+   "desc": "Shows time elapsed since issues were created, updated or resolved. Project members can run it.",
+   "aliases": [
+    "time since last update",
+    "stale issues",
+    "how long since tickets changed",
+    "time since report",
+    "idle tickets"
+   ]
+  },
+  {
+   "id": "jira.project.report.singlelevelgroupby",
+   "app": "jira",
+   "title": "Single Level Group By Report",
+   "path": [
+    "Jira",
+    "Project",
+    "Reports",
+    "Single Level Group By Report"
+   ],
+   "url": "/secure/ConfigureReport!default.jspa?projectOrFilterName={project}&reportKey=com.atlassian.jira.jira-core-reports-plugin:singlelevelgroupby",
+   "desc": "Counts project issues grouped by one field such as assignee or component. Project members can run it.",
+   "aliases": [
+    "group issues by",
+    "count by assignee",
+    "issues grouped by field",
+    "single level group",
+    "grouping report"
+   ]
+  },
+  {
+   "id": "jira.project.report.timetracking",
+   "app": "jira",
+   "title": "Time Tracking Report",
+   "path": [
+    "Jira",
+    "Project",
+    "Reports",
+    "Time Tracking Report"
+   ],
+   "url": "/secure/ConfigureReport!default.jspa?projectOrFilterName={project}&reportKey=com.atlassian.jira.jira-core-reports-plugin:time-tracking",
+   "desc": "Summarises estimated and logged time on project issues. Project members can run it.",
+   "aliases": [
+    "time logged",
+    "estimates vs actuals",
+    "hours spent report",
+    "time tracking",
+    "worklog report"
+   ]
+  },
+  {
+   "id": "jira.project.report.userworkload",
+   "app": "jira",
+   "title": "User Workload Report",
+   "path": [
+    "Jira",
+    "Project",
+    "Reports",
+    "User Workload Report"
+   ],
+   "url": "/secure/ConfigureReport!default.jspa?projectOrFilterName={project}&reportKey=com.atlassian.jira.jira-core-reports-plugin:developer-workload",
+   "desc": "Shows how much open work each assignee has in the project. Project members can run it.",
+   "aliases": [
+    "who has the most work",
+    "workload per person",
+    "assignee workload",
+    "user workload",
+    "who is overloaded"
+   ]
+  },
+  {
+   "id": "jira.project.report.versionworkload",
+   "app": "jira",
+   "title": "Version Workload Report",
+   "path": [
+    "Jira",
+    "Project",
+    "Reports",
+    "Version Workload Report"
+   ],
+   "url": "/secure/ConfigureReport!default.jspa?projectOrFilterName={project}&reportKey=com.atlassian.jira.plugins.jira-software-plugin:version-workload-report",
+   "desc": "Shows the remaining estimated work for each version. Project members can run it.",
+   "aliases": [
+    "work left per release",
+    "version workload",
+    "remaining work for version",
+    "release workload",
+    "version wrkload"
+   ]
+  },
+  {
+   "id": "jira.project.issues.switchfilter",
+   "app": "jira",
+   "title": "Switch filter",
+   "path": [
+    "Jira",
+    "Project",
+    "Issues",
+    "Switch filter"
+   ],
+   "url": "/projects/{project}/issues",
+   "tip": "On the Issues page, open the Switch filter menu. Options include My open issues, Reported by me, All issues, Open issues, Done issues, Viewed recently, Created recently, Resolved recently and Updated recently.",
+   "desc": "Switches the project issue list between preset filters such as open, done or recently updated issues.",
+   "aliases": [
+    "my open issues",
+    "recently updated issues",
+    "done issues in project",
+    "filter issues",
+    "saved filters dropdown"
+   ]
+  },
+  {
+   "id": "jira.pc.issuetype",
+   "app": "jira",
+   "title": "Issue type",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Issue types",
+    "Issue type name"
+   ],
+   "url": "/plugins/servlet/project-config/{project}/issuetypes",
+   "tip": "Click an issue type name in the list. Its page URL uses a numeric id.",
+   "desc": "Shows one issue type and its issue type scheme settings for the project. Project administrators can view it.",
+   "aliases": [
+    "edit issue type",
+    "bug issue type settings",
+    "issue type config",
+    "issue types for project",
+    "isue type"
+   ]
+  },
+  {
+   "id": "jira.pc.workflow",
+   "app": "jira",
+   "title": "Workflow",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Workflows",
+    "Workflow name"
+   ],
+   "url": "/plugins/servlet/project-config/{project}/workflows",
+   "tip": "Click a workflow name in the list to open its diagram view.",
+   "desc": "Shows the statuses and transitions of a workflow used by the project. Project administrators can view it.",
+   "aliases": [
+    "workflow diagram",
+    "status flow",
+    "transitions for issues",
+    "project workflow",
+    "wrokflow"
+   ]
+  },
+  {
+   "id": "jira.pc.automation.projectrules",
+   "app": "jira",
+   "title": "Project rules",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Automation",
+    "Project rules"
+   ],
+   "url": "/secure/AutomationProjectAdminAction!default.jspa?projectKey={project}",
+   "tip": "Open the Project rules tab on the Automation page.",
+   "desc": "Lists the automation rules that apply only to this project. Project administrators can view them.",
+   "aliases": [
+    "project automation rules",
+    "automation for this project",
+    "project rules",
+    "automatic actions",
+    "auto rules"
+   ]
+  }
+ ],
+ "remove": {},
+ "workflows_add": [],
+ "eval_add": [
+  {
+   "q": "how do I see the workload for each person",
+   "app": "jira",
+   "expect": [
+    "jira.project.report.userworkload"
+   ]
+  },
+  {
+   "q": "show me how long issues take to close",
+   "app": "jira",
+   "expect": [
+    "jira.project.report.resolutiontime"
+   ]
+  },
+  {
+   "q": "average age of open tickets",
+   "app": "jira",
+   "expect": [
+    "jira.project.report.averageage"
+   ]
+  },
+  {
+   "q": "chart of issues created versus resolved",
+   "app": "jira",
+   "expect": [
+    "jira.project.report.createdvsresolved"
+   ]
+  },
+  {
+   "q": "make release notes for a version",
+   "app": "jira",
+   "expect": [
+    "jira.project.version.releasenotes"
+   ]
+  },
+  {
+   "q": "how much work is left in a release",
+   "app": "jira",
+   "expect": [
+    "jira.project.report.versionworkload"
+   ]
+  },
+  {
+   "q": "where do I see the project releases",
+   "app": "jira",
+   "expect": [
+    "jira.project.releases"
+   ]
+  },
+  {
+   "q": "what components does the project have",
+   "app": "jira",
+   "expect": [
+    "jira.project.components"
+   ]
+  },
+  {
+   "q": "pie chart of issues by status",
+   "app": "jira",
+   "expect": [
+    "jira.project.report.pie"
+   ]
+  },
+  {
+   "q": "which issues were created this week",
+   "app": "jira",
+   "expect": [
+    "jira.project.report.recentlycreated"
+   ]
+  },
+  {
+   "q": "time logged on issues in the project",
+   "app": "jira",
+   "expect": [
+    "jira.project.report.timetracking"
+   ]
+  },
+  {
+   "q": "cumulative flow diagram for the board",
+   "app": "jira",
+   "expect": []
+  },
+  {
+   "q": "change who can see issues with a security level",
+   "app": "jira",
+   "expect": [
+    "jira.pc.issuesecurity"
+   ]
+  },
+  {
+   "q": "where is the workflow of this project",
+   "app": "jira",
+   "expect": [
+    "jira.pc.workflow",
+    "jira.pc.workflows"
+   ]
+  },
+  {
+   "q": "set up notification emails for the project",
+   "app": "jira",
+   "expect": [
+    "jira.pc.notifications"
+   ]
+  },
+  {
+   "q": "add a user to a role in the project",
+   "app": "jira",
+   "expect": [
+    "jira.pc.roles"
+   ]
+  },
+  {
+   "q": "reindex the project search",
+   "app": "jira",
+   "expect": []
+  },
+  {
+   "q": "what issue types are used in this project",
+   "app": "jira",
+   "expect": [
+    "jira.pc.issuetypes"
+   ]
+  },
+  {
+   "q": "replace the server rebuild of all indexes",
+   "app": "jira",
+   "expect": []
+  },
+  {
+   "q": "install a new Jira plugin from the marketplace",
+   "app": "jira",
+   "expect": []
+  }
+ ],
+ "notes": {
+  "meta_tags": {
+   "jira issue": [],
+   "jira board": [],
+   "confluence page": [],
+   "bitbucket repo": []
+  },
+  "sysadmin_only": [
+   "Jira > Project settings > Re-index project (opens a global administration page)"
+  ],
+  "apps_seen": [
+   "Xray (project settings items and user menu)",
+   "Xporter (top menu, project settings templates and scheduled reports)",
+   "SonarQube Connector (project sidebar and project settings)",
+   "Version & Component Sync (project sidebar)",
+   "Risk Manager Plus (More menu and Manage section)",
+   "ScriptRunner (Administration menu)",
+   "Doc. Generator (version page)"
+  ],
+  "open_questions": [
+   "Version page: the Release button on the version page starts a release action. Not crawled, no node added (it changes state).",
+   "Project settings > Audit log and Project links and Re-index are in the existing skip list; not re-verified here except Project links, which loads.",
+   "Issue type, workflow and version detail pages need numeric ids; added with tips only.",
+   "Summary > Activity Switch view options and Automation audit log were not opened.",
+   "Board-level reports (Cumulative Flow Diagram, Control Chart) overlap the board slice; the jira.project.report.cfd and controlchart ids may need merging with jira.board.* ids."
+  ]
+ }
+}
