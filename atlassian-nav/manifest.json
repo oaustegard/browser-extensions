@@ -1,0 +1,67 @@
+{
+  "manifest_version": 3,
+  "name": "Atlassian Nav",
+  "version": "0.0.1",
+  "description": "Type what you want to do in Jira, Confluence or Bitbucket Data Center; a small embedding model on your GPU finds the page.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "offscreen",
+    "storage",
+    "tabs",
+    "scripting"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "palette.html",
+    "default_title": "Atlassian Nav",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "omnibox": {
+    "keyword": "at"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "palette.html",
+        "palette.js",
+        "palette.css",
+        "lib/*"
+      ],
+      "matches": [
+        "https://*/*",
+        "http://*/*"
+      ],
+      "use_dynamic_url": true
+    }
+  ],
+  "commands": {
+    "toggle-palette": {
+      "suggested_key": {
+        "default": "Alt+Shift+J"
+      },
+      "description": "Open Atlassian Nav"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

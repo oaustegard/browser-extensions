@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Atlassian Nav settings</title>
+<style>body{font:14px system-ui,sans-serif;max-width:560px;margin:24px auto;padding:0 16px;color-scheme:light dark}label{display:block;margin:12px 0}small{color:GrayText;display:block;margin-left:24px}input[type=url]{width:100%;font:inherit;padding:4px 6px;margin-top:4px}fieldset{border:1px solid GrayText;border-radius:6px}#msg{min-height:1.4em}</style>
+<h1>Atlassian Nav</h1>
+<fieldset>
+  <legend>Your instances</legend>
+  <p>The base URL of each app, as in its address bar before the page path, for example <code>https://tools.example.com/jira</code>. Leave an app blank if you don't use it.</p>
+  <label>Jira <input type="url" id="jira" placeholder="https://jira.example.com"></label>
+  <label>Confluence <input type="url" id="confluence" placeholder="https://confluence.example.com"></label>
+  <label>Bitbucket <input type="url" id="bitbucket" placeholder="https://bitbucket.example.com"></label>
+  <button id="save">Save and grant access</button>
+  <p id="msg" role="status"></p>
+  <small style="margin:0">Chrome asks once for access to these sites. The extension reads each page's address and its project, space or repository key; nothing leaves the browser.</small>
+</fieldset>
+<label><input type="checkbox" id="autoNavigate"> Auto-navigate when the match is confident
+  <small>When the top result clearly beats the rest, a 1.8 s countdown runs after you stop typing, then the page opens. Esc cancels.</small></label>
+<label>Open pages in
+  <select id="openIn"><option value="current">the current tab</option><option value="new">a new tab</option></select>
+  <small>Ctrl/⌘+Enter or Ctrl/⌘+click always opens a new tab.</small></label>
+<p><a href="chrome://extensions/shortcuts" id="sc">Change the hotkey</a> (default Alt+Shift+J). In the address bar, type <code>at</code>, a space, then your query.</p>
+<script type="module" src="options.js"></script>
+</html>

@@ -1,0 +1,1937 @@
+{
+ "version": 1,
+ "verified_on": {},
+ "nodes": [
+  {
+   "id": "jira.dashboard",
+   "app": "jira",
+   "title": "Dashboard",
+   "path": [
+    "Jira",
+    "Dashboards"
+   ],
+   "url": "/secure/Dashboard.jspa",
+   "desc": "Your default Jira dashboard with its gadgets.",
+   "aliases": [
+    "jira home",
+    "my gadgets",
+    "start page"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.dashboards.manage",
+   "app": "jira",
+   "title": "Manage dashboards",
+   "path": [
+    "Jira",
+    "Dashboards",
+    "Manage dashboards"
+   ],
+   "url": "/secure/ConfigurePortalPages!default.jspa",
+   "desc": "List, create, copy, share and delete dashboards; see popular and shared ones.",
+   "aliases": [
+    "create a dashboard",
+    "share a dashboard",
+    "find someone's dashboard"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.search",
+   "app": "jira",
+   "title": "Search issues",
+   "path": [
+    "Jira",
+    "Issues",
+    "Search for issues"
+   ],
+   "url": "/issues/",
+   "desc": "Issue navigator: search with basic filters or JQL, then save the search as a filter.",
+   "aliases": [
+    "jql",
+    "advanced search",
+    "issue navigator",
+    "find tickets"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.search.mine",
+   "app": "jira",
+   "title": "My open issues",
+   "path": [
+    "Jira",
+    "Issues",
+    "My open issues"
+   ],
+   "url": "/issues/?jql=assignee%20%3D%20currentUser()%20AND%20resolution%20%3D%20Unresolved",
+   "desc": "Unresolved issues assigned to you.",
+   "aliases": [
+    "what am I working on",
+    "tickets assigned to me",
+    "my tasks"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.search.reported",
+   "app": "jira",
+   "title": "Reported by me",
+   "path": [
+    "Jira",
+    "Issues",
+    "Reported by me"
+   ],
+   "url": "/issues/?jql=reporter%20%3D%20currentUser()",
+   "desc": "Issues you created.",
+   "aliases": [
+    "tickets I opened",
+    "bugs I filed"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.search.project",
+   "app": "jira",
+   "title": "All issues in this project",
+   "path": [
+    "Jira",
+    "Issues",
+    "Search"
+   ],
+   "url": "/issues/?jql=project%20%3D%20{project}",
+   "desc": "Issue navigator limited to the current project.",
+   "aliases": [
+    "list project tickets",
+    "search this project"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.filters",
+   "app": "jira",
+   "title": "Manage filters",
+   "path": [
+    "Jira",
+    "Issues",
+    "Manage filters"
+   ],
+   "url": "/secure/ManageFilters.jspa",
+   "desc": "Your saved filters, favourites and filters shared with you; edit sharing and subscriptions.",
+   "aliases": [
+    "saved searches",
+    "share a filter",
+    "filter subscription",
+    "email me a filter"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.create",
+   "app": "jira",
+   "title": "Create issue",
+   "path": [
+    "Jira",
+    "Create"
+   ],
+   "url": "/secure/CreateIssue!default.jspa",
+   "desc": "Create a new issue in any project you can create issues in.",
+   "aliases": [
+    "new ticket",
+    "file a bug",
+    "raise an issue",
+    "log a story"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.projects",
+   "app": "jira",
+   "title": "Browse projects",
+   "path": [
+    "Jira",
+    "Projects",
+    "View all projects"
+   ],
+   "url": "/secure/BrowseProjects.jspa",
+   "desc": "Every project you can browse, by category.",
+   "aliases": [
+    "project list",
+    "all projects",
+    "find a project"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.boards",
+   "app": "jira",
+   "title": "View all boards",
+   "path": [
+    "Jira",
+    "Boards",
+    "View all boards"
+   ],
+   "url": "/secure/ManageRapidViews.jspa",
+   "desc": "Scrum and Kanban boards you can see; create a board here.",
+   "aliases": [
+    "list boards",
+    "create a board",
+    "new scrum board",
+    "kanban board"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.profile",
+   "app": "jira",
+   "title": "Profile",
+   "path": [
+    "Jira",
+    "Your profile"
+   ],
+   "url": "/secure/ViewProfile.jspa",
+   "desc": "Your details, preferences (language, time zone, notification emails) and groups.",
+   "aliases": [
+    "my account",
+    "change time zone",
+    "email preferences",
+    "which groups am I in"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.pat",
+   "app": "jira",
+   "title": "Personal access tokens",
+   "path": [
+    "Jira",
+    "Your profile",
+    "Personal Access Tokens"
+   ],
+   "url": "/secure/ViewProfile.jspa?selectedTab=com.atlassian.pats.pats-plugin:jira-user-personal-access-tokens",
+   "desc": "Create and revoke tokens for scripts and the REST API (Jira 8.14+).",
+   "aliases": [
+    "api token",
+    "rest api key",
+    "token for a script",
+    "bearer token"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.project",
+   "app": "jira",
+   "title": "Project home",
+   "path": [
+    "Jira",
+    "Project"
+   ],
+   "url": "/projects/{project}",
+   "desc": "The project's sidebar: board, backlog, releases, reports, components.",
+   "aliases": [
+    "open the project",
+    "project page"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.project.releases",
+   "app": "jira",
+   "title": "Releases",
+   "path": [
+    "Jira",
+    "Project",
+    "Releases"
+   ],
+   "url": "/projects/{project}?selectedItem=com.atlassian.jira.jira-projects-plugin:release-page",
+   "desc": "Versions with their progress; release a version, see release notes.",
+   "aliases": [
+    "fix versions",
+    "release notes",
+    "ship a version"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.project.components",
+   "app": "jira",
+   "title": "Components",
+   "path": [
+    "Jira",
+    "Project",
+    "Components"
+   ],
+   "url": "/projects/{project}?selectedItem=com.atlassian.jira.jira-projects-plugin:components-page",
+   "desc": "The project's components and their leads.",
+   "aliases": [
+    "component list",
+    "who owns a component"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.project.reports",
+   "app": "jira",
+   "title": "Reports",
+   "path": [
+    "Jira",
+    "Project",
+    "Reports"
+   ],
+   "url": "/projects/{project}?selectedItem=com.atlassian.jira.jira-projects-plugin:report-page",
+   "desc": "Burndown, velocity, created vs resolved, and other project reports.",
+   "aliases": [
+    "burndown chart",
+    "velocity",
+    "sprint report",
+    "metrics"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.board",
+   "app": "jira",
+   "title": "Board",
+   "path": [
+    "Jira",
+    "Board"
+   ],
+   "url": "/secure/RapidBoard.jspa?rapidView={board}",
+   "desc": "The active sprint or Kanban board.",
+   "aliases": [
+    "sprint board",
+    "active sprint"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.board.config",
+   "app": "jira",
+   "title": "Board settings",
+   "path": [
+    "Jira",
+    "Board",
+    "Board settings"
+   ],
+   "url": "/secure/RapidView.jspa?rapidView={board}",
+   "desc": "Columns, swimlanes, quick filters, card colours, estimation and the board's filter. Board admins only.",
+   "aliases": [
+    "add a column",
+    "swimlanes",
+    "quick filters",
+    "change board filter",
+    "estimation statistic",
+    "card colors"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.pc.summary",
+   "app": "jira",
+   "title": "Project settings",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Summary"
+   ],
+   "url": "/plugins/servlet/project-config/{project}/summary",
+   "desc": "Overview of the project's schemes and settings. Project administrators only.",
+   "aliases": [
+    "administer project",
+    "project admin",
+    "configure project"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.pc.details",
+   "app": "jira",
+   "title": "Details",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Details"
+   ],
+   "url": "/plugins/servlet/project-config/{project}/summary",
+   "desc": "Name, key, URL, avatar, category, description and project lead. Changing the key needs a Jira admin.",
+   "aliases": [
+    "rename project",
+    "change project lead",
+    "project avatar",
+    "project description"
+   ],
+   "tip": "Use Details in the sidebar.",
+   "verified": false
+  },
+  {
+   "id": "jira.pc.roles",
+   "app": "jira",
+   "title": "Users and roles",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Users and roles"
+   ],
+   "url": "/plugins/servlet/project-config/{project}/roles",
+   "desc": "Add users and groups to project roles (Administrators, Developers, Users...). Roles drive permissions and notifications.",
+   "aliases": [
+    "add someone to the project",
+    "give access to project",
+    "add a user",
+    "who has access",
+    "project members",
+    "make someone project admin"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.pc.permissions",
+   "app": "jira",
+   "title": "Permissions",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Permissions"
+   ],
+   "url": "/plugins/servlet/project-config/{project}/permissions",
+   "desc": "The project's permission scheme: who can browse, create, edit, transition, delete. Project admins can view it; editing the scheme needs a Jira admin.",
+   "aliases": [
+    "who can see this project",
+    "permission scheme",
+    "who can delete issues",
+    "browse permission"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.pc.issuesecurity",
+   "app": "jira",
+   "title": "Issue security",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Issue security"
+   ],
+   "url": "/plugins/servlet/project-config/{project}/issuesecurity",
+   "desc": "Security levels that hide individual issues from people who can otherwise see the project.",
+   "aliases": [
+    "hide an issue",
+    "private tickets",
+    "security level"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.pc.notifications",
+   "app": "jira",
+   "title": "Notifications",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Notifications"
+   ],
+   "url": "/plugins/servlet/project-config/{project}/notifications",
+   "desc": "The notification scheme: who gets email for which events. Also the project's sender email address.",
+   "aliases": [
+    "who gets emails",
+    "stop email spam",
+    "notification scheme",
+    "from address"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.pc.workflows",
+   "app": "jira",
+   "title": "Workflows",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Workflows"
+   ],
+   "url": "/plugins/servlet/project-config/{project}/workflows",
+   "desc": "Which workflow each issue type uses. Project admins can edit a workflow used only by this project (extended project administration).",
+   "aliases": [
+    "add a status",
+    "change transitions",
+    "workflow scheme",
+    "edit workflow",
+    "add a column status"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.pc.screens",
+   "app": "jira",
+   "title": "Screens",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Screens"
+   ],
+   "url": "/plugins/servlet/project-config/{project}/screens",
+   "desc": "Screen scheme per issue type: which fields show on create, edit and view. Editable by project admins when only this project uses the screen.",
+   "aliases": [
+    "add a field to the create screen",
+    "hide a field",
+    "screen scheme",
+    "reorder fields"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.pc.fields",
+   "app": "jira",
+   "title": "Fields",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Fields"
+   ],
+   "url": "/plugins/servlet/project-config/{project}/fields",
+   "desc": "Field configuration: required, hidden and renderer per field. Creating custom fields needs a Jira admin.",
+   "aliases": [
+    "make a field required",
+    "custom fields",
+    "field configuration",
+    "hide field"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.pc.issuetypes",
+   "app": "jira",
+   "title": "Issue types",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Issue types"
+   ],
+   "url": "/plugins/servlet/project-config/{project}/issuetypes",
+   "desc": "The issue type scheme: which issue types the project offers.",
+   "aliases": [
+    "add issue type",
+    "epic story bug task",
+    "issue type scheme"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.pc.priorities",
+   "app": "jira",
+   "title": "Priorities",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Priorities"
+   ],
+   "url": "/plugins/servlet/project-config/{project}/priorities",
+   "desc": "The priority scheme the project uses (Jira 8.16+).",
+   "aliases": [
+    "priority levels",
+    "change priorities"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.pc.versions",
+   "app": "jira",
+   "title": "Versions",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Versions"
+   ],
+   "url": "/plugins/servlet/project-config/{project}/administer-versions",
+   "desc": "Create, rename, archive, merge and release versions.",
+   "aliases": [
+    "add a fix version",
+    "create version",
+    "archive version",
+    "release date"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.pc.components",
+   "app": "jira",
+   "title": "Components",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Components"
+   ],
+   "url": "/plugins/servlet/project-config/{project}/administer-components",
+   "desc": "Create components, set leads and default assignees.",
+   "aliases": [
+    "add component",
+    "component lead",
+    "auto assign by component"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.pc.collectors",
+   "app": "jira",
+   "title": "Issue collectors",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Issue collectors"
+   ],
+   "url": "/secure/ViewCollectors!default.jspa?projectKey={project}",
+   "desc": "Embeddable feedback forms that create issues in this project.",
+   "aliases": [
+    "feedback widget",
+    "bug report form on website"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.pc.devtools",
+   "app": "jira",
+   "title": "Development tools",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Development tools"
+   ],
+   "url": "/plugins/servlet/project-config/{project}/devtools",
+   "desc": "Which linked source and CI tools can show development information on issues.",
+   "aliases": [
+    "link bitbucket",
+    "commits on issues",
+    "dev panel"
+   ],
+   "verified": false
+  },
+  {
+   "id": "jira.pc.automation",
+   "app": "jira",
+   "title": "Project automation",
+   "path": [
+    "Jira",
+    "Project settings",
+    "Project automation"
+   ],
+   "url": "/secure/AutomationProjectAdminAction!default.jspa?projectKey={project}",
+   "desc": "Automation for Jira rules scoped to this project (an app; present on many instances).",
+   "aliases": [
+    "automation rules",
+    "auto close issues",
+    "when issue created then",
+    "rule audit log"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.dashboard",
+   "app": "confluence",
+   "title": "Dashboard",
+   "path": [
+    "Confluence",
+    "Dashboard"
+   ],
+   "url": "/dashboard.action",
+   "desc": "Confluence home: recent activity, recently worked on, starred.",
+   "aliases": [
+    "confluence home",
+    "recently viewed",
+    "what's new"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.spaces",
+   "app": "confluence",
+   "title": "Space directory",
+   "path": [
+    "Confluence",
+    "Spaces",
+    "Space directory"
+   ],
+   "url": "/spacedirectory/view.action",
+   "desc": "Every space you can see, by category; personal spaces too.",
+   "aliases": [
+    "list spaces",
+    "find a space",
+    "all spaces"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.space.create",
+   "app": "confluence",
+   "title": "Create space",
+   "path": [
+    "Confluence",
+    "Spaces",
+    "Create space"
+   ],
+   "url": "/spacedirectory/view.action",
+   "desc": "Create a new space (needs the global Create Space permission).",
+   "aliases": [
+    "new space",
+    "make a team space"
+   ],
+   "tip": "Use Create space in the Spaces menu.",
+   "verified": false
+  },
+  {
+   "id": "conf.search",
+   "app": "confluence",
+   "title": "Search",
+   "path": [
+    "Confluence",
+    "Search"
+   ],
+   "url": "/dosearchsite.action",
+   "desc": "Full-text search with filters for space, contributor, type and date; CQL in advanced search.",
+   "aliases": [
+    "find a page",
+    "cql",
+    "advanced search"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.profile",
+   "app": "confluence",
+   "title": "Profile",
+   "path": [
+    "Confluence",
+    "Your profile"
+   ],
+   "url": "/users/viewmyprofile.action",
+   "desc": "Your profile picture and details.",
+   "aliases": [
+    "my profile",
+    "profile photo",
+    "avatar"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.settings",
+   "app": "confluence",
+   "title": "Settings",
+   "path": [
+    "Confluence",
+    "Your profile",
+    "Settings"
+   ],
+   "url": "/users/viewmysettings.action",
+   "desc": "Language, time zone, keyboard shortcuts and editor preferences.",
+   "aliases": [
+    "time zone",
+    "language",
+    "editor settings"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.notifications",
+   "app": "confluence",
+   "title": "Email notifications",
+   "path": [
+    "Confluence",
+    "Your profile",
+    "Settings",
+    "Email"
+   ],
+   "url": "/users/viewnotifications.action",
+   "desc": "Which emails you get: daily digest, watches, own actions.",
+   "aliases": [
+    "too many emails",
+    "stop notifications",
+    "email digest",
+    "unsubscribe"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.watches",
+   "app": "confluence",
+   "title": "Watches",
+   "path": [
+    "Confluence",
+    "Your profile",
+    "Watches"
+   ],
+   "url": "/users/viewmywatches.action",
+   "desc": "Pages and spaces you watch.",
+   "aliases": [
+    "stop watching",
+    "what am I watching",
+    "unwatch a page"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.drafts",
+   "app": "confluence",
+   "title": "Drafts",
+   "path": [
+    "Confluence",
+    "Your profile",
+    "Drafts"
+   ],
+   "url": "/users/viewmydrafts.action",
+   "desc": "Unpublished drafts you have started.",
+   "aliases": [
+    "unfinished page",
+    "lost my edit",
+    "resume editing"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.saved",
+   "app": "confluence",
+   "title": "Saved for later",
+   "path": [
+    "Confluence",
+    "Your profile",
+    "Saved for later"
+   ],
+   "url": "/users/viewmyfavourites.action",
+   "desc": "Pages you starred or saved for later.",
+   "aliases": [
+    "favourites",
+    "starred pages",
+    "bookmarks"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.pat",
+   "app": "confluence",
+   "title": "Personal access tokens",
+   "path": [
+    "Confluence",
+    "Your profile",
+    "Settings",
+    "Personal Access Tokens"
+   ],
+   "url": "/plugins/personalaccesstokens/usertokens.action",
+   "desc": "Create and revoke tokens for scripts and the REST API (Confluence 7.9+).",
+   "aliases": [
+    "api token",
+    "rest api key",
+    "bearer token"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.space.home",
+   "app": "confluence",
+   "title": "Space home",
+   "path": [
+    "Confluence",
+    "Space"
+   ],
+   "url": "/display/{space}",
+   "desc": "The space's home page.",
+   "aliases": [
+    "go to the space",
+    "space overview"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.space.blog",
+   "app": "confluence",
+   "title": "Blog",
+   "path": [
+    "Confluence",
+    "Space",
+    "Blog"
+   ],
+   "url": "/pages/viewrecentblogposts.action?key={space}",
+   "desc": "The space's blog posts.",
+   "aliases": [
+    "news posts",
+    "announcements"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.space.reorder",
+   "app": "confluence",
+   "title": "Reorder pages",
+   "path": [
+    "Confluence",
+    "Space tools",
+    "Content tools",
+    "Reorder pages"
+   ],
+   "url": "/pages/reorderpages.action?key={space}",
+   "desc": "Drag pages in the space's tree to new parents or positions.",
+   "aliases": [
+    "move pages around",
+    "page tree",
+    "change hierarchy",
+    "sort pages"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.page.info",
+   "app": "confluence",
+   "title": "Page information",
+   "path": [
+    "Confluence",
+    "Page",
+    "Page information"
+   ],
+   "url": "/pages/viewinfo.action?pageId={pageId}",
+   "desc": "Creator, last change, incoming and outgoing links, labels and hierarchy of a page.",
+   "aliases": [
+    "who created this page",
+    "page links",
+    "page metadata"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.page.history",
+   "app": "confluence",
+   "title": "Page history",
+   "path": [
+    "Confluence",
+    "Page",
+    "Page history"
+   ],
+   "url": "/pages/viewpreviousversions.action?pageId={pageId}",
+   "desc": "Every version of a page; compare versions or restore one.",
+   "aliases": [
+    "restore old version",
+    "who changed this",
+    "compare versions",
+    "undo an edit"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.page.attachments",
+   "app": "confluence",
+   "title": "Attachments",
+   "path": [
+    "Confluence",
+    "Page",
+    "Attachments"
+   ],
+   "url": "/pages/viewpageattachments.action?pageId={pageId}",
+   "desc": "Files attached to a page; upload, download, delete.",
+   "aliases": [
+    "attached files",
+    "upload a file",
+    "download attachment"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.page.pdf",
+   "app": "confluence",
+   "title": "Export to PDF",
+   "path": [
+    "Confluence",
+    "Page",
+    "Export to PDF"
+   ],
+   "url": "/spaces/flyingpdf/pdfpageexport.action?pageId={pageId}",
+   "desc": "Export the current page as a PDF.",
+   "aliases": [
+    "download as pdf",
+    "print page"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.page.restrictions",
+   "app": "confluence",
+   "title": "Restrictions",
+   "path": [
+    "Confluence",
+    "Page",
+    "Restrictions"
+   ],
+   "url": "/pages/viewinfo.action?pageId={pageId}",
+   "desc": "Limit who can view or edit one page (and its children for view).",
+   "aliases": [
+    "make page private",
+    "lock a page",
+    "restrict editing",
+    "who can see this page"
+   ],
+   "tip": "Use the padlock icon at the top of the page.",
+   "verified": false
+  },
+  {
+   "id": "conf.page.move",
+   "app": "confluence",
+   "title": "Move page",
+   "path": [
+    "Confluence",
+    "Page",
+    "Move"
+   ],
+   "url": "/pages/viewinfo.action?pageId={pageId}",
+   "desc": "Move a page under another parent or to another space.",
+   "aliases": [
+    "move to another space",
+    "change parent page"
+   ],
+   "tip": "Use ••• > Move on the page.",
+   "verified": false
+  },
+  {
+   "id": "conf.page.copy",
+   "app": "confluence",
+   "title": "Copy page",
+   "path": [
+    "Confluence",
+    "Page",
+    "Copy"
+   ],
+   "url": "/pages/copypage.action?idOfPageToCopy={pageId}",
+   "desc": "Copy a page, optionally with its children.",
+   "aliases": [
+    "duplicate page",
+    "clone a page"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.st.overview",
+   "app": "confluence",
+   "title": "Space overview",
+   "path": [
+    "Confluence",
+    "Space tools",
+    "Overview"
+   ],
+   "url": "/spaces/viewspacesummary.action?key={space}",
+   "desc": "Space details: name, key, home page, status, admins. Space administrators only.",
+   "aliases": [
+    "space admin",
+    "space settings",
+    "who administers this space"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.st.edit",
+   "app": "confluence",
+   "title": "Edit space details",
+   "path": [
+    "Confluence",
+    "Space tools",
+    "Overview",
+    "Edit space details"
+   ],
+   "url": "/spaces/editspace.action?key={space}",
+   "desc": "Rename the space, change its description, home page, categories, or set its status to archived.",
+   "aliases": [
+    "rename space",
+    "archive space",
+    "change home page",
+    "space category"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.st.permissions",
+   "app": "confluence",
+   "title": "Space permissions",
+   "path": [
+    "Confluence",
+    "Space tools",
+    "Permissions"
+   ],
+   "url": "/spaces/spacepermissions.action?key={space}",
+   "desc": "Who can view, add, delete, export and administer in the space, per group, user and anonymous.",
+   "aliases": [
+    "give access to space",
+    "who can see this space",
+    "add someone to a space",
+    "make space private",
+    "space admins"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.st.trash",
+   "app": "confluence",
+   "title": "Trash",
+   "path": [
+    "Confluence",
+    "Space tools",
+    "Content tools",
+    "Trash"
+   ],
+   "url": "/pages/viewtrash.action?key={space}",
+   "desc": "Deleted pages and blog posts; restore or purge them.",
+   "aliases": [
+    "restore deleted page",
+    "recover page",
+    "empty trash",
+    "undelete"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.st.templates",
+   "app": "confluence",
+   "title": "Templates",
+   "path": [
+    "Confluence",
+    "Space tools",
+    "Content tools",
+    "Templates"
+   ],
+   "url": "/pages/templates2/listpagetemplates.action?key={space}",
+   "desc": "Space page templates and which blueprints are enabled.",
+   "aliases": [
+    "create template",
+    "page template",
+    "blueprints"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.st.orphans",
+   "app": "confluence",
+   "title": "Orphaned pages",
+   "path": [
+    "Confluence",
+    "Space tools",
+    "Content tools",
+    "Orphaned pages"
+   ],
+   "url": "/pages/listorphanedpages.action?key={space}",
+   "desc": "Pages nothing links to.",
+   "aliases": [
+    "unlinked pages",
+    "lost pages"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.st.attachments",
+   "app": "confluence",
+   "title": "Space attachments",
+   "path": [
+    "Confluence",
+    "Space tools",
+    "Content tools",
+    "Attachments"
+   ],
+   "url": "/spaces/listattachmentsforspace.action?key={space}",
+   "desc": "Every file attached anywhere in the space.",
+   "aliases": [
+    "all files in space",
+    "find an attachment"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.st.export",
+   "app": "confluence",
+   "title": "Export space",
+   "path": [
+    "Confluence",
+    "Space tools",
+    "Content tools",
+    "Export"
+   ],
+   "url": "/spaces/exportspacewelcome.action?key={space}",
+   "desc": "Export the whole space as PDF, HTML, CSV or XML.",
+   "aliases": [
+    "backup space",
+    "download whole space",
+    "space to pdf"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.st.theme",
+   "app": "confluence",
+   "title": "Themes",
+   "path": [
+    "Confluence",
+    "Space tools",
+    "Look and feel",
+    "Themes"
+   ],
+   "url": "/spaces/choosetheme.action?key={space}",
+   "desc": "The space's theme.",
+   "aliases": [
+    "change theme"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.st.colours",
+   "app": "confluence",
+   "title": "Colour scheme",
+   "path": [
+    "Confluence",
+    "Space tools",
+    "Look and feel",
+    "Colour scheme"
+   ],
+   "url": "/spaces/lookandfeel.action?key={space}",
+   "desc": "Space colours and logo.",
+   "aliases": [
+    "space logo",
+    "change colors",
+    "branding"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.st.sidebar",
+   "app": "confluence",
+   "title": "Sidebar, header and footer",
+   "path": [
+    "Confluence",
+    "Space tools",
+    "Look and feel",
+    "Sidebar, header and footer"
+   ],
+   "url": "/spaces/viewsharedlinks.action?key={space}",
+   "desc": "Space shortcuts in the sidebar and custom header/footer content.",
+   "aliases": [
+    "add sidebar link",
+    "space shortcuts",
+    "custom footer"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.st.delete",
+   "app": "confluence",
+   "title": "Delete space",
+   "path": [
+    "Confluence",
+    "Space tools",
+    "Overview",
+    "Delete space"
+   ],
+   "url": "/spaces/removespace.action?key={space}",
+   "desc": "Delete the space and everything in it. Cannot be undone; export first.",
+   "aliases": [
+    "remove space",
+    "get rid of space"
+   ],
+   "verified": false
+  },
+  {
+   "id": "conf.st.watchers",
+   "app": "confluence",
+   "title": "Watch space",
+   "path": [
+    "Confluence",
+    "Space"
+   ],
+   "url": "/display/{space}",
+   "desc": "Get emails for every change in the space.",
+   "aliases": [
+    "follow space",
+    "notify me of changes in space"
+   ],
+   "tip": "Use Watch in the space's ••• menu.",
+   "verified": false
+  },
+  {
+   "id": "bb.dashboard",
+   "app": "bitbucket",
+   "title": "Dashboard",
+   "path": [
+    "Bitbucket",
+    "Dashboard"
+   ],
+   "url": "/dashboard",
+   "desc": "Pull requests you created or review, and your recent repositories.",
+   "aliases": [
+    "bitbucket home",
+    "prs to review",
+    "my pull requests"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.projects",
+   "app": "bitbucket",
+   "title": "Projects",
+   "path": [
+    "Bitbucket",
+    "Projects"
+   ],
+   "url": "/projects",
+   "desc": "Every project you can see.",
+   "aliases": [
+    "list projects",
+    "find a repo",
+    "all repositories"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.project",
+   "app": "bitbucket",
+   "title": "Project",
+   "path": [
+    "Bitbucket",
+    "Project"
+   ],
+   "url": "/projects/{bbproject}",
+   "desc": "The project's repositories.",
+   "aliases": [
+    "repos in project"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.repo.create",
+   "app": "bitbucket",
+   "title": "Create repository",
+   "path": [
+    "Bitbucket",
+    "Project",
+    "Create repository"
+   ],
+   "url": "/projects/{bbproject}/repos?create",
+   "desc": "Create a repository in this project (project write or admin).",
+   "aliases": [
+    "new repo",
+    "make a repository"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.search",
+   "app": "bitbucket",
+   "title": "Code search",
+   "path": [
+    "Bitbucket",
+    "Search"
+   ],
+   "url": "/plugins/servlet/search",
+   "desc": "Search code across repositories (needs Elasticsearch/OpenSearch on the instance).",
+   "aliases": [
+    "grep all repos",
+    "find code",
+    "search code"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.account",
+   "app": "bitbucket",
+   "title": "Account",
+   "path": [
+    "Bitbucket",
+    "Manage account"
+   ],
+   "url": "/account",
+   "desc": "Your name, email, avatar and password.",
+   "aliases": [
+    "my account",
+    "change email"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.ssh",
+   "app": "bitbucket",
+   "title": "SSH keys",
+   "path": [
+    "Bitbucket",
+    "Manage account",
+    "SSH keys"
+   ],
+   "url": "/plugins/servlet/ssh/account/keys",
+   "desc": "Add or remove your SSH keys for git over SSH.",
+   "aliases": [
+    "add ssh key",
+    "git ssh access",
+    "public key"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.gpg",
+   "app": "bitbucket",
+   "title": "GPG keys",
+   "path": [
+    "Bitbucket",
+    "Manage account",
+    "GPG keys"
+   ],
+   "url": "/plugins/servlet/gpg/account/keys",
+   "desc": "GPG keys used to verify your signed commits.",
+   "aliases": [
+    "signed commits",
+    "verify commits"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.tokens",
+   "app": "bitbucket",
+   "title": "HTTP access tokens",
+   "path": [
+    "Bitbucket",
+    "Manage account",
+    "HTTP access tokens"
+   ],
+   "url": "/plugins/servlet/access-tokens/manage",
+   "desc": "Personal tokens for git over HTTPS and the REST API.",
+   "aliases": [
+    "personal access token",
+    "api token",
+    "git password",
+    "token for ci"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.repo",
+   "app": "bitbucket",
+   "title": "Source",
+   "path": [
+    "Bitbucket",
+    "Repository",
+    "Source"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/browse",
+   "desc": "Browse the repository's files on a branch.",
+   "aliases": [
+    "view files",
+    "readme",
+    "file tree"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.repo.commits",
+   "app": "bitbucket",
+   "title": "Commits",
+   "path": [
+    "Bitbucket",
+    "Repository",
+    "Commits"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/commits",
+   "desc": "Commit history of a branch.",
+   "aliases": [
+    "history",
+    "git log",
+    "who committed"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.repo.branches",
+   "app": "bitbucket",
+   "title": "Branches",
+   "path": [
+    "Bitbucket",
+    "Repository",
+    "Branches"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/branches",
+   "desc": "All branches with ahead/behind counts, pull requests and builds; delete branches here.",
+   "aliases": [
+    "delete branch",
+    "stale branches",
+    "list branches"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.repo.prs",
+   "app": "bitbucket",
+   "title": "Pull requests",
+   "path": [
+    "Bitbucket",
+    "Repository",
+    "Pull requests"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/pull-requests",
+   "desc": "Open, merged and declined pull requests.",
+   "aliases": [
+    "open prs",
+    "code reviews",
+    "merge requests"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.repo.pr.create",
+   "app": "bitbucket",
+   "title": "Create pull request",
+   "path": [
+    "Bitbucket",
+    "Repository",
+    "Create pull request"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/pull-requests?create",
+   "desc": "Open a pull request from a branch or fork.",
+   "aliases": [
+    "new pr",
+    "open pull request",
+    "request review"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.repo.compare",
+   "app": "bitbucket",
+   "title": "Compare",
+   "path": [
+    "Bitbucket",
+    "Repository",
+    "Compare"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/compare",
+   "desc": "Diff two branches, tags or commits.",
+   "aliases": [
+    "diff branches",
+    "what changed between"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.repo.fork",
+   "app": "bitbucket",
+   "title": "Fork",
+   "path": [
+    "Bitbucket",
+    "Repository",
+    "Fork"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}?fork",
+   "desc": "Fork the repository into your personal project or another project.",
+   "aliases": [
+    "make a fork",
+    "copy repository"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.repo.clone",
+   "app": "bitbucket",
+   "title": "Clone",
+   "path": [
+    "Bitbucket",
+    "Repository",
+    "Clone"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/browse",
+   "desc": "The HTTPS and SSH clone URLs.",
+   "aliases": [
+    "git clone url",
+    "checkout the repo",
+    "ssh url"
+   ],
+   "tip": "Use Clone in the sidebar.",
+   "verified": false
+  },
+  {
+   "id": "bb.rs.details",
+   "app": "bitbucket",
+   "title": "Repository details",
+   "path": [
+    "Bitbucket",
+    "Repository settings",
+    "Repository details"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/settings",
+   "desc": "Name, description, default branch, forking, and delete or move the repository. Repository admins only.",
+   "aliases": [
+    "rename repository",
+    "change default branch",
+    "delete repository",
+    "move repo to another project",
+    "disable forking"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.rs.permissions",
+   "app": "bitbucket",
+   "title": "Repository permissions",
+   "path": [
+    "Bitbucket",
+    "Repository settings",
+    "Repository permissions"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/permissions",
+   "desc": "Grant users and groups read, write or admin on this repository, on top of project permissions.",
+   "aliases": [
+    "give access to repo",
+    "add a user to repository",
+    "who has write access",
+    "make someone repo admin",
+    "public access"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.rs.branch-perms",
+   "app": "bitbucket",
+   "title": "Branch permissions",
+   "path": [
+    "Bitbucket",
+    "Repository settings",
+    "Branch permissions"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/permissions/branches",
+   "desc": "Restrict pushes, deletes, rewrites and changes without a pull request on branches or patterns.",
+   "aliases": [
+    "stop pushes to main",
+    "protect master",
+    "prevent force push",
+    "require pull request",
+    "lock branch"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.rs.branching-model",
+   "app": "bitbucket",
+   "title": "Branching model",
+   "path": [
+    "Bitbucket",
+    "Repository settings",
+    "Branching model"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/settings/branching-model",
+   "desc": "Development and production branches and the prefixes for feature, bugfix, hotfix and release branches.",
+   "aliases": [
+    "branch prefixes",
+    "gitflow",
+    "feature branch naming"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.rs.prs",
+   "app": "bitbucket",
+   "title": "Pull request settings",
+   "path": [
+    "Bitbucket",
+    "Repository settings",
+    "Pull requests"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/settings/pull-requests",
+   "desc": "Merge checks (minimum approvals, successful builds, no open tasks), merge strategies, auto-decline and auto-merge.",
+   "aliases": [
+    "require approvals",
+    "minimum reviewers",
+    "merge strategy",
+    "squash merge",
+    "require green build",
+    "merge checks"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.rs.reviewers",
+   "app": "bitbucket",
+   "title": "Default reviewers",
+   "path": [
+    "Bitbucket",
+    "Repository settings",
+    "Default reviewers"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/settings/reviewer-groups",
+   "desc": "Reviewers added automatically to pull requests by source and target branch.",
+   "aliases": [
+    "auto add reviewers",
+    "code owners",
+    "required reviewers"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.rs.hooks",
+   "app": "bitbucket",
+   "title": "Hooks",
+   "path": [
+    "Bitbucket",
+    "Repository settings",
+    "Hooks"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/settings/hooks",
+   "desc": "Pre-receive and post-receive hooks and merge checks provided by apps.",
+   "aliases": [
+    "repository hooks",
+    "reject commits",
+    "pre receive hook"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.rs.webhooks",
+   "app": "bitbucket",
+   "title": "Webhooks",
+   "path": [
+    "Bitbucket",
+    "Repository settings",
+    "Webhooks"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/settings/webhooks",
+   "desc": "HTTP callbacks on push, pull request and other repository events.",
+   "aliases": [
+    "notify jenkins",
+    "trigger ci on push",
+    "web hook url"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.rs.access-keys",
+   "app": "bitbucket",
+   "title": "Access keys",
+   "path": [
+    "Bitbucket",
+    "Repository settings",
+    "Access keys"
+   ],
+   "url": "/plugins/servlet/ssh/projects/{bbproject}/repos/{repo}/keys",
+   "desc": "SSH keys that give a server or CI read or write access to just this repository.",
+   "aliases": [
+    "deploy key",
+    "ci ssh key",
+    "read only key for build server"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.rs.tokens",
+   "app": "bitbucket",
+   "title": "Repository HTTP access tokens",
+   "path": [
+    "Bitbucket",
+    "Repository settings",
+    "HTTP access tokens"
+   ],
+   "url": "/plugins/servlet/access-tokens/projects/{bbproject}/repos/{repo}/manage",
+   "desc": "Tokens scoped to this repository for CI and scripts.",
+   "aliases": [
+    "repo token",
+    "token for pipeline"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.ps.details",
+   "app": "bitbucket",
+   "title": "Project details",
+   "path": [
+    "Bitbucket",
+    "Project settings",
+    "Project details"
+   ],
+   "url": "/projects/{bbproject}/settings",
+   "desc": "Project name, key, avatar and description; delete the project. Project admins only.",
+   "aliases": [
+    "rename project",
+    "project avatar",
+    "delete project"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.ps.permissions",
+   "app": "bitbucket",
+   "title": "Project permissions",
+   "path": [
+    "Bitbucket",
+    "Project settings",
+    "Project permissions"
+   ],
+   "url": "/projects/{bbproject}/permissions",
+   "desc": "Read, write, create-repository and admin for users and groups on every repository in the project.",
+   "aliases": [
+    "give access to all repos in project",
+    "project admins",
+    "who can create repos"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.ps.branch-perms",
+   "app": "bitbucket",
+   "title": "Project branch permissions",
+   "path": [
+    "Bitbucket",
+    "Project settings",
+    "Branch permissions"
+   ],
+   "url": "/projects/{bbproject}/permissions/branches",
+   "desc": "Branch restrictions inherited by every repository in the project.",
+   "aliases": [
+    "protect main in all repos",
+    "project wide branch rules"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.ps.prs",
+   "app": "bitbucket",
+   "title": "Project pull request settings",
+   "path": [
+    "Bitbucket",
+    "Project settings",
+    "Pull requests"
+   ],
+   "url": "/projects/{bbproject}/settings/pull-requests",
+   "desc": "Default merge checks and merge strategies inherited by the project's repositories.",
+   "aliases": [
+    "default merge checks",
+    "project merge strategy"
+   ],
+   "verified": false
+  },
+  {
+   "id": "bb.ps.hooks",
+   "app": "bitbucket",
+   "title": "Project hooks",
+   "path": [
+    "Bitbucket",
+    "Project settings",
+    "Hooks"
+   ],
+   "url": "/projects/{bbproject}/settings/hooks",
+   "desc": "Hooks enabled for every repository in the project.",
+   "aliases": [
+    "project hooks"
+   ],
+   "verified": false
+  }
+ ],
+ "workflows": [
+  {
+   "id": "wf.jira.add-member",
+   "app": "jira",
+   "title": "Give someone access to a Jira project",
+   "desc": "Add a user or group to a project role, then check the permission scheme grants that role what they need.",
+   "aliases": [
+    "onboard someone to project",
+    "add team member to jira"
+   ],
+   "steps": [
+    {
+     "node": "jira.pc.roles",
+     "do": "Add user to a role, e.g. Developers"
+    },
+    {
+     "node": "jira.pc.permissions",
+     "do": "Check which permissions that role has"
+    }
+   ]
+  },
+  {
+   "id": "wf.jira.add-status",
+   "app": "jira",
+   "title": "Add a status to the workflow",
+   "desc": "Edit the project's workflow, then map the new status to a board column.",
+   "aliases": [
+    "new column on board",
+    "add in review status"
+   ],
+   "steps": [
+    {
+     "node": "jira.pc.workflows",
+     "do": "Edit the workflow, add the status and its transitions, publish"
+    },
+    {
+     "node": "jira.board.config",
+     "do": "Columns: drag the new status into a column"
+    }
+   ]
+  },
+  {
+   "id": "wf.jira.add-field",
+   "app": "jira",
+   "title": "Show a field on the create screen",
+   "desc": "Find the screen used for the create operation and add the field to it.",
+   "aliases": [
+    "field missing when creating issue",
+    "add custom field to form"
+   ],
+   "steps": [
+    {
+     "node": "jira.pc.screens",
+     "do": "Open the screen used for Create issue"
+    },
+    {
+     "node": "jira.pc.fields",
+     "do": "Check the field is not hidden in the field configuration"
+    }
+   ]
+  },
+  {
+   "id": "wf.conf.share-space",
+   "app": "confluence",
+   "title": "Give a team access to a space",
+   "desc": "Grant a group view (and add) in space permissions.",
+   "aliases": [
+    "share space with team",
+    "let others edit my space"
+   ],
+   "steps": [
+    {
+     "node": "conf.st.permissions",
+     "do": "Edit permissions, add the group, tick View and Add"
+    }
+   ]
+  },
+  {
+   "id": "wf.bb.protect-main",
+   "app": "bitbucket",
+   "title": "Protect the main branch",
+   "desc": "Block direct pushes and require pull requests with approvals and green builds.",
+   "aliases": [
+    "require pr for main",
+    "stop pushing straight to master"
+   ],
+   "steps": [
+    {
+     "node": "bb.rs.branch-perms",
+     "do": "Add permission on main: prevent changes without a pull request, prevent rewrites and deletion"
+    },
+    {
+     "node": "bb.rs.prs",
+     "do": "Merge checks: minimum approvals, minimum successful builds"
+    }
+   ]
+  },
+  {
+   "id": "wf.bb.ci-access",
+   "app": "bitbucket",
+   "title": "Give a build server access to a repository",
+   "desc": "Add a read-only SSH access key, or a repository HTTP access token, and a webhook to trigger builds.",
+   "aliases": [
+    "jenkins access to repo",
+    "ci clone access"
+   ],
+   "steps": [
+    {
+     "node": "bb.rs.access-keys",
+     "do": "Add the server's public key, read access"
+    },
+    {
+     "node": "bb.rs.webhooks",
+     "do": "Create a webhook on push pointing at the CI server"
+    }
+   ]
+  }
+ ]
+}

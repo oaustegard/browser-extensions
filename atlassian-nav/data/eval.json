@@ -1,0 +1,342 @@
+[
+ {
+  "q": "how do I add someone to my project",
+  "app": "jira",
+  "expect": [
+   "jira.pc.roles",
+   "wf.jira.add-member"
+  ]
+ },
+ {
+  "q": "who can see this project",
+  "app": "jira",
+  "expect": [
+   "jira.pc.permissions"
+  ]
+ },
+ {
+  "q": "api token for a script",
+  "app": "jira",
+  "expect": [
+   "jira.pat"
+  ]
+ },
+ {
+  "q": "add an In Review column",
+  "app": "jira",
+  "expect": [
+   "wf.jira.add-status",
+   "jira.pc.workflows",
+   "jira.board.config"
+  ]
+ },
+ {
+  "q": "make the component field mandatory",
+  "app": "jira",
+  "expect": [
+   "jira.pc.fields"
+  ]
+ },
+ {
+  "q": "field doesnt show up when I create a ticket",
+  "app": "jira",
+  "expect": [
+   "wf.jira.add-field",
+   "jira.pc.screens"
+  ]
+ },
+ {
+  "q": "stop jira emailing everyone",
+  "app": "jira",
+  "expect": [
+   "jira.pc.notifications"
+  ]
+ },
+ {
+  "q": "create a new fix version",
+  "app": "jira",
+  "expect": [
+   "jira.pc.versions",
+   "jira.project.releases"
+  ]
+ },
+ {
+  "q": "my tickets",
+  "app": "jira",
+  "expect": [
+   "jira.search.mine"
+  ]
+ },
+ {
+  "q": "quick filter on the board",
+  "app": "jira",
+  "expect": [
+   "jira.board.config"
+  ]
+ },
+ {
+  "q": "burndown",
+  "app": "jira",
+  "expect": [
+   "jira.project.reports"
+  ]
+ },
+ {
+  "q": "save this search",
+  "app": "jira",
+  "expect": [
+   "jira.filters",
+   "jira.search"
+  ]
+ },
+ {
+  "q": "change project lead",
+  "app": "jira",
+  "expect": [
+   "jira.pc.details"
+  ]
+ },
+ {
+  "q": "hide a ticket from contractors",
+  "app": "jira",
+  "expect": [
+   "jira.pc.issuesecurity"
+  ]
+ },
+ {
+  "q": "jira automation rule",
+  "app": "jira",
+  "expect": [
+   "jira.pc.automation"
+  ]
+ },
+ {
+  "q": "restore a deleted page",
+  "app": "confluence",
+  "expect": [
+   "conf.st.trash"
+  ]
+ },
+ {
+  "q": "who can see this space",
+  "app": "confluence",
+  "expect": [
+   "conf.st.permissions"
+  ]
+ },
+ {
+  "q": "permissions",
+  "app": "confluence",
+  "expect": [
+   "conf.st.permissions",
+   "conf.page.restrictions"
+  ]
+ },
+ {
+  "q": "permissions",
+  "app": "jira",
+  "expect": [
+   "jira.pc.permissions",
+   "jira.pc.roles"
+  ]
+ },
+ {
+  "q": "permissions",
+  "app": "bitbucket",
+  "expect": [
+   "bb.rs.permissions",
+   "bb.ps.permissions"
+  ]
+ },
+ {
+  "q": "go back to yesterdays version of this page",
+  "app": "confluence",
+  "expect": [
+   "conf.page.history"
+  ]
+ },
+ {
+  "q": "make this page private",
+  "app": "confluence",
+  "expect": [
+   "conf.page.restrictions"
+  ]
+ },
+ {
+  "q": "too many confluence emails",
+  "app": "confluence",
+  "expect": [
+   "conf.notifications",
+   "conf.watches"
+  ]
+ },
+ {
+  "q": "export the space to pdf",
+  "app": "confluence",
+  "expect": [
+   "conf.st.export"
+  ]
+ },
+ {
+  "q": "change the space logo",
+  "app": "confluence",
+  "expect": [
+   "conf.st.colours"
+  ]
+ },
+ {
+  "q": "move pages around in the tree",
+  "app": "confluence",
+  "expect": [
+   "conf.space.reorder"
+  ]
+ },
+ {
+  "q": "archive this space",
+  "app": "confluence",
+  "expect": [
+   "conf.st.edit"
+  ]
+ },
+ {
+  "q": "where did my draft go",
+  "app": "confluence",
+  "expect": [
+   "conf.drafts"
+  ]
+ },
+ {
+  "q": "page template",
+  "app": "confluence",
+  "expect": [
+   "conf.st.templates"
+  ]
+ },
+ {
+  "q": "stop people pushing to master",
+  "app": "bitbucket",
+  "expect": [
+   "bb.rs.branch-perms",
+   "wf.bb.protect-main",
+   "bb.ps.branch-perms"
+  ]
+ },
+ {
+  "q": "require two approvals",
+  "app": "bitbucket",
+  "expect": [
+   "bb.rs.prs",
+   "wf.bb.protect-main"
+  ]
+ },
+ {
+  "q": "add my ssh key",
+  "app": "bitbucket",
+  "expect": [
+   "bb.ssh"
+  ]
+ },
+ {
+  "q": "deploy key for jenkins",
+  "app": "bitbucket",
+  "expect": [
+   "bb.rs.access-keys",
+   "wf.bb.ci-access"
+  ]
+ },
+ {
+  "q": "change default branch",
+  "app": "bitbucket",
+  "expect": [
+   "bb.rs.details"
+  ]
+ },
+ {
+  "q": "trigger build on push",
+  "app": "bitbucket",
+  "expect": [
+   "bb.rs.webhooks",
+   "wf.bb.ci-access"
+  ]
+ },
+ {
+  "q": "squash merge",
+  "app": "bitbucket",
+  "expect": [
+   "bb.rs.prs"
+  ]
+ },
+ {
+  "q": "delete old branches",
+  "app": "bitbucket",
+  "expect": [
+   "bb.repo.branches"
+  ]
+ },
+ {
+  "q": "open a pr",
+  "app": "bitbucket",
+  "expect": [
+   "bb.repo.pr.create"
+  ]
+ },
+ {
+  "q": "git password",
+  "app": "bitbucket",
+  "expect": [
+   "bb.tokens"
+  ]
+ },
+ {
+  "q": "auto add reviewers",
+  "app": "bitbucket",
+  "expect": [
+   "bb.rs.reviewers"
+  ]
+ },
+ {
+  "q": "confluence space permissions",
+  "app": "jira",
+  "expect": [
+   "conf.st.permissions"
+  ]
+ },
+ {
+  "q": "protect main",
+  "app": "jira",
+  "expect": [
+   "bb.rs.branch-perms",
+   "wf.bb.protect-main"
+  ]
+ },
+ {
+  "q": "install an app from the marketplace",
+  "app": "jira",
+  "expect": []
+ },
+ {
+  "q": "configure ldap",
+  "app": "confluence",
+  "expect": []
+ },
+ {
+  "q": "renew the license",
+  "app": "jira",
+  "expect": []
+ },
+ {
+  "q": "reindex jira",
+  "app": "jira",
+  "expect": []
+ },
+ {
+  "q": "book a meeting room",
+  "app": null,
+  "expect": []
+ },
+ {
+  "q": "upgrade bitbucket",
+  "app": "bitbucket",
+  "expect": []
+ }
+]
