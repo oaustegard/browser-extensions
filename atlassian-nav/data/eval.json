@@ -1083,5 +1083,382 @@
   "q": "install a new Jira plugin from the marketplace",
   "app": "jira",
   "expect": []
+ },
+ {
+  "q": "who can see my space",
+  "app": "confluence",
+  "expect": [
+   "conf.st.permissions"
+  ]
+ },
+ {
+  "q": "make the space private",
+  "app": "confluence",
+  "expect": [
+   "conf.st.permissions"
+  ]
+ },
+ {
+  "q": "restore a page I deleted",
+  "app": "confluence",
+  "expect": [
+   "conf.st.trash"
+  ]
+ },
+ {
+  "q": "rename the space",
+  "app": "confluence",
+  "expect": [
+   "conf.st.edit"
+  ]
+ },
+ {
+  "q": "find pages nobody links to",
+  "app": "confluence",
+  "expect": []
+ },
+ {
+  "q": "change the space theme",
+  "app": "confluence",
+  "expect": [
+   "conf.st.theme"
+  ]
+ },
+ {
+  "q": "space logo and colours",
+  "app": "confluence",
+  "expect": [
+   "conf.st.colours"
+  ]
+ },
+ {
+  "q": "add a link to the sidebar",
+  "app": "confluence",
+  "expect": [
+   "conf.st.sidebar"
+  ]
+ },
+ {
+  "q": "reorder the page tree",
+  "app": "confluence",
+  "expect": [
+   "conf.space.reorder"
+  ]
+ },
+ {
+  "q": "page templates for this space",
+  "app": "confluence",
+  "expect": [
+   "conf.st.templates"
+  ]
+ },
+ {
+  "q": "all files attached in the space",
+  "app": "confluence",
+  "expect": [
+   "conf.st.attachments"
+  ]
+ },
+ {
+  "q": "export the whole space to pdf",
+  "app": "confluence",
+  "expect": [
+   "conf.st.export"
+  ]
+ },
+ {
+  "q": "links that point to pages that don't exist",
+  "app": "confluence",
+  "expect": [
+   "conf.st.undefined"
+  ]
+ },
+ {
+  "q": "connect this space to jira",
+  "app": "confluence",
+  "expect": [
+   "conf.st.integrations"
+  ]
+ },
+ {
+  "q": "custom css for the space",
+  "app": "confluence",
+  "expect": [
+   "conf.st.stylesheet"
+  ]
+ },
+ {
+  "q": "bulk delete pages in a space",
+  "app": "confluence",
+  "expect": []
+ },
+ {
+  "q": "make a copy of a whole space",
+  "app": "confluence",
+  "expect": [
+   "conf.st.copy"
+  ]
+ },
+ {
+  "q": "delete this space",
+  "app": "confluence",
+  "expect": [
+   "conf.st.delete"
+  ]
+ },
+ {
+  "q": "pages list for this space",
+  "app": "confluence",
+  "expect": [
+   "conf.space.pages"
+  ]
+ },
+ {
+  "q": "import pages from a zip file",
+  "app": "confluence",
+  "expect": []
+ },
+ {
+  "q": "how do i see the old versions of this page",
+  "app": "confluence",
+  "expect": [
+   "conf.page.history"
+  ]
+ },
+ {
+  "q": "who can see this page",
+  "app": "confluence",
+  "expect": [
+   "conf.page.people"
+  ]
+ },
+ {
+  "q": "download this page as a word file",
+  "app": "confluence",
+  "expect": [
+   "conf.page.export_word"
+  ]
+ },
+ {
+  "q": "upload a docx and make it a page",
+  "app": "confluence",
+  "expect": [
+   "conf.page.import_word"
+  ]
+ },
+ {
+  "q": "get me notified when this page changes",
+  "app": "confluence",
+  "expect": [
+   "conf.page.watch"
+  ]
+ },
+ {
+  "q": "email this page to a colleague",
+  "app": "confluence",
+  "expect": [
+   "conf.page.share"
+  ]
+ },
+ {
+  "q": "bookmark this page so i can find it later",
+  "app": "confluence",
+  "expect": [
+   "conf.page.save"
+  ]
+ },
+ {
+  "q": "how do i attach a file to this page",
+  "app": "confluence",
+  "expect": [
+   "conf.page.attachments"
+  ]
+ },
+ {
+  "q": "export page to pdf",
+  "app": "confluence",
+  "expect": [
+   "conf.page.pdf"
+  ]
+ },
+ {
+  "q": "page properties and info",
+  "app": "confluence",
+  "expect": [
+   "conf.page.info"
+  ]
+ },
+ {
+  "q": "lock this page so only some people can edit",
+  "app": "confluence",
+  "expect": [
+   "conf.page.restrictions"
+  ]
+ },
+ {
+  "q": "duplicate this page",
+  "app": "confluence",
+  "expect": [
+   "conf.page.copy"
+  ]
+ },
+ {
+  "q": "throw away this page",
+  "app": "confluence",
+  "expect": [
+   "conf.page.delete"
+  ]
+ },
+ {
+  "q": "show me the raw wiki markup",
+  "app": "confluence",
+  "expect": [
+   "conf.page.source"
+  ]
+ },
+ {
+  "q": "like this page",
+  "app": "confluence",
+  "expect": [
+   "conf.page.like"
+  ]
+ },
+ {
+  "q": "leave a reply at the bottom of the page",
+  "app": "confluence",
+  "expect": [
+   "conf.page.comment"
+  ]
+ },
+ {
+  "q": "where do I find pages I starred",
+  "app": "confluence",
+  "expect": [
+   "conf.saved",
+   "conf.dashboard.starred"
+  ]
+ },
+ {
+  "q": "too many confluence emails how do I cut them down",
+  "app": "confluence",
+  "expect": [
+   "conf.notifications"
+  ]
+ },
+ {
+  "q": "which pages am I watching",
+  "app": "confluence",
+  "expect": [
+   "conf.watches"
+  ]
+ },
+ {
+  "q": "i lost an unfinished page i was writing",
+  "app": "confluence",
+  "expect": [
+   "conf.drafts"
+  ]
+ },
+ {
+  "q": "make an api token for scripts",
+  "app": "confluence",
+  "expect": [
+   "conf.pat"
+  ]
+ },
+ {
+  "q": "change my time zone",
+  "app": "confluence",
+  "expect": [
+   "conf.settings"
+  ]
+ },
+ {
+  "q": "editor prefrences",
+  "app": "confluence",
+  "expect": [
+   "conf.settings.editor"
+  ]
+ },
+ {
+  "q": "show me all the spaces",
+  "app": "confluence",
+  "expect": [
+   "conf.spaces"
+  ]
+ },
+ {
+  "q": "how do i make a new team space",
+  "app": "confluence",
+  "expect": [
+   "conf.space.create"
+  ]
+ },
+ {
+  "q": "find a page using cql",
+  "app": "confluence",
+  "expect": [
+   "conf.search"
+  ]
+ },
+ {
+  "q": "find a coworker's phone number",
+  "app": "confluence",
+  "expect": [
+   "conf.people.directory",
+   "conf.people.profile"
+  ]
+ },
+ {
+  "q": "what did i edit last",
+  "app": "confluence",
+  "expect": [
+   "conf.dashboard.recentlyworked"
+  ]
+ },
+ {
+  "q": "keyboard shortcut list",
+  "app": "confluence",
+  "expect": [
+   "conf.help.shortcuts"
+  ]
+ },
+ {
+  "q": "change my profile pic",
+  "app": "confluence",
+  "expect": [
+   "conf.profile.image"
+  ]
+ },
+ {
+  "q": "what tasks are assigned to me",
+  "app": "confluence",
+  "expect": [
+   "conf.profile.tasks"
+  ]
+ },
+ {
+  "q": "who do i follow",
+  "app": "confluence",
+  "expect": [
+   "conf.profile.network"
+  ]
+ },
+ {
+  "q": "turn on 2fa with an authenticator app",
+  "app": "confluence",
+  "expect": [
+   "conf.settings.twostep"
+  ]
+ },
+ {
+  "q": "change my confluence password",
+  "app": "confluence",
+  "expect": []
+ },
+ {
+  "q": "add a new user to the whole site",
+  "app": "confluence",
+  "expect": []
  }
 ]

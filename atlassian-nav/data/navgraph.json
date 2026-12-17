@@ -1,7 +1,8 @@
 {
  "version": 1,
  "verified_on": {
-  "jira": "11.3.12"
+  "jira": "11.3.12",
+  "confluence": "10.2.19"
  },
  "nodes": [
   {
@@ -643,7 +644,7 @@
     "recently viewed",
     "what's new"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.spaces",
@@ -661,25 +662,25 @@
     "find a space",
     "all spaces"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.space.create",
    "app": "confluence",
-   "title": "Create space",
+   "title": "Create Space",
    "path": [
     "Confluence",
     "Spaces",
-    "Create space"
+    "Create Space"
    ],
-   "url": "/spacedirectory/view.action",
+   "url": "/spaces/createspace-start.action",
    "desc": "Create a new space (needs the global Create Space permission).",
    "aliases": [
     "new space",
     "make a team space"
    ],
    "tip": "Use Create space in the Spaces menu.",
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.search",
@@ -696,7 +697,7 @@
     "cql",
     "advanced search"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.profile",
@@ -713,7 +714,7 @@
     "profile photo",
     "avatar"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.settings",
@@ -731,7 +732,7 @@
     "language",
     "editor settings"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.notifications",
@@ -743,7 +744,7 @@
     "Settings",
     "Email"
    ],
-   "url": "/users/viewnotifications.action",
+   "url": "/users/viewmyemailsettings.action",
    "desc": "Which emails you get: daily digest, watches, own actions.",
    "aliases": [
     "too many emails",
@@ -751,7 +752,7 @@
     "email digest",
     "unsubscribe"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.watches",
@@ -762,14 +763,14 @@
     "Your profile",
     "Watches"
    ],
-   "url": "/users/viewmywatches.action",
+   "url": "/users/viewnotifications.action",
    "desc": "Pages and spaces you watch.",
    "aliases": [
     "stop watching",
     "what am I watching",
     "unwatch a page"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.drafts",
@@ -787,7 +788,7 @@
     "lost my edit",
     "resume editing"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.saved",
@@ -805,7 +806,7 @@
     "starred pages",
     "bookmarks"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.pat",
@@ -824,7 +825,7 @@
     "rest api key",
     "bearer token"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.space.home",
@@ -840,7 +841,7 @@
     "go to the space",
     "space overview"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.space.blog",
@@ -857,7 +858,7 @@
     "news posts",
     "announcements"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.space.reorder",
@@ -865,9 +866,9 @@
    "title": "Reorder pages",
    "path": [
     "Confluence",
-    "Space tools",
-    "Content tools",
-    "Reorder pages"
+    "Space Tools",
+    "Content Tools",
+    "Reorder Pages"
    ],
    "url": "/pages/reorderpages.action?key={space}",
    "desc": "Drag pages in the space's tree to new parents or positions.",
@@ -877,7 +878,7 @@
     "change hierarchy",
     "sort pages"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.page.info",
@@ -895,7 +896,7 @@
     "page links",
     "page metadata"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.page.history",
@@ -903,8 +904,8 @@
    "title": "Page history",
    "path": [
     "Confluence",
-    "Page",
-    "Page history"
+    "More actions",
+    "Page History"
    ],
    "url": "/pages/viewpreviousversions.action?pageId={pageId}",
    "desc": "Every version of a page; compare versions or restore one.",
@@ -914,7 +915,7 @@
     "compare versions",
     "undo an edit"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.page.attachments",
@@ -932,7 +933,7 @@
     "upload a file",
     "download attachment"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.page.pdf",
@@ -949,7 +950,7 @@
     "download as pdf",
     "print page"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.page.restrictions",
@@ -957,7 +958,7 @@
    "title": "Restrictions",
    "path": [
     "Confluence",
-    "Page",
+    "More actions",
     "Restrictions"
    ],
    "url": "/pages/viewinfo.action?pageId={pageId}",
@@ -968,8 +969,8 @@
     "restrict editing",
     "who can see this page"
    ],
-   "tip": "Use the padlock icon at the top of the page.",
-   "verified": false
+   "tip": "More actions > Restrictions, or the lock icon in the page header. Restrictions is a dialog, not a page; the menu item links to Page Information.",
+   "verified": true
   },
   {
    "id": "conf.page.move",
@@ -995,16 +996,17 @@
    "title": "Copy page",
    "path": [
     "Confluence",
-    "Page",
+    "More actions",
     "Copy"
    ],
-   "url": "/pages/copypage.action?idOfPageToCopy={pageId}",
+   "url": "/pages/viewpage.action?pageId={pageId}",
    "desc": "Copy a page, optionally with its children.",
    "aliases": [
     "duplicate page",
     "clone a page"
    ],
-   "verified": false
+   "verified": true,
+   "tip": "Open the page, then More actions > Copy. A direct link to the copy action returns a security-token error."
   },
   {
    "id": "conf.st.overview",
@@ -1012,7 +1014,7 @@
    "title": "Space overview",
    "path": [
     "Confluence",
-    "Space tools",
+    "Space Tools",
     "Overview"
    ],
    "url": "/spaces/viewspacesummary.action?key={space}",
@@ -1022,17 +1024,17 @@
     "space settings",
     "who administers this space"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.st.edit",
    "app": "confluence",
-   "title": "Edit space details",
+   "title": "Edit Space Details",
    "path": [
     "Confluence",
-    "Space tools",
+    "Space Tools",
     "Overview",
-    "Edit space details"
+    "Edit Space Details"
    ],
    "url": "/spaces/editspace.action?key={space}",
    "desc": "Rename the space, change its description, home page, categories, or set its status to archived.",
@@ -1042,7 +1044,7 @@
     "change home page",
     "space category"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.st.permissions",
@@ -1050,7 +1052,7 @@
    "title": "Space permissions",
    "path": [
     "Confluence",
-    "Space tools",
+    "Space Tools",
     "Permissions"
    ],
    "url": "/spaces/spacepermissions.action?key={space}",
@@ -1062,7 +1064,7 @@
     "make space private",
     "space admins"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.st.trash",
@@ -1090,8 +1092,8 @@
    "title": "Templates",
    "path": [
     "Confluence",
-    "Space tools",
-    "Content tools",
+    "Space Tools",
+    "Content Tools",
     "Templates"
    ],
    "url": "/pages/templates2/listpagetemplates.action?key={space}",
@@ -1101,25 +1103,7 @@
     "page template",
     "blueprints"
    ],
-   "verified": false
-  },
-  {
-   "id": "conf.st.orphans",
-   "app": "confluence",
-   "title": "Orphaned pages",
-   "path": [
-    "Confluence",
-    "Space tools",
-    "Content tools",
-    "Orphaned pages"
-   ],
-   "url": "/pages/listorphanedpages.action?key={space}",
-   "desc": "Pages nothing links to.",
-   "aliases": [
-    "unlinked pages",
-    "lost pages"
-   ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.st.attachments",
@@ -1127,8 +1111,8 @@
    "title": "Space attachments",
    "path": [
     "Confluence",
-    "Space tools",
-    "Content tools",
+    "Space Tools",
+    "Content Tools",
     "Attachments"
    ],
    "url": "/spaces/listattachmentsforspace.action?key={space}",
@@ -1137,7 +1121,7 @@
     "all files in space",
     "find an attachment"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.st.export",
@@ -1145,8 +1129,8 @@
    "title": "Export space",
    "path": [
     "Confluence",
-    "Space tools",
-    "Content tools",
+    "Space Tools",
+    "Content Tools",
     "Export"
    ],
    "url": "/spaces/exportspacewelcome.action?key={space}",
@@ -1156,7 +1140,7 @@
     "download whole space",
     "space to pdf"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.st.theme",
@@ -1164,8 +1148,8 @@
    "title": "Themes",
    "path": [
     "Confluence",
-    "Space tools",
-    "Look and feel",
+    "Space Tools",
+    "Look and Feel",
     "Themes"
    ],
    "url": "/spaces/choosetheme.action?key={space}",
@@ -1173,17 +1157,17 @@
    "aliases": [
     "change theme"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.st.colours",
    "app": "confluence",
-   "title": "Colour scheme",
+   "title": "Color Scheme",
    "path": [
     "Confluence",
-    "Space tools",
-    "Look and feel",
-    "Colour scheme"
+    "Space Tools",
+    "Look and Feel",
+    "Color Scheme"
    ],
    "url": "/spaces/lookandfeel.action?key={space}",
    "desc": "Space colours and logo.",
@@ -1192,7 +1176,7 @@
     "change colors",
     "branding"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.st.sidebar",
@@ -1200,18 +1184,18 @@
    "title": "Sidebar, header and footer",
    "path": [
     "Confluence",
-    "Space tools",
-    "Look and feel",
+    "Space Tools",
+    "Look and Feel",
     "Sidebar, header and footer"
    ],
-   "url": "/spaces/viewsharedlinks.action?key={space}",
+   "url": "/spaces/custompagecontent.action?key={space}",
    "desc": "Space shortcuts in the sidebar and custom header/footer content.",
    "aliases": [
     "add sidebar link",
     "space shortcuts",
     "custom footer"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.st.delete",
@@ -1219,9 +1203,9 @@
    "title": "Delete space",
    "path": [
     "Confluence",
-    "Space tools",
+    "Space Tools",
     "Overview",
-    "Delete space"
+    "Delete Space"
    ],
    "url": "/spaces/removespace.action?key={space}",
    "desc": "Delete the space and everything in it. Cannot be undone; export first.",
@@ -1229,7 +1213,7 @@
     "remove space",
     "get rid of space"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "conf.st.watchers",
@@ -1246,7 +1230,7 @@
     "notify me of changes in space"
    ],
    "tip": "Use Watch in the space's ••• menu.",
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.dashboard",
@@ -3674,6 +3658,806 @@
     "automatic actions",
     "auto rules"
    ],
+   "verified": true
+  },
+  {
+   "id": "conf.st.undefined",
+   "app": "confluence",
+   "title": "Undefined Pages",
+   "path": [
+    "Confluence",
+    "Space Tools",
+    "Content Tools",
+    "Undefined Pages"
+   ],
+   "url": "/pages/listundefinedpages.action?key={space}",
+   "desc": "Links in the space that point to pages that do not exist yet. Space administrators use it to find broken links.",
+   "aliases": [
+    "broken links",
+    "missing pages",
+    "links to nowhere",
+    "pages that don't exist yet"
+   ],
+   "verified": true
+  },
+  {
+   "id": "conf.st.rss",
+   "app": "confluence",
+   "title": "RSS Feeds",
+   "path": [
+    "Confluence",
+    "Space Tools",
+    "Content Tools",
+    "RSS Feeds"
+   ],
+   "url": "/spaces/listrssfeeds.action?key={space}",
+   "desc": "RSS feeds that publish the space's content to feed readers. Space administrators manage them.",
+   "aliases": [
+    "feed reader",
+    "subscribe to space updates",
+    "rss link"
+   ],
+   "verified": true
+  },
+  {
+   "id": "conf.st.copy",
+   "app": "confluence",
+   "title": "Copy Space",
+   "path": [
+    "Confluence",
+    "Space Tools",
+    "Overview",
+    "Copy Space"
+   ],
+   "url": "/spaces/copyspaceoptions.action?key={space}",
+   "desc": "Options to copy the whole space into a new space. Space administrators.",
+   "aliases": [
+    "duplicate space",
+    "clone a space",
+    "copy whole space",
+    "make a copy of a space"
+   ],
+   "verified": true
+  },
+  {
+   "id": "conf.st.integrations",
+   "app": "confluence",
+   "title": "Application Links",
+   "path": [
+    "Confluence",
+    "Space Tools",
+    "Integrations"
+   ],
+   "url": "/spaces/listentitylinks.action?key={space}&typeId=com.atlassian.applinks.api.application.confluence.ConfluenceSpaceEntityType",
+   "desc": "Links this space to other applications such as Jira. Space administrators.",
+   "aliases": [
+    "link to jira",
+    "application links",
+    "connect space to jira",
+    "external links"
+   ],
+   "tip": "Space Tools > Integrations. Without the typeId parameter the page shows a system error.",
+   "verified": true
+  },
+  {
+   "id": "conf.st.layout",
+   "app": "confluence",
+   "title": "Layout",
+   "path": [
+    "Confluence",
+    "Space Tools",
+    "Look and Feel",
+    "Layout"
+   ],
+   "url": "/spaces/listdecorators.action?key={space}",
+   "desc": "Choose the site layouts (page frame and decorators) that the space's pages use. Space administrators.",
+   "aliases": [
+    "page layout",
+    "header and footer layout",
+    "change layout",
+    "site layouts"
+   ],
+   "verified": true
+  },
+  {
+   "id": "conf.st.stylesheet",
+   "app": "confluence",
+   "title": "Stylesheet",
+   "path": [
+    "Confluence",
+    "Space Tools",
+    "Look and Feel",
+    "Stylesheet"
+   ],
+   "url": "/spaces/viewstylesheet.action?key={space}",
+   "desc": "View the custom CSS stylesheet applied to the space. Space administrators.",
+   "aliases": [
+    "custom css",
+    "space css",
+    "change styles",
+    "stylesheet"
+   ],
+   "verified": true
+  },
+  {
+   "id": "conf.space.pages",
+   "app": "confluence",
+   "title": "Pages",
+   "path": [
+    "Confluence",
+    "Space",
+    "Pages"
+   ],
+   "url": "/collector/pages.action?key={space}",
+   "desc": "The space's page list, including Recently Updated, for browsing content in the space. Anyone with view access.",
+   "aliases": [
+    "all pages in space",
+    "recently updated pages",
+    "pages list",
+    "list of pages"
+   ],
+   "verified": true
+  },
+  {
+   "id": "conf.page.people",
+   "app": "confluence",
+   "title": "People who can view",
+   "path": [
+    "Confluence",
+    "More actions",
+    "People who can view"
+   ],
+   "url": "/spaces/{space}/pages/{pageId}",
+   "desc": "Shows who can view this page, based on its restrictions. Anyone who can see the page can open it.",
+   "aliases": [
+    "who can see this page",
+    "page viewers",
+    "who has access to this page",
+    "who can view"
+   ],
+   "tip": "More actions > People who can view on the page.",
+   "verified": true
+  },
+  {
+   "id": "conf.page.source",
+   "app": "confluence",
+   "title": "View source",
+   "path": [
+    "Confluence",
+    "More actions",
+    "View Source"
+   ],
+   "url": "/plugins/viewsource/viewpagesrc.action?pageId={pageId}",
+   "desc": "Shows the page's wiki markup source for reading. Read-only view for users who can view the page.",
+   "aliases": [
+    "see the wiki markup",
+    "page source",
+    "raw text of the page",
+    "view src"
+   ],
+   "verified": true
+  },
+  {
+   "id": "conf.page.storage",
+   "app": "confluence",
+   "title": "View storage format",
+   "path": [
+    "Confluence",
+    "More actions",
+    "View Storage Format"
+   ],
+   "url": "/plugins/viewstorage/viewpagestorage.action?pageId={pageId}",
+   "desc": "Shows the page's underlying XHTML storage format for debugging. Mostly useful to developers and admins.",
+   "aliases": [
+    "xhtml of the page",
+    "storage format",
+    "raw html",
+    "see the xml behind the page"
+   ],
+   "verified": true
+  },
+  {
+   "id": "conf.page.export_word",
+   "app": "confluence",
+   "title": "Export to Word",
+   "path": [
+    "Confluence",
+    "More actions",
+    "Export to Word"
+   ],
+   "url": "/exportword?pageId={pageId}",
+   "desc": "Downloads the page as a Word document. Anyone who can view the page can export it.",
+   "aliases": [
+    "download as word",
+    "save page to docx",
+    "word export",
+    "convert page to word"
+   ],
+   "tip": "More actions > Export to Word. The link carries parameters the crawl did not capture.",
+   "verified": true
+  },
+  {
+   "id": "conf.page.import_word",
+   "app": "confluence",
+   "title": "Import Word document",
+   "path": [
+    "Confluence",
+    "More actions",
+    "Import Word Document"
+   ],
+   "url": "/pages/worddav/uploadimport.action",
+   "desc": "Opens the dialog to upload a Word document and turn it into this page's content. Needs edit permission on the page.",
+   "aliases": [
+    "upload word file",
+    "import docx",
+    "bring in a word doc",
+    "import word"
+   ],
+   "tip": "More actions > Import Word Document on the page.",
+   "verified": true
+  },
+  {
+   "id": "conf.page.delete",
+   "app": "confluence",
+   "title": "Delete page",
+   "path": [
+    "Confluence",
+    "More actions",
+    "Delete"
+   ],
+   "url": "/pages/removepage.action?pageId={pageId}",
+   "desc": "Moves the page to the trash after a confirmation. Requires delete permission in the space.",
+   "aliases": [
+    "remove this page",
+    "trash this page",
+    "get rid of a page",
+    "delete a page"
+   ],
+   "tip": "More actions > Delete opens a confirmation; cancel it to leave the page as it is.",
+   "verified": true
+  },
+  {
+   "id": "conf.page.watch",
+   "app": "confluence",
+   "title": "Watch this page",
+   "path": [
+    "Confluence",
+    "Page header",
+    "Watch"
+   ],
+   "url": "/pages/viewpage.action?pageId={pageId}",
+   "desc": "Turns on notifications for changes to this page. Any user who can view the page can watch it.",
+   "aliases": [
+    "get notified about changes",
+    "follow this page",
+    "subscribe to page",
+    "watch page"
+   ],
+   "tip": "Eye icon labelled Watch in the page header.",
+   "verified": true
+  },
+  {
+   "id": "conf.page.share",
+   "app": "confluence",
+   "title": "Share this page",
+   "path": [
+    "Confluence",
+    "Page header",
+    "Share"
+   ],
+   "url": "/pages/viewpage.action?pageId={pageId}",
+   "desc": "Opens a dialog to email a link to this page. Anyone who can view the page can share it.",
+   "aliases": [
+    "email this page",
+    "send link to page",
+    "share a page",
+    "send page to someone"
+   ],
+   "tip": "Share button in the page header.",
+   "verified": true
+  },
+  {
+   "id": "conf.page.save",
+   "app": "confluence",
+   "title": "Save page for later",
+   "path": [
+    "Confluence",
+    "Page header",
+    "Save for later"
+   ],
+   "url": "/pages/viewpage.action?pageId={pageId}",
+   "desc": "Adds this page to your saved list so you can find it later. Any user who can view the page can save it.",
+   "aliases": [
+    "bookmark this page",
+    "save page for later",
+    "favourite this page",
+    "star a page"
+   ],
+   "tip": "Save for later button in the page header. Saved pages show under Saved for later in your profile.",
+   "verified": true
+  },
+  {
+   "id": "conf.page.like",
+   "app": "confluence",
+   "title": "Like this page",
+   "path": [
+    "Confluence",
+    "Page footer",
+    "Like"
+   ],
+   "url": "/pages/viewpage.action?pageId={pageId}",
+   "desc": "Marks that you like this page. Any user who can view the page can like it.",
+   "aliases": [
+    "like the page",
+    "thumbs up",
+    "upvote page"
+   ],
+   "tip": "Like at the bottom of the page.",
+   "verified": true
+  },
+  {
+   "id": "conf.page.comment",
+   "app": "confluence",
+   "title": "Comment on this page",
+   "path": [
+    "Confluence",
+    "Page footer",
+    "Write a comment"
+   ],
+   "url": "/pages/viewpage.action?pageId={pageId}",
+   "desc": "Adds a comment at the bottom of the page. Any user who can view the page can comment.",
+   "aliases": [
+    "leave a comment",
+    "reply on page",
+    "add a note to the page",
+    "discuss this page"
+   ],
+   "tip": "Write a comment box at the bottom of the page.",
+   "verified": true
+  },
+  {
+   "id": "conf.help.shortcuts",
+   "app": "confluence",
+   "title": "Keyboard Shortcuts",
+   "path": [
+    "Confluence",
+    "Help",
+    "Keyboard Shortcuts"
+   ],
+   "url": "/dashboard.action",
+   "desc": "Dialog listing the keyboard shortcuts for navigation and editing. Any signed-in user.",
+   "aliases": [
+    "hotkeys",
+    "keyboard commands",
+    "shortcut list"
+   ],
+   "tip": "Help (?) icon > Keyboard Shortcuts, or press ? on any page. It is a dialog, not a page.",
+   "verified": true
+  },
+  {
+   "id": "conf.help.feedbuilder",
+   "app": "confluence",
+   "title": "Feed Builder",
+   "path": [
+    "Confluence",
+    "Help",
+    "Feed Builder"
+   ],
+   "url": "/configurerssfeed.action",
+   "desc": "Build a custom RSS feed of content in Confluence. Any signed-in user.",
+   "aliases": [
+    "rss feed",
+    "custom feed",
+    "subscribe to updates in a reader"
+   ],
+   "verified": true
+  },
+  {
+   "id": "conf.help.about",
+   "app": "confluence",
+   "title": "About Confluence",
+   "path": [
+    "Confluence",
+    "Help",
+    "About Confluence"
+   ],
+   "url": "/aboutconfluencepage.action",
+   "desc": "Shows the Confluence version and build details. Any signed-in user.",
+   "aliases": [
+    "which version",
+    "confluence version",
+    "build number"
+   ],
+   "verified": true
+  },
+  {
+   "id": "conf.create",
+   "app": "confluence",
+   "title": "Create blank page",
+   "path": [
+    "Confluence",
+    "Create",
+    "Create blank page"
+   ],
+   "url": "/plugins/createcontent/createpage-defaultspace.action",
+   "desc": "Opens the editor for a new blank page in your default space. Users with add-page permission in that space.",
+   "aliases": [
+    "new page",
+    "write a page",
+    "start a page"
+   ],
+   "tip": "Click Create in the header, or press c on any page.",
+   "verified": true
+  },
+  {
+   "id": "conf.dashboard.popular",
+   "app": "confluence",
+   "title": "Popular",
+   "path": [
+    "Confluence",
+    "Dashboard",
+    "Popular"
+   ],
+   "url": "/dashboard.action#popular",
+   "desc": "Popular pages and blog posts across the sites you can see. Any signed-in user.",
+   "aliases": [
+    "trending pages",
+    "most viewed",
+    "what's popular"
+   ],
+   "tip": "Dashboard sidebar, under Discover > Popular.",
+   "verified": true
+  },
+  {
+   "id": "conf.dashboard.starred",
+   "app": "confluence",
+   "title": "Saved for later",
+   "path": [
+    "Confluence",
+    "Dashboard",
+    "Saved for later"
+   ],
+   "url": "/dashboard.action#starred",
+   "desc": "Content you saved for later on the dashboard. Any signed-in user.",
+   "aliases": [
+    "starred on dashboard",
+    "my bookmarks",
+    "saved items"
+   ],
+   "tip": "Dashboard sidebar, under My work > Saved for later.",
+   "verified": true
+  },
+  {
+   "id": "conf.dashboard.recentlyworked",
+   "app": "confluence",
+   "title": "Recently worked on",
+   "path": [
+    "Confluence",
+    "Dashboard",
+    "Recently worked on"
+   ],
+   "url": "/dashboard.action#recently-worked",
+   "desc": "Pages and spaces you created or edited lately. Any signed-in user.",
+   "aliases": [
+    "my recent edits",
+    "what i edited",
+    "recent work"
+   ],
+   "tip": "Dashboard sidebar, under My work > Recently worked on.",
+   "verified": true
+  },
+  {
+   "id": "conf.dashboard.recentlyvisited",
+   "app": "confluence",
+   "title": "Recently visited",
+   "path": [
+    "Confluence",
+    "Dashboard",
+    "Recently visited"
+   ],
+   "url": "/dashboard.action",
+   "desc": "Pages you opened lately. Any signed-in user.",
+   "aliases": [
+    "history",
+    "pages i viewed",
+    "recently viewed"
+   ],
+   "tip": "Dashboard sidebar, under My work > Recently visited. Also in the profile menu as Recently viewed.",
+   "verified": true
+  },
+  {
+   "id": "conf.spaces.site",
+   "app": "confluence",
+   "title": "Site Spaces",
+   "path": [
+    "Confluence",
+    "Spaces",
+    "Space directory",
+    "Site Spaces"
+   ],
+   "url": "/spacedirectory/view.action",
+   "desc": "The space directory filtered to team and project spaces. Any signed-in user.",
+   "aliases": [
+    "team spaces",
+    "project spaces",
+    "non personal spaces"
+   ],
+   "tip": "Space directory, left sidebar > Site Spaces.",
+   "verified": true
+  },
+  {
+   "id": "conf.spaces.personal",
+   "app": "confluence",
+   "title": "Personal Spaces",
+   "path": [
+    "Confluence",
+    "Spaces",
+    "Space directory",
+    "Personal Spaces"
+   ],
+   "url": "/spacedirectory/view.action",
+   "desc": "The space directory filtered to personal spaces. Any signed-in user.",
+   "aliases": [
+    "personal spaces",
+    "people spaces",
+    "find someone's space"
+   ],
+   "tip": "Space directory, left sidebar > Personal Spaces.",
+   "verified": true
+  },
+  {
+   "id": "conf.spaces.my",
+   "app": "confluence",
+   "title": "My Spaces",
+   "path": [
+    "Confluence",
+    "Spaces",
+    "Space directory",
+    "My Spaces"
+   ],
+   "url": "/spacedirectory/view.action",
+   "desc": "The spaces you have favourited or follow. Any signed-in user.",
+   "aliases": [
+    "spaces i follow",
+    "favourite spaces",
+    "my spaces"
+   ],
+   "tip": "Space directory, left sidebar > My Spaces.",
+   "verified": true
+  },
+  {
+   "id": "conf.spaces.archived",
+   "app": "confluence",
+   "title": "Archived Spaces",
+   "path": [
+    "Confluence",
+    "Spaces",
+    "Space directory",
+    "Archived Spaces"
+   ],
+   "url": "/spacedirectory/view.action",
+   "desc": "Spaces that were archived and are read-only. Any signed-in user.",
+   "aliases": [
+    "old spaces",
+    "closed spaces",
+    "archived projects"
+   ],
+   "tip": "Space directory, left sidebar > Archived Spaces.",
+   "verified": true
+  },
+  {
+   "id": "conf.people.directory",
+   "app": "confluence",
+   "title": "People directory",
+   "path": [
+    "Confluence",
+    "People",
+    "People directory"
+   ],
+   "url": "/peopledirectory.action",
+   "desc": "Browse and search everyone with a Confluence account. Any signed-in user.",
+   "aliases": [
+    "find a person",
+    "staff list",
+    "who works here",
+    "employee directory"
+   ],
+   "tip": "Header People link opens the same directory.",
+   "verified": true
+  },
+  {
+   "id": "conf.people.personal",
+   "app": "confluence",
+   "title": "People with Personal Spaces",
+   "path": [
+    "Confluence",
+    "People",
+    "People directory",
+    "People with Personal Spaces"
+   ],
+   "url": "/peopledirectory.action",
+   "desc": "The people directory filtered to users who have a personal space. Any signed-in user.",
+   "aliases": [
+    "people with personal spaces",
+    "who has a personal space"
+   ],
+   "tip": "People directory, left sidebar > People with Personal Spaces.",
+   "verified": true
+  },
+  {
+   "id": "conf.people.profile",
+   "app": "confluence",
+   "title": "User profile",
+   "path": [
+    "Confluence",
+    "People",
+    "People directory",
+    "Profile"
+   ],
+   "url": "/users/viewuserprofile.action?username={user}",
+   "desc": "Another user's profile: details, activity and the content they touched. Any signed-in user.",
+   "aliases": [
+    "look up a person",
+    "someone's profile",
+    "contact details of a colleague"
+   ],
+   "tip": "Open a name in the People directory.",
+   "verified": true
+  },
+  {
+   "id": "conf.profile.edit",
+   "app": "confluence",
+   "title": "Edit profile",
+   "path": [
+    "Confluence",
+    "Your profile",
+    "Edit profile"
+   ],
+   "url": "/users/editmyprofile.action",
+   "desc": "Edit your own name, phone, job details and links on your profile. Any signed-in user.",
+   "aliases": [
+    "update my job title",
+    "change my phone",
+    "edit my details"
+   ],
+   "tip": "On your profile page, click Edit profile.",
+   "verified": true
+  },
+  {
+   "id": "conf.profile.image",
+   "app": "confluence",
+   "title": "Profile image",
+   "path": [
+    "Confluence",
+    "Your profile",
+    "Profile image"
+   ],
+   "url": "/users/profile/editmyprofilepicture.action",
+   "desc": "Upload or crop the picture shown next to your name. Any signed-in user.",
+   "aliases": [
+    "change my photo",
+    "upload avatar",
+    "profile picture"
+   ],
+   "tip": "Profile page sidebar > Profile image.",
+   "verified": true
+  },
+  {
+   "id": "conf.profile.tasks",
+   "app": "confluence",
+   "title": "Tasks",
+   "path": [
+    "Confluence",
+    "Your profile",
+    "Tasks"
+   ],
+   "url": "/plugins/inlinetasks/mytasks.action",
+   "desc": "Tasks assigned to you or created by you, filtered by status. Any signed-in user.",
+   "aliases": [
+    "my to dos",
+    "assigned to me",
+    "action items"
+   ],
+   "tip": "Profile page tabs > Tasks.",
+   "verified": true
+  },
+  {
+   "id": "conf.profile.network",
+   "app": "confluence",
+   "title": "Network",
+   "path": [
+    "Confluence",
+    "Your profile",
+    "Network"
+   ],
+   "url": "/users/viewfollow.action?username={user}",
+   "desc": "Recent activity from people you follow, and who follows you. Any signed-in user.",
+   "aliases": [
+    "who i follow",
+    "my followers",
+    "following list"
+   ],
+   "tip": "Profile page tabs > Network.",
+   "verified": true
+  },
+  {
+   "id": "conf.profile.personalspace",
+   "app": "confluence",
+   "title": "Personal space",
+   "path": [
+    "Confluence",
+    "Your profile",
+    "Personal space"
+   ],
+   "url": "/spaces/viewspace.action?key=~{user}",
+   "desc": "Your own personal space, for drafts and notes only you or those you share with can see. Any signed-in user.",
+   "aliases": [
+    "my own space",
+    "home space",
+    "my notes space"
+   ],
+   "tip": "Profile menu > Personal space.",
+   "verified": true
+  },
+  {
+   "id": "conf.settings.editor",
+   "app": "confluence",
+   "title": "Editor",
+   "path": [
+    "Confluence",
+    "Your profile",
+    "Settings",
+    "Editor"
+   ],
+   "url": "/users/viewmyeditorsettings.action",
+   "desc": "Your personal editor options, such as keyboard shortcuts in the editor and spell checking. Any signed-in user.",
+   "aliases": [
+    "editor options",
+    "spell check settings",
+    "editor preferences"
+   ],
+   "tip": "Settings page > Your settings > Editor.",
+   "verified": true
+  },
+  {
+   "id": "conf.settings.authorizedapps",
+   "app": "confluence",
+   "title": "Authorized applications",
+   "path": [
+    "Confluence",
+    "Your profile",
+    "Settings",
+    "Authorized applications"
+   ],
+   "url": "/users/revokeoauthtokens.action",
+   "desc": "Lists the apps granted access to your account through OAuth, with the option to revoke them. Any signed-in user.",
+   "aliases": [
+    "revoke app access",
+    "connected apps",
+    "oauth apps"
+   ],
+   "tip": "Settings page > Tokens > Authorized applications.",
+   "verified": true
+  },
+  {
+   "id": "conf.settings.twostep",
+   "app": "confluence",
+   "title": "Two-step verification",
+   "path": [
+    "Confluence",
+    "Your profile",
+    "Settings",
+    "Two-step verification"
+   ],
+   "url": "/plugins/user-settings/manage-two-step-verification.action",
+   "desc": "Set up an authenticator app for a second sign-in step. Requires unlocking settings first; not for SSO accounts.",
+   "aliases": [
+    "two factor",
+    "2fa",
+    "authenticator app",
+    "mfa"
+   ],
+   "tip": "Settings page > Tokens > Two-step verification, then Unlock settings.",
    "verified": true
   }
  ],

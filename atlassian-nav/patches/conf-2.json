@@ -1,0 +1,392 @@
+{
+ "verified_on": {
+  "confluence": "10.2.19"
+ },
+ "verified": [
+  "conf.page.info",
+  "conf.page.attachments",
+  "conf.page.pdf"
+ ],
+ "fix": {
+  "conf.page.history": {
+   "url": "/pages/viewpreviousversions.action?pageId={pageId}",
+   "path": [
+    "Confluence",
+    "More actions",
+    "Page History"
+   ]
+  },
+  "conf.page.restrictions": {
+   "url": "/pages/viewinfo.action?pageId={pageId}",
+   "path": [
+    "Confluence",
+    "More actions",
+    "Restrictions"
+   ],
+   "tip": "More actions > Restrictions, or the lock icon in the page header. Restrictions is a dialog, not a page; the menu item links to Page Information."
+  },
+  "conf.page.copy": {
+   "url": "/pages/viewpage.action?pageId={pageId}",
+   "path": [
+    "Confluence",
+    "More actions",
+    "Copy"
+   ],
+   "tip": "Open the page, then More actions > Copy. A direct link to the copy action returns a security-token error."
+  }
+ },
+ "add": [
+  {
+   "id": "conf.page.people",
+   "app": "confluence",
+   "title": "People who can view",
+   "path": [
+    "Confluence",
+    "More actions",
+    "People who can view"
+   ],
+   "url": "/spaces/{space}/pages/{pageId}",
+   "desc": "Shows who can view this page, based on its restrictions. Anyone who can see the page can open it.",
+   "aliases": [
+    "who can see this page",
+    "page viewers",
+    "who has access to this page",
+    "who can view"
+   ],
+   "tip": "More actions > People who can view on the page."
+  },
+  {
+   "id": "conf.page.source",
+   "app": "confluence",
+   "title": "View source",
+   "path": [
+    "Confluence",
+    "More actions",
+    "View Source"
+   ],
+   "url": "/plugins/viewsource/viewpagesrc.action?pageId={pageId}",
+   "desc": "Shows the page's wiki markup source for reading. Read-only view for users who can view the page.",
+   "aliases": [
+    "see the wiki markup",
+    "page source",
+    "raw text of the page",
+    "view src"
+   ]
+  },
+  {
+   "id": "conf.page.storage",
+   "app": "confluence",
+   "title": "View storage format",
+   "path": [
+    "Confluence",
+    "More actions",
+    "View Storage Format"
+   ],
+   "url": "/plugins/viewstorage/viewpagestorage.action?pageId={pageId}",
+   "desc": "Shows the page's underlying XHTML storage format for debugging. Mostly useful to developers and admins.",
+   "aliases": [
+    "xhtml of the page",
+    "storage format",
+    "raw html",
+    "see the xml behind the page"
+   ]
+  },
+  {
+   "id": "conf.page.export_word",
+   "app": "confluence",
+   "title": "Export to Word",
+   "path": [
+    "Confluence",
+    "More actions",
+    "Export to Word"
+   ],
+   "url": "/exportword?pageId={pageId}",
+   "desc": "Downloads the page as a Word document. Anyone who can view the page can export it.",
+   "aliases": [
+    "download as word",
+    "save page to docx",
+    "word export",
+    "convert page to word"
+   ],
+   "tip": "More actions > Export to Word. The link carries parameters the crawl did not capture."
+  },
+  {
+   "id": "conf.page.import_word",
+   "app": "confluence",
+   "title": "Import Word document",
+   "path": [
+    "Confluence",
+    "More actions",
+    "Import Word Document"
+   ],
+   "url": "/pages/worddav/uploadimport.action",
+   "desc": "Opens the dialog to upload a Word document and turn it into this page's content. Needs edit permission on the page.",
+   "aliases": [
+    "upload word file",
+    "import docx",
+    "bring in a word doc",
+    "import word"
+   ],
+   "tip": "More actions > Import Word Document on the page."
+  },
+  {
+   "id": "conf.page.delete",
+   "app": "confluence",
+   "title": "Delete page",
+   "path": [
+    "Confluence",
+    "More actions",
+    "Delete"
+   ],
+   "url": "/pages/removepage.action?pageId={pageId}",
+   "desc": "Moves the page to the trash after a confirmation. Requires delete permission in the space.",
+   "aliases": [
+    "remove this page",
+    "trash this page",
+    "get rid of a page",
+    "delete a page"
+   ],
+   "tip": "More actions > Delete opens a confirmation; cancel it to leave the page as it is."
+  },
+  {
+   "id": "conf.page.watch",
+   "app": "confluence",
+   "title": "Watch this page",
+   "path": [
+    "Confluence",
+    "Page header",
+    "Watch"
+   ],
+   "url": "/pages/viewpage.action?pageId={pageId}",
+   "desc": "Turns on notifications for changes to this page. Any user who can view the page can watch it.",
+   "aliases": [
+    "get notified about changes",
+    "follow this page",
+    "subscribe to page",
+    "watch page"
+   ],
+   "tip": "Eye icon labelled Watch in the page header."
+  },
+  {
+   "id": "conf.page.share",
+   "app": "confluence",
+   "title": "Share this page",
+   "path": [
+    "Confluence",
+    "Page header",
+    "Share"
+   ],
+   "url": "/pages/viewpage.action?pageId={pageId}",
+   "desc": "Opens a dialog to email a link to this page. Anyone who can view the page can share it.",
+   "aliases": [
+    "email this page",
+    "send link to page",
+    "share a page",
+    "send page to someone"
+   ],
+   "tip": "Share button in the page header."
+  },
+  {
+   "id": "conf.page.save",
+   "app": "confluence",
+   "title": "Save page for later",
+   "path": [
+    "Confluence",
+    "Page header",
+    "Save for later"
+   ],
+   "url": "/pages/viewpage.action?pageId={pageId}",
+   "desc": "Adds this page to your saved list so you can find it later. Any user who can view the page can save it.",
+   "aliases": [
+    "bookmark this page",
+    "save page for later",
+    "favourite this page",
+    "star a page"
+   ],
+   "tip": "Save for later button in the page header. Saved pages show under Saved for later in your profile."
+  },
+  {
+   "id": "conf.page.like",
+   "app": "confluence",
+   "title": "Like this page",
+   "path": [
+    "Confluence",
+    "Page footer",
+    "Like"
+   ],
+   "url": "/pages/viewpage.action?pageId={pageId}",
+   "desc": "Marks that you like this page. Any user who can view the page can like it.",
+   "aliases": [
+    "like the page",
+    "thumbs up",
+    "upvote page"
+   ],
+   "tip": "Like at the bottom of the page."
+  },
+  {
+   "id": "conf.page.comment",
+   "app": "confluence",
+   "title": "Comment on this page",
+   "path": [
+    "Confluence",
+    "Page footer",
+    "Write a comment"
+   ],
+   "url": "/pages/viewpage.action?pageId={pageId}",
+   "desc": "Adds a comment at the bottom of the page. Any user who can view the page can comment.",
+   "aliases": [
+    "leave a comment",
+    "reply on page",
+    "add a note to the page",
+    "discuss this page"
+   ],
+   "tip": "Write a comment box at the bottom of the page."
+  }
+ ],
+ "eval_add": [
+  {
+   "q": "how do i see the old versions of this page",
+   "app": "confluence",
+   "expect": [
+    "conf.page.history"
+   ]
+  },
+  {
+   "q": "who can see this page",
+   "app": "confluence",
+   "expect": [
+    "conf.page.people"
+   ]
+  },
+  {
+   "q": "download this page as a word file",
+   "app": "confluence",
+   "expect": [
+    "conf.page.export_word"
+   ]
+  },
+  {
+   "q": "upload a docx and make it a page",
+   "app": "confluence",
+   "expect": [
+    "conf.page.import_word"
+   ]
+  },
+  {
+   "q": "get me notified when this page changes",
+   "app": "confluence",
+   "expect": [
+    "conf.page.watch"
+   ]
+  },
+  {
+   "q": "email this page to a colleague",
+   "app": "confluence",
+   "expect": [
+    "conf.page.share"
+   ]
+  },
+  {
+   "q": "bookmark this page so i can find it later",
+   "app": "confluence",
+   "expect": [
+    "conf.page.save"
+   ]
+  },
+  {
+   "q": "how do i attach a file to this page",
+   "app": "confluence",
+   "expect": [
+    "conf.page.attachments"
+   ]
+  },
+  {
+   "q": "export page to pdf",
+   "app": "confluence",
+   "expect": [
+    "conf.page.pdf"
+   ]
+  },
+  {
+   "q": "page properties and info",
+   "app": "confluence",
+   "expect": [
+    "conf.page.info"
+   ]
+  },
+  {
+   "q": "lock this page so only some people can edit",
+   "app": "confluence",
+   "expect": [
+    "conf.page.restrictions"
+   ]
+  },
+  {
+   "q": "duplicate this page",
+   "app": "confluence",
+   "expect": [
+    "conf.page.copy"
+   ]
+  },
+  {
+   "q": "throw away this page",
+   "app": "confluence",
+   "expect": [
+    "conf.page.delete"
+   ]
+  },
+  {
+   "q": "show me the raw wiki markup",
+   "app": "confluence",
+   "expect": [
+    "conf.page.source"
+   ]
+  },
+  {
+   "q": "like this page",
+   "app": "confluence",
+   "expect": [
+    "conf.page.like"
+   ]
+  },
+  {
+   "q": "leave a reply at the bottom of the page",
+   "app": "confluence",
+   "expect": [
+    "conf.page.comment"
+   ]
+  }
+ ],
+ "notes": {
+  "meta_tags": {
+   "confluence page": [
+    "ajs-space-key (space key)",
+    "ajs-space-name (space name)",
+    "ajs-page-id (page id)",
+    "ajs-latest-page-id (page id)",
+    "ajs-parent-page-id (parent id)",
+    "ajs-content-type (content type)",
+    "ajs-remote-user (user)",
+    "ajs-remote-user-key (user)",
+    "ajs-page-title (page title, not for templating)"
+   ]
+  },
+  "sysadmin_only": [],
+  "apps_seen": [
+   "Analytics (Confluence analytics add-on)",
+   "Team Calendars",
+   "Inline Tasks",
+   "Draw.io",
+   "Export to Word / PDF (flying PDF)",
+   "Content Manager"
+  ],
+  "open_questions": [
+   "Editor not reachable: edit page on this page returns Not Permitted for this account; editor toolbar and Insert menu not crawled.",
+   "Move page not in the More actions menu in 10.2.19; location not found.",
+   "Create menu, search pages, labels, tasks not crawled in this slice.",
+   "Restrictions dialog not opened; its tip is based on the menu link only.",
+   "Export to Word and Import Word URL parameters not captured.",
+   "View in Hierarchy click landed on the page view; the reorder page URL needs a check."
+  ]
+ }
+}

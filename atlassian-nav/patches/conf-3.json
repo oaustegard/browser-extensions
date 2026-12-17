@@ -1,0 +1,623 @@
+{
+ "verified_on": {
+  "confluence": "10.2.19"
+ },
+ "verified": [
+  "conf.dashboard",
+  "conf.spaces",
+  "conf.search",
+  "conf.profile",
+  "conf.settings",
+  "conf.drafts",
+  "conf.saved",
+  "conf.pat"
+ ],
+ "fix": {
+  "conf.space.create": {
+   "title": "Create Space",
+   "url": "/spaces/createspace-start.action",
+   "path": [
+    "Confluence",
+    "Spaces",
+    "Create Space"
+   ]
+  },
+  "conf.notifications": {
+   "url": "/users/viewmyemailsettings.action",
+   "path": [
+    "Confluence",
+    "Your profile",
+    "Settings",
+    "Email"
+   ]
+  },
+  "conf.watches": {
+   "url": "/users/viewnotifications.action",
+   "path": [
+    "Confluence",
+    "Your profile",
+    "Watches"
+   ]
+  }
+ },
+ "add": [
+  {
+   "id": "conf.help.shortcuts",
+   "app": "confluence",
+   "title": "Keyboard Shortcuts",
+   "path": [
+    "Confluence",
+    "Help",
+    "Keyboard Shortcuts"
+   ],
+   "url": "/dashboard.action",
+   "desc": "Dialog listing the keyboard shortcuts for navigation and editing. Any signed-in user.",
+   "aliases": [
+    "hotkeys",
+    "keyboard commands",
+    "shortcut list"
+   ],
+   "tip": "Help (?) icon > Keyboard Shortcuts, or press ? on any page. It is a dialog, not a page."
+  },
+  {
+   "id": "conf.help.feedbuilder",
+   "app": "confluence",
+   "title": "Feed Builder",
+   "path": [
+    "Confluence",
+    "Help",
+    "Feed Builder"
+   ],
+   "url": "/configurerssfeed.action",
+   "desc": "Build a custom RSS feed of content in Confluence. Any signed-in user.",
+   "aliases": [
+    "rss feed",
+    "custom feed",
+    "subscribe to updates in a reader"
+   ]
+  },
+  {
+   "id": "conf.help.about",
+   "app": "confluence",
+   "title": "About Confluence",
+   "path": [
+    "Confluence",
+    "Help",
+    "About Confluence"
+   ],
+   "url": "/aboutconfluencepage.action",
+   "desc": "Shows the Confluence version and build details. Any signed-in user.",
+   "aliases": [
+    "which version",
+    "confluence version",
+    "build number"
+   ]
+  },
+  {
+   "id": "conf.create",
+   "app": "confluence",
+   "title": "Create blank page",
+   "path": [
+    "Confluence",
+    "Create",
+    "Create blank page"
+   ],
+   "url": "/plugins/createcontent/createpage-defaultspace.action",
+   "desc": "Opens the editor for a new blank page in your default space. Users with add-page permission in that space.",
+   "aliases": [
+    "new page",
+    "write a page",
+    "start a page"
+   ],
+   "tip": "Click Create in the header, or press c on any page."
+  },
+  {
+   "id": "conf.dashboard.popular",
+   "app": "confluence",
+   "title": "Popular",
+   "path": [
+    "Confluence",
+    "Dashboard",
+    "Popular"
+   ],
+   "url": "/dashboard.action#popular",
+   "desc": "Popular pages and blog posts across the sites you can see. Any signed-in user.",
+   "aliases": [
+    "trending pages",
+    "most viewed",
+    "what's popular"
+   ],
+   "tip": "Dashboard sidebar, under Discover > Popular."
+  },
+  {
+   "id": "conf.dashboard.starred",
+   "app": "confluence",
+   "title": "Saved for later",
+   "path": [
+    "Confluence",
+    "Dashboard",
+    "Saved for later"
+   ],
+   "url": "/dashboard.action#starred",
+   "desc": "Content you saved for later on the dashboard. Any signed-in user.",
+   "aliases": [
+    "starred on dashboard",
+    "my bookmarks",
+    "saved items"
+   ],
+   "tip": "Dashboard sidebar, under My work > Saved for later."
+  },
+  {
+   "id": "conf.dashboard.recentlyworked",
+   "app": "confluence",
+   "title": "Recently worked on",
+   "path": [
+    "Confluence",
+    "Dashboard",
+    "Recently worked on"
+   ],
+   "url": "/dashboard.action#recently-worked",
+   "desc": "Pages and spaces you created or edited lately. Any signed-in user.",
+   "aliases": [
+    "my recent edits",
+    "what i edited",
+    "recent work"
+   ],
+   "tip": "Dashboard sidebar, under My work > Recently worked on."
+  },
+  {
+   "id": "conf.dashboard.recentlyvisited",
+   "app": "confluence",
+   "title": "Recently visited",
+   "path": [
+    "Confluence",
+    "Dashboard",
+    "Recently visited"
+   ],
+   "url": "/dashboard.action",
+   "desc": "Pages you opened lately. Any signed-in user.",
+   "aliases": [
+    "history",
+    "pages i viewed",
+    "recently viewed"
+   ],
+   "tip": "Dashboard sidebar, under My work > Recently visited. Also in the profile menu as Recently viewed."
+  },
+  {
+   "id": "conf.spaces.site",
+   "app": "confluence",
+   "title": "Site Spaces",
+   "path": [
+    "Confluence",
+    "Spaces",
+    "Space directory",
+    "Site Spaces"
+   ],
+   "url": "/spacedirectory/view.action",
+   "desc": "The space directory filtered to team and project spaces. Any signed-in user.",
+   "aliases": [
+    "team spaces",
+    "project spaces",
+    "non personal spaces"
+   ],
+   "tip": "Space directory, left sidebar > Site Spaces."
+  },
+  {
+   "id": "conf.spaces.personal",
+   "app": "confluence",
+   "title": "Personal Spaces",
+   "path": [
+    "Confluence",
+    "Spaces",
+    "Space directory",
+    "Personal Spaces"
+   ],
+   "url": "/spacedirectory/view.action",
+   "desc": "The space directory filtered to personal spaces. Any signed-in user.",
+   "aliases": [
+    "personal spaces",
+    "people spaces",
+    "find someone's space"
+   ],
+   "tip": "Space directory, left sidebar > Personal Spaces."
+  },
+  {
+   "id": "conf.spaces.my",
+   "app": "confluence",
+   "title": "My Spaces",
+   "path": [
+    "Confluence",
+    "Spaces",
+    "Space directory",
+    "My Spaces"
+   ],
+   "url": "/spacedirectory/view.action",
+   "desc": "The spaces you have favourited or follow. Any signed-in user.",
+   "aliases": [
+    "spaces i follow",
+    "favourite spaces",
+    "my spaces"
+   ],
+   "tip": "Space directory, left sidebar > My Spaces."
+  },
+  {
+   "id": "conf.spaces.archived",
+   "app": "confluence",
+   "title": "Archived Spaces",
+   "path": [
+    "Confluence",
+    "Spaces",
+    "Space directory",
+    "Archived Spaces"
+   ],
+   "url": "/spacedirectory/view.action",
+   "desc": "Spaces that were archived and are read-only. Any signed-in user.",
+   "aliases": [
+    "old spaces",
+    "closed spaces",
+    "archived projects"
+   ],
+   "tip": "Space directory, left sidebar > Archived Spaces."
+  },
+  {
+   "id": "conf.people.directory",
+   "app": "confluence",
+   "title": "People directory",
+   "path": [
+    "Confluence",
+    "People",
+    "People directory"
+   ],
+   "url": "/peopledirectory.action",
+   "desc": "Browse and search everyone with a Confluence account. Any signed-in user.",
+   "aliases": [
+    "find a person",
+    "staff list",
+    "who works here",
+    "employee directory"
+   ],
+   "tip": "Header People link opens the same directory."
+  },
+  {
+   "id": "conf.people.personal",
+   "app": "confluence",
+   "title": "People with Personal Spaces",
+   "path": [
+    "Confluence",
+    "People",
+    "People directory",
+    "People with Personal Spaces"
+   ],
+   "url": "/peopledirectory.action",
+   "desc": "The people directory filtered to users who have a personal space. Any signed-in user.",
+   "aliases": [
+    "people with personal spaces",
+    "who has a personal space"
+   ],
+   "tip": "People directory, left sidebar > People with Personal Spaces."
+  },
+  {
+   "id": "conf.people.profile",
+   "app": "confluence",
+   "title": "User profile",
+   "path": [
+    "Confluence",
+    "People",
+    "People directory",
+    "Profile"
+   ],
+   "url": "/users/viewuserprofile.action?username={user}",
+   "desc": "Another user's profile: details, activity and the content they touched. Any signed-in user.",
+   "aliases": [
+    "look up a person",
+    "someone's profile",
+    "contact details of a colleague"
+   ],
+   "tip": "Open a name in the People directory."
+  },
+  {
+   "id": "conf.profile.edit",
+   "app": "confluence",
+   "title": "Edit profile",
+   "path": [
+    "Confluence",
+    "Your profile",
+    "Edit profile"
+   ],
+   "url": "/users/editmyprofile.action",
+   "desc": "Edit your own name, phone, job details and links on your profile. Any signed-in user.",
+   "aliases": [
+    "update my job title",
+    "change my phone",
+    "edit my details"
+   ],
+   "tip": "On your profile page, click Edit profile."
+  },
+  {
+   "id": "conf.profile.image",
+   "app": "confluence",
+   "title": "Profile image",
+   "path": [
+    "Confluence",
+    "Your profile",
+    "Profile image"
+   ],
+   "url": "/users/profile/editmyprofilepicture.action",
+   "desc": "Upload or crop the picture shown next to your name. Any signed-in user.",
+   "aliases": [
+    "change my photo",
+    "upload avatar",
+    "profile picture"
+   ],
+   "tip": "Profile page sidebar > Profile image."
+  },
+  {
+   "id": "conf.profile.tasks",
+   "app": "confluence",
+   "title": "Tasks",
+   "path": [
+    "Confluence",
+    "Your profile",
+    "Tasks"
+   ],
+   "url": "/plugins/inlinetasks/mytasks.action",
+   "desc": "Tasks assigned to you or created by you, filtered by status. Any signed-in user.",
+   "aliases": [
+    "my to dos",
+    "assigned to me",
+    "action items"
+   ],
+   "tip": "Profile page tabs > Tasks."
+  },
+  {
+   "id": "conf.profile.network",
+   "app": "confluence",
+   "title": "Network",
+   "path": [
+    "Confluence",
+    "Your profile",
+    "Network"
+   ],
+   "url": "/users/viewfollow.action?username={user}",
+   "desc": "Recent activity from people you follow, and who follows you. Any signed-in user.",
+   "aliases": [
+    "who i follow",
+    "my followers",
+    "following list"
+   ],
+   "tip": "Profile page tabs > Network."
+  },
+  {
+   "id": "conf.profile.personalspace",
+   "app": "confluence",
+   "title": "Personal space",
+   "path": [
+    "Confluence",
+    "Your profile",
+    "Personal space"
+   ],
+   "url": "/spaces/viewspace.action?key=~{user}",
+   "desc": "Your own personal space, for drafts and notes only you or those you share with can see. Any signed-in user.",
+   "aliases": [
+    "my own space",
+    "home space",
+    "my notes space"
+   ],
+   "tip": "Profile menu > Personal space."
+  },
+  {
+   "id": "conf.settings.editor",
+   "app": "confluence",
+   "title": "Editor",
+   "path": [
+    "Confluence",
+    "Your profile",
+    "Settings",
+    "Editor"
+   ],
+   "url": "/users/viewmyeditorsettings.action",
+   "desc": "Your personal editor options, such as keyboard shortcuts in the editor and spell checking. Any signed-in user.",
+   "aliases": [
+    "editor options",
+    "spell check settings",
+    "editor preferences"
+   ],
+   "tip": "Settings page > Your settings > Editor."
+  },
+  {
+   "id": "conf.settings.authorizedapps",
+   "app": "confluence",
+   "title": "Authorized applications",
+   "path": [
+    "Confluence",
+    "Your profile",
+    "Settings",
+    "Authorized applications"
+   ],
+   "url": "/users/revokeoauthtokens.action",
+   "desc": "Lists the apps granted access to your account through OAuth, with the option to revoke them. Any signed-in user.",
+   "aliases": [
+    "revoke app access",
+    "connected apps",
+    "oauth apps"
+   ],
+   "tip": "Settings page > Tokens > Authorized applications."
+  },
+  {
+   "id": "conf.settings.twostep",
+   "app": "confluence",
+   "title": "Two-step verification",
+   "path": [
+    "Confluence",
+    "Your profile",
+    "Settings",
+    "Two-step verification"
+   ],
+   "url": "/plugins/user-settings/manage-two-step-verification.action",
+   "desc": "Set up an authenticator app for a second sign-in step. Requires unlocking settings first; not for SSO accounts.",
+   "aliases": [
+    "two factor",
+    "2fa",
+    "authenticator app",
+    "mfa"
+   ],
+   "tip": "Settings page > Tokens > Two-step verification, then Unlock settings."
+  }
+ ],
+ "remove": {},
+ "eval_add": [
+  {
+   "q": "where do I find pages I starred",
+   "app": "confluence",
+   "expect": [
+    "conf.saved",
+    "conf.dashboard.starred"
+   ]
+  },
+  {
+   "q": "too many confluence emails how do I cut them down",
+   "app": "confluence",
+   "expect": [
+    "conf.notifications"
+   ]
+  },
+  {
+   "q": "which pages am I watching",
+   "app": "confluence",
+   "expect": [
+    "conf.watches"
+   ]
+  },
+  {
+   "q": "i lost an unfinished page i was writing",
+   "app": "confluence",
+   "expect": [
+    "conf.drafts"
+   ]
+  },
+  {
+   "q": "make an api token for scripts",
+   "app": "confluence",
+   "expect": [
+    "conf.pat"
+   ]
+  },
+  {
+   "q": "change my time zone",
+   "app": "confluence",
+   "expect": [
+    "conf.settings"
+   ]
+  },
+  {
+   "q": "editor prefrences",
+   "app": "confluence",
+   "expect": [
+    "conf.settings.editor"
+   ]
+  },
+  {
+   "q": "show me all the spaces",
+   "app": "confluence",
+   "expect": [
+    "conf.spaces"
+   ]
+  },
+  {
+   "q": "how do i make a new team space",
+   "app": "confluence",
+   "expect": [
+    "conf.space.create"
+   ]
+  },
+  {
+   "q": "find a page using cql",
+   "app": "confluence",
+   "expect": [
+    "conf.search"
+   ]
+  },
+  {
+   "q": "find a coworker's phone number",
+   "app": "confluence",
+   "expect": [
+    "conf.people.directory",
+    "conf.people.profile"
+   ]
+  },
+  {
+   "q": "what did i edit last",
+   "app": "confluence",
+   "expect": [
+    "conf.dashboard.recentlyworked"
+   ]
+  },
+  {
+   "q": "keyboard shortcut list",
+   "app": "confluence",
+   "expect": [
+    "conf.help.shortcuts"
+   ]
+  },
+  {
+   "q": "change my profile pic",
+   "app": "confluence",
+   "expect": [
+    "conf.profile.image"
+   ]
+  },
+  {
+   "q": "what tasks are assigned to me",
+   "app": "confluence",
+   "expect": [
+    "conf.profile.tasks"
+   ]
+  },
+  {
+   "q": "who do i follow",
+   "app": "confluence",
+   "expect": [
+    "conf.profile.network"
+   ]
+  },
+  {
+   "q": "turn on 2fa with an authenticator app",
+   "app": "confluence",
+   "expect": [
+    "conf.settings.twostep"
+   ]
+  },
+  {
+   "q": "change my confluence password",
+   "app": "confluence",
+   "expect": []
+  },
+  {
+   "q": "add a new user to the whole site",
+   "app": "confluence",
+   "expect": []
+  }
+ ],
+ "notes": {
+  "meta_tags": {
+   "confluence page": []
+  },
+  "sysadmin_only": [
+   "Header > Administration (site administration menu; not opened)",
+   "Profile page sidebar > Administer User (user administration; not opened)"
+  ],
+  "apps_seen": [
+   "Team Calendars (Calendars menu)",
+   "Analytics (header menu)"
+  ],
+  "open_questions": [
+   "Settings sidebar on this instance has no Password or Notifications item; the Email page covers notifications. The Password form was not opened; check if a password item exists for non-SSO accounts.",
+   "Two-step verification page is gated by an Unlock settings step (re-authentication); not clicked.",
+   "Authorized applications and Personal Access Tokens were viewed only; no revoke or create actions taken.",
+   "Keyboard Shortcuts is a dialog (href #), recorded as a dashboard tip. Notifications bell dropdown contents were not captured.",
+   "Recently visited has no stable hash in the dashboard; node points at the dashboard with a tip.",
+   "Log out is in the profile menu but was not captured as a node (note only).",
+   "Space home, blog and space tools nodes (conf.space.*, conf.st.*) were not verified in this slice."
+  ]
+ }
+}

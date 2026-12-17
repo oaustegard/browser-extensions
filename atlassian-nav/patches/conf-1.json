@@ -1,0 +1,417 @@
+{
+ "verified_on": {
+  "confluence": "10.2.19"
+ },
+ "verified": [
+  "conf.space.home",
+  "conf.space.blog",
+  "conf.st.watchers"
+ ],
+ "fix": {
+  "conf.st.overview": {
+   "path": [
+    "Confluence",
+    "Space Tools",
+    "Overview"
+   ]
+  },
+  "conf.st.edit": {
+   "path": [
+    "Confluence",
+    "Space Tools",
+    "Overview",
+    "Edit Space Details"
+   ],
+   "title": "Edit Space Details"
+  },
+  "conf.st.permissions": {
+   "path": [
+    "Confluence",
+    "Space Tools",
+    "Permissions"
+   ]
+  },
+  "conf.st.templates": {
+   "path": [
+    "Confluence",
+    "Space Tools",
+    "Content Tools",
+    "Templates"
+   ]
+  },
+  "conf.st.attachments": {
+   "path": [
+    "Confluence",
+    "Space Tools",
+    "Content Tools",
+    "Attachments"
+   ]
+  },
+  "conf.st.export": {
+   "path": [
+    "Confluence",
+    "Space Tools",
+    "Content Tools",
+    "Export"
+   ]
+  },
+  "conf.st.theme": {
+   "path": [
+    "Confluence",
+    "Space Tools",
+    "Look and Feel",
+    "Themes"
+   ]
+  },
+  "conf.st.colours": {
+   "path": [
+    "Confluence",
+    "Space Tools",
+    "Look and Feel",
+    "Color Scheme"
+   ],
+   "title": "Color Scheme"
+  },
+  "conf.st.sidebar": {
+   "path": [
+    "Confluence",
+    "Space Tools",
+    "Look and Feel",
+    "Sidebar, header and footer"
+   ],
+   "url": "/spaces/custompagecontent.action?key={space}"
+  },
+  "conf.space.reorder": {
+   "path": [
+    "Confluence",
+    "Space Tools",
+    "Content Tools",
+    "Reorder Pages"
+   ]
+  },
+  "conf.st.delete": {
+   "path": [
+    "Confluence",
+    "Space Tools",
+    "Overview",
+    "Delete Space"
+   ]
+  }
+ },
+ "add": [
+  {
+   "id": "conf.st.undefined",
+   "app": "confluence",
+   "title": "Undefined Pages",
+   "path": [
+    "Confluence",
+    "Space Tools",
+    "Content Tools",
+    "Undefined Pages"
+   ],
+   "url": "/pages/listundefinedpages.action?key={space}",
+   "desc": "Links in the space that point to pages that do not exist yet. Space administrators use it to find broken links.",
+   "aliases": [
+    "broken links",
+    "missing pages",
+    "links to nowhere",
+    "pages that don't exist yet"
+   ]
+  },
+  {
+   "id": "conf.st.rss",
+   "app": "confluence",
+   "title": "RSS Feeds",
+   "path": [
+    "Confluence",
+    "Space Tools",
+    "Content Tools",
+    "RSS Feeds"
+   ],
+   "url": "/spaces/listrssfeeds.action?key={space}",
+   "desc": "RSS feeds that publish the space's content to feed readers. Space administrators manage them.",
+   "aliases": [
+    "feed reader",
+    "subscribe to space updates",
+    "rss link"
+   ]
+  },
+  {
+   "id": "conf.st.copy",
+   "app": "confluence",
+   "title": "Copy Space",
+   "path": [
+    "Confluence",
+    "Space Tools",
+    "Overview",
+    "Copy Space"
+   ],
+   "url": "/spaces/copyspaceoptions.action?key={space}",
+   "desc": "Options to copy the whole space into a new space. Space administrators.",
+   "aliases": [
+    "duplicate space",
+    "clone a space",
+    "copy whole space",
+    "make a copy of a space"
+   ]
+  },
+  {
+   "id": "conf.st.integrations",
+   "app": "confluence",
+   "title": "Application Links",
+   "path": [
+    "Confluence",
+    "Space Tools",
+    "Integrations"
+   ],
+   "url": "/spaces/listentitylinks.action?key={space}&typeId=com.atlassian.applinks.api.application.confluence.ConfluenceSpaceEntityType",
+   "desc": "Links this space to other applications such as Jira. Space administrators.",
+   "aliases": [
+    "link to jira",
+    "application links",
+    "connect space to jira",
+    "external links"
+   ],
+   "tip": "Space Tools > Integrations. Without the typeId parameter the page shows a system error."
+  },
+  {
+   "id": "conf.st.layout",
+   "app": "confluence",
+   "title": "Layout",
+   "path": [
+    "Confluence",
+    "Space Tools",
+    "Look and Feel",
+    "Layout"
+   ],
+   "url": "/spaces/listdecorators.action?key={space}",
+   "desc": "Choose the site layouts (page frame and decorators) that the space's pages use. Space administrators.",
+   "aliases": [
+    "page layout",
+    "header and footer layout",
+    "change layout",
+    "site layouts"
+   ]
+  },
+  {
+   "id": "conf.st.stylesheet",
+   "app": "confluence",
+   "title": "Stylesheet",
+   "path": [
+    "Confluence",
+    "Space Tools",
+    "Look and Feel",
+    "Stylesheet"
+   ],
+   "url": "/spaces/viewstylesheet.action?key={space}",
+   "desc": "View the custom CSS stylesheet applied to the space. Space administrators.",
+   "aliases": [
+    "custom css",
+    "space css",
+    "change styles",
+    "stylesheet"
+   ]
+  },
+  {
+   "id": "conf.space.pages",
+   "app": "confluence",
+   "title": "Pages",
+   "path": [
+    "Confluence",
+    "Space",
+    "Pages"
+   ],
+   "url": "/collector/pages.action?key={space}",
+   "desc": "The space's page list, including Recently Updated, for browsing content in the space. Anyone with view access.",
+   "aliases": [
+    "all pages in space",
+    "recently updated pages",
+    "pages list",
+    "list of pages"
+   ]
+  }
+ ],
+ "remove": {
+  "conf.st.orphans": "No Orphaned pages item in Space Tools > Content Tools on Confluence 10.2.19; the menu has Undefined Pages instead"
+ },
+ "eval_add": [
+  {
+   "q": "who can see my space",
+   "app": "confluence",
+   "expect": [
+    "conf.st.permissions"
+   ]
+  },
+  {
+   "q": "make the space private",
+   "app": "confluence",
+   "expect": [
+    "conf.st.permissions"
+   ]
+  },
+  {
+   "q": "restore a page I deleted",
+   "app": "confluence",
+   "expect": [
+    "conf.st.trash"
+   ]
+  },
+  {
+   "q": "rename the space",
+   "app": "confluence",
+   "expect": [
+    "conf.st.edit"
+   ]
+  },
+  {
+   "q": "find pages nobody links to",
+   "app": "confluence",
+   "expect": []
+  },
+  {
+   "q": "change the space theme",
+   "app": "confluence",
+   "expect": [
+    "conf.st.theme"
+   ]
+  },
+  {
+   "q": "space logo and colours",
+   "app": "confluence",
+   "expect": [
+    "conf.st.colours"
+   ]
+  },
+  {
+   "q": "add a link to the sidebar",
+   "app": "confluence",
+   "expect": [
+    "conf.st.sidebar"
+   ]
+  },
+  {
+   "q": "reorder the page tree",
+   "app": "confluence",
+   "expect": [
+    "conf.space.reorder"
+   ]
+  },
+  {
+   "q": "page templates for this space",
+   "app": "confluence",
+   "expect": [
+    "conf.st.templates"
+   ]
+  },
+  {
+   "q": "all files attached in the space",
+   "app": "confluence",
+   "expect": [
+    "conf.st.attachments"
+   ]
+  },
+  {
+   "q": "export the whole space to pdf",
+   "app": "confluence",
+   "expect": [
+    "conf.st.export"
+   ]
+  },
+  {
+   "q": "back up my space",
+   "app": "confluence",
+   "expect": []
+  },
+  {
+   "q": "links that point to pages that don't exist",
+   "app": "confluence",
+   "expect": [
+    "conf.st.undefined"
+   ]
+  },
+  {
+   "q": "connect this space to jira",
+   "app": "confluence",
+   "expect": [
+    "conf.st.integrations"
+   ]
+  },
+  {
+   "q": "who changed the space settings",
+   "app": "confluence",
+   "expect": []
+  },
+  {
+   "q": "custom css for the space",
+   "app": "confluence",
+   "expect": [
+    "conf.st.stylesheet"
+   ]
+  },
+  {
+   "q": "bulk delete pages in a space",
+   "app": "confluence",
+   "expect": []
+  },
+  {
+   "q": "make a copy of a whole space",
+   "app": "confluence",
+   "expect": [
+    "conf.st.copy"
+   ]
+  },
+  {
+   "q": "delete this space",
+   "app": "confluence",
+   "expect": [
+    "conf.st.delete"
+   ]
+  },
+  {
+   "q": "pages list for this space",
+   "app": "confluence",
+   "expect": [
+    "conf.space.pages"
+   ]
+  },
+  {
+   "q": "import pages from a zip file",
+   "app": "confluence",
+   "expect": []
+  }
+ ],
+ "notes": {
+  "meta_tags": {
+   "confluence space page": [
+    "ajs-space-key",
+    "ajs-space-name",
+    "ajs-page-id",
+    "ajs-page-title",
+    "ajs-parent-page-id",
+    "ajs-remote-user",
+    "ajs-is-confluence-admin"
+   ],
+   "confluence project key": []
+  },
+  "sysadmin_only": [
+   "Confluence > Space Tools > Permissions > Restricted Pages (opens an Administrator Access re-authentication prompt)",
+   "Confluence > Space Tools > Content Tools > Import (opens an Administrator Access re-authentication prompt)"
+  ],
+  "apps_seen": [
+   "Team Calendars (Calendars in the sidebar, Blueprint)",
+   "PlantUML Blueprints",
+   "JCCKit",
+   "Gatekeeper (Inspect Permissions tab)"
+  ],
+  "open_questions": [
+   "Space Tools > Content Tools > Trash returns Page Not Found on this dev instance; conf.st.trash kept unverified.",
+   "Application Links needs the typeId parameter; without it the page shows a system error.",
+   "PDF Layout and PDF Stylesheet appear in Look and Feel; the URL I guessed returned Page Not Found, so no nodes were added.",
+   "Retention rules link URL could not be read; not added.",
+   "Delete Space and Copy Space were not opened beyond the menu link (confirmation and wizard pages); conf.st.delete and conf.st.copy are unverified.",
+   "Analytics sidebar entry and Analytics Permissions tab are not added; decide whether Confluence Analytics counts as core.",
+   "conf.space.reorder is a Space Tools page but keeps its conf.space.* id; consider renaming to conf.st.reorder.",
+   "The project-key meta tag does not exist on Confluence; ajs-space-key carries the space."
+  ]
+ }
+}
