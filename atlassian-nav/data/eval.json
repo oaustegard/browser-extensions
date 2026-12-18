@@ -1460,5 +1460,395 @@
   "q": "add a new user to the whole site",
   "app": "confluence",
   "expect": []
+ },
+ {
+  "q": "how do i delete a branch",
+  "app": "bitbucket",
+  "expect": [
+   "bb.repo.branches"
+  ]
+ },
+ {
+  "q": "stop people pushing straight to main",
+  "app": "bitbucket",
+  "expect": [
+   "bb.rs.branch-perms",
+   "bb.ps.branch-perms"
+  ]
+ },
+ {
+  "q": "require two approvals before a pull request can merge",
+  "app": "bitbucket",
+  "expect": [
+   "bb.rs.merge-checks",
+   "bb.rs.prs"
+  ]
+ },
+ {
+  "q": "add a reviewer to every pull request automatically",
+  "app": "bitbucket",
+  "expect": [
+   "bb.rs.reviewers"
+  ]
+ },
+ {
+  "q": "notify jenkins when someone pushes",
+  "app": "bitbucket",
+  "expect": [
+   "bb.rs.webhooks"
+  ]
+ },
+ {
+  "q": "give a build server read access to one repo",
+  "app": "bitbucket",
+  "expect": [
+   "bb.rs.access-keys"
+  ]
+ },
+ {
+  "q": "make a token for git over https in a script",
+  "app": "bitbucket",
+  "expect": [
+   "bb.rs.tokens"
+  ]
+ },
+ {
+  "q": "fork this repo into my own project",
+  "app": "bitbucket",
+  "expect": [
+   "bb.repo.fork"
+  ]
+ },
+ {
+  "q": "who has forked this repository",
+  "app": "bitbucket",
+  "expect": [
+   "bb.repo.forks"
+  ]
+ },
+ {
+  "q": "what changed between two branches",
+  "app": "bitbucket",
+  "expect": [
+   "bb.repo.compare"
+  ]
+ },
+ {
+  "q": "is the ci build green on this repo",
+  "app": "bitbucket",
+  "expect": [
+   "bb.repo.builds"
+  ]
+ },
+ {
+  "q": "allow only squash merges",
+  "app": "bitbucket",
+  "expect": [
+   "bb.rs.merge-strategies",
+   "bb.rs.prs"
+  ]
+ },
+ {
+  "q": "close pull requests that sit idle for weeks",
+  "app": "bitbucket",
+  "expect": [
+   "bb.rs.auto-decline"
+  ]
+ },
+ {
+  "q": "set a default text for new pull request descriptions",
+  "app": "bitbucket",
+  "expect": [
+   "bb.rs.pr-templates"
+  ]
+ },
+ {
+  "q": "block merge unless a particular build passes",
+  "app": "bitbucket",
+  "expect": [
+   "bb.rs.required-builds"
+  ]
+ },
+ {
+  "q": "scan pushed code for leaked passwords",
+  "app": "bitbucket",
+  "expect": [
+   "bb.rs.secret-scanning"
+  ]
+ },
+ {
+  "q": "which hooks run when code is pushed",
+  "app": "bitbucket",
+  "expect": [
+   "bb.rs.hooks"
+  ]
+ },
+ {
+  "q": "upgrade bitbucket server to a new version",
+  "app": "bitbucket",
+  "expect": []
+ },
+ {
+  "q": "change the bitbucket license key",
+  "app": "bitbucket",
+  "expect": []
+ },
+ {
+  "q": "who can see this project",
+  "app": "bitbucket",
+  "expect": [
+   "bb.ps.permissions"
+  ]
+ },
+ {
+  "q": "stop people merging without approval",
+  "app": "bitbucket",
+  "expect": [
+   "bb.ps.prs"
+  ]
+ },
+ {
+  "q": "require a passing build before merge",
+  "app": "bitbucket",
+  "expect": [
+   "bb.ps.prs"
+  ]
+ },
+ {
+  "q": "make a token for ci to clone over https",
+  "app": "bitbucket",
+  "expect": [
+   "bb.ps.http-tokens"
+  ]
+ },
+ {
+  "q": "add ssh key for project automation",
+  "app": "bitbucket",
+  "expect": [
+   "bb.ps.access-keys"
+  ]
+ },
+ {
+  "q": "send events to my external service",
+  "app": "bitbucket",
+  "expect": [
+   "bb.ps.webhooks"
+  ]
+ },
+ {
+  "q": "block direct pushes to main for the whole project",
+  "app": "bitbucket",
+  "expect": [
+   "bb.ps.branch-perms"
+  ]
+ },
+ {
+  "q": "set default reviewers for every pull request",
+  "app": "bitbucket",
+  "expect": [
+   "bb.ps.default-reviewers"
+  ]
+ },
+ {
+  "q": "squash only merges",
+  "app": "bitbucket",
+  "expect": [
+   "bb.ps.merge-strategies"
+  ]
+ },
+ {
+  "q": "automatically remove approvals when new commits are pushed",
+  "app": "bitbucket",
+  "expect": [
+   "bb.ps.auto-unapprove"
+  ]
+ },
+ {
+  "q": "close pull requests that have been idle for weeks",
+  "app": "bitbucket",
+  "expect": [
+   "bb.ps.auto-decline"
+  ]
+ },
+ {
+  "q": "default text for new pull request descriptions",
+  "app": "bitbucket",
+  "expect": [
+   "bb.ps.pr-templates"
+  ]
+ },
+ {
+  "q": "require jira issue key in commit messages",
+  "app": "bitbucket",
+  "expect": [
+   "bb.ps.jira-issues"
+  ]
+ },
+ {
+  "q": "scan repos for leaked credentials",
+  "app": "bitbucket",
+  "expect": [
+   "bb.ps.secret-scanning"
+  ]
+ },
+ {
+  "q": "git flow branch prefixes for the project",
+  "app": "bitbucket",
+  "expect": [
+   "bb.ps.branches"
+  ]
+ },
+ {
+  "q": "create a new bitbucket project",
+  "app": "bitbucket",
+  "expect": [
+   "bb.projects.create"
+  ]
+ },
+ {
+  "q": "change the bitbucket server smtp mail settings",
+  "app": "bitbucket",
+  "expect": []
+ },
+ {
+  "q": "restore a repository from the server backup",
+  "app": "bitbucket",
+  "expect": []
+ },
+ {
+  "q": "what pull requests are waiting for my review",
+  "app": "bitbucket",
+  "expect": [
+   "bb.dashboard"
+  ]
+ },
+ {
+  "q": "where do i see my own open pull requests",
+  "app": "bitbucket",
+  "expect": [
+   "bb.dashboard"
+  ]
+ },
+ {
+  "q": "change how often i get pull request emails",
+  "app": "bitbucket",
+  "expect": [
+   "bb.account.notify"
+  ]
+ },
+ {
+  "q": "stop getting emails for a repo i watch",
+  "app": "bitbucket",
+  "expect": [
+   "bb.account.watched"
+  ]
+ },
+ {
+  "q": "add an ssh key to my bitbucket account",
+  "app": "bitbucket",
+  "expect": [
+   "bb.ssh"
+  ]
+ },
+ {
+  "q": "where do i make a token to clone over https",
+  "app": "bitbucket",
+  "expect": [
+   "bb.tokens"
+  ]
+ },
+ {
+  "q": "gpg key for signing commits",
+  "app": "bitbucket",
+  "expect": [
+   "bb.gpg"
+  ]
+ },
+ {
+  "q": "turn on two factor login for bitbucket",
+  "app": "bitbucket",
+  "expect": [
+   "bb.account.2sv"
+  ]
+ },
+ {
+  "q": "revoke a linked application that can use my account",
+  "app": "bitbucket",
+  "expect": [
+   "bb.account.oauth"
+  ]
+ },
+ {
+  "q": "change my bitbucket password",
+  "app": "bitbucket",
+  "expect": [
+   "bb.account.password"
+  ]
+ },
+ {
+  "q": "which bitbucket version is installed",
+  "app": "bitbucket",
+  "expect": [
+   "bb.about"
+  ]
+ },
+ {
+  "q": "list all public repos",
+  "app": "bitbucket",
+  "expect": [
+   "bb.repos"
+  ]
+ },
+ {
+  "q": "create a new repo in a project",
+  "app": "bitbucket",
+  "expect": [
+   "bb.repo.create"
+  ]
+ },
+ {
+  "q": "open a pull request from my branch",
+  "app": "bitbucket",
+  "expect": [
+   "bb.repo.pr.create"
+  ]
+ },
+ {
+  "q": "show the changed files in a pull request",
+  "app": "bitbucket",
+  "expect": [
+   "bb.pr.diff"
+  ]
+ },
+ {
+  "q": "which commits are in this pr",
+  "app": "bitbucket",
+  "expect": [
+   "bb.pr.commits"
+  ]
+ },
+ {
+  "q": "did the ci build pass for this pull request",
+  "app": "bitbucket",
+  "expect": [
+   "bb.pr.builds"
+  ]
+ },
+ {
+  "q": "view my bitbucket profile",
+  "app": "bitbucket",
+  "expect": [
+   "bb.user.profile"
+  ]
+ },
+ {
+  "q": "who can create projects in bitbucket",
+  "app": "bitbucket",
+  "expect": []
+ },
+ {
+  "q": "upgrade the bitbucket server license",
+  "app": "bitbucket",
+  "expect": []
  }
 ]

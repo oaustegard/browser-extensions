@@ -2,7 +2,8 @@
  "version": 1,
  "verified_on": {
   "jira": "11.3.12",
-  "confluence": "10.2.19"
+  "confluence": "10.2.19",
+  "bitbucket": "10.2.8"
  },
  "nodes": [
   {
@@ -1238,7 +1239,7 @@
    "title": "Dashboard",
    "path": [
     "Bitbucket",
-    "Dashboard"
+    "Your work"
    ],
    "url": "/dashboard",
    "desc": "Pull requests you created or review, and your recent repositories.",
@@ -1247,7 +1248,7 @@
     "prs to review",
     "my pull requests"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.projects",
@@ -1264,7 +1265,7 @@
     "find a repo",
     "all repositories"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.project",
@@ -1279,7 +1280,7 @@
    "aliases": [
     "repos in project"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.repo.create",
@@ -1296,7 +1297,7 @@
     "new repo",
     "make a repository"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.search",
@@ -1313,7 +1314,7 @@
     "find code",
     "search code"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.account",
@@ -1329,7 +1330,7 @@
     "my account",
     "change email"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.ssh",
@@ -1347,7 +1348,7 @@
     "git ssh access",
     "public key"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.gpg",
@@ -1358,13 +1359,13 @@
     "Manage account",
     "GPG keys"
    ],
-   "url": "/plugins/servlet/gpg/account/keys",
+   "url": "/plugins/servlet/gpg/keys",
    "desc": "GPG keys used to verify your signed commits.",
    "aliases": [
     "signed commits",
     "verify commits"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.tokens",
@@ -1375,7 +1376,7 @@
     "Manage account",
     "HTTP access tokens"
    ],
-   "url": "/plugins/servlet/access-tokens/manage",
+   "url": "/plugins/servlet/access-tokens/users/{user}/manage",
    "desc": "Personal tokens for git over HTTPS and the REST API.",
    "aliases": [
     "personal access token",
@@ -1383,7 +1384,8 @@
     "git password",
     "token for ci"
    ],
-   "verified": false
+   "verified": true,
+   "tip": "Or open Manage account, then HTTP access tokens in the sidebar."
   },
   {
    "id": "bb.repo",
@@ -1401,7 +1403,7 @@
     "readme",
     "file tree"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.repo.commits",
@@ -1419,7 +1421,7 @@
     "git log",
     "who committed"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.repo.branches",
@@ -1437,7 +1439,7 @@
     "stale branches",
     "list branches"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.repo.prs",
@@ -1455,7 +1457,7 @@
     "code reviews",
     "merge requests"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.repo.pr.create",
@@ -1473,7 +1475,7 @@
     "open pull request",
     "request review"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.repo.compare",
@@ -1490,7 +1492,7 @@
     "diff branches",
     "what changed between"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.repo.fork",
@@ -1507,7 +1509,7 @@
     "make a fork",
     "copy repository"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.repo.clone",
@@ -1546,7 +1548,7 @@
     "move repo to another project",
     "disable forking"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.rs.permissions",
@@ -1566,7 +1568,7 @@
     "make someone repo admin",
     "public access"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.rs.branch-perms",
@@ -1577,7 +1579,7 @@
     "Repository settings",
     "Branch permissions"
    ],
-   "url": "/projects/{bbproject}/repos/{repo}/permissions/branches",
+   "url": "/plugins/servlet/branch-permissions/{bbproject}/{repo}",
    "desc": "Restrict pushes, deletes, rewrites and changes without a pull request on branches or patterns.",
    "aliases": [
     "stop pushes to main",
@@ -1586,25 +1588,7 @@
     "require pull request",
     "lock branch"
    ],
-   "verified": false
-  },
-  {
-   "id": "bb.rs.branching-model",
-   "app": "bitbucket",
-   "title": "Branching model",
-   "path": [
-    "Bitbucket",
-    "Repository settings",
-    "Branching model"
-   ],
-   "url": "/projects/{bbproject}/repos/{repo}/settings/branching-model",
-   "desc": "Development and production branches and the prefixes for feature, bugfix, hotfix and release branches.",
-   "aliases": [
-    "branch prefixes",
-    "gitflow",
-    "feature branch naming"
-   ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.rs.prs",
@@ -1625,7 +1609,7 @@
     "require green build",
     "merge checks"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.rs.reviewers",
@@ -1636,14 +1620,14 @@
     "Repository settings",
     "Default reviewers"
    ],
-   "url": "/projects/{bbproject}/repos/{repo}/settings/reviewer-groups",
+   "url": "/plugins/servlet/default-reviewers/projects/{bbproject}/repos/{repo}",
    "desc": "Reviewers added automatically to pull requests by source and target branch.",
    "aliases": [
     "auto add reviewers",
     "code owners",
     "required reviewers"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.rs.hooks",
@@ -1661,7 +1645,7 @@
     "reject commits",
     "pre receive hook"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.rs.webhooks",
@@ -1672,14 +1656,14 @@
     "Repository settings",
     "Webhooks"
    ],
-   "url": "/projects/{bbproject}/repos/{repo}/settings/webhooks",
+   "url": "/plugins/servlet/webhooks/projects/{bbproject}/repos/{repo}",
    "desc": "HTTP callbacks on push, pull request and other repository events.",
    "aliases": [
     "notify jenkins",
     "trigger ci on push",
     "web hook url"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.rs.access-keys",
@@ -1697,7 +1681,7 @@
     "ci ssh key",
     "read only key for build server"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.rs.tokens",
@@ -1714,7 +1698,7 @@
     "repo token",
     "token for pipeline"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.ps.details",
@@ -1732,7 +1716,7 @@
     "project avatar",
     "delete project"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.ps.permissions",
@@ -1750,7 +1734,7 @@
     "project admins",
     "who can create repos"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.ps.branch-perms",
@@ -1761,13 +1745,13 @@
     "Project settings",
     "Branch permissions"
    ],
-   "url": "/projects/{bbproject}/permissions/branches",
+   "url": "/plugins/servlet/branch-permissions/{bbproject}",
    "desc": "Branch restrictions inherited by every repository in the project.",
    "aliases": [
     "protect main in all repos",
     "project wide branch rules"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.ps.prs",
@@ -1776,15 +1760,15 @@
    "path": [
     "Bitbucket",
     "Project settings",
-    "Pull requests"
+    "Merge checks"
    ],
-   "url": "/projects/{bbproject}/settings/pull-requests",
-   "desc": "Default merge checks and merge strategies inherited by the project's repositories.",
+   "url": "/projects/{bbproject}/settings/merge-checks",
+   "desc": "Merge checks (required approvals, build status and other conditions) inherited by the project's repositories. Project admins only.",
    "aliases": [
     "default merge checks",
     "project merge strategy"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "bb.ps.hooks",
@@ -1800,7 +1784,7 @@
    "aliases": [
     "project hooks"
    ],
-   "verified": false
+   "verified": true
   },
   {
    "id": "jira.pc.auditlog",
@@ -4459,6 +4443,890 @@
    ],
    "tip": "Settings page > Tokens > Two-step verification, then Unlock settings.",
    "verified": true
+  },
+  {
+   "id": "bb.repo.forks",
+   "app": "bitbucket",
+   "title": "Forks",
+   "path": [
+    "Bitbucket",
+    "Repository",
+    "Forks"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/forks",
+   "desc": "Lists the forks of this repository and the projects they live in. Anyone who can read the repository can open it.",
+   "aliases": [
+    "who forked this",
+    "list forks",
+    "copies of this repo",
+    "forks of repository"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.repo.builds",
+   "app": "bitbucket",
+   "title": "Builds",
+   "path": [
+    "Bitbucket",
+    "Repository",
+    "Builds"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/builds",
+   "desc": "Build status for commits in the repository as reported by CI servers. Anyone who can read the repository can open it.",
+   "aliases": [
+    "ci status",
+    "build results",
+    "which builds ran",
+    "pipeline status"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.rs.reviewer-groups",
+   "app": "bitbucket",
+   "title": "Reviewer groups",
+   "path": [
+    "Bitbucket",
+    "Repository settings",
+    "Reviewer groups"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/settings/reviewer-groups",
+   "desc": "Groups of reviewers that are required on pull requests matching a source and target branch. Repository admins only.",
+   "aliases": [
+    "required reviewer group",
+    "reviewer rules",
+    "who must approve",
+    "code owners group"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.rs.merge-checks",
+   "app": "bitbucket",
+   "title": "Merge checks",
+   "path": [
+    "Bitbucket",
+    "Repository settings",
+    "Merge checks"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/settings/merge-checks",
+   "desc": "Conditions a pull request must meet before it can merge, such as minimum approvals and successful builds. Repository admins only.",
+   "aliases": [
+    "require approvals",
+    "minimum approvals",
+    "block merge until build passes",
+    "merge requirements"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.rs.merge-strategies",
+   "app": "bitbucket",
+   "title": "Merge strategies",
+   "path": [
+    "Bitbucket",
+    "Repository settings",
+    "Merge strategies"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/settings/merge-strategies",
+   "desc": "Which merge strategies (merge commit, squash, fast-forward, rebase) pull requests may use. Repository admins only.",
+   "aliases": [
+    "squash only",
+    "disable merge commits",
+    "allowed merge types",
+    "fast forward merges"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.rs.auto-merge",
+   "app": "bitbucket",
+   "title": "Auto-merge",
+   "path": [
+    "Bitbucket",
+    "Repository settings",
+    "Auto-merge"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/settings/auto-merge",
+   "desc": "Turns on auto-merge so a pull request merges by itself once its checks pass. Repository admins only.",
+   "aliases": [
+    "merge automatically",
+    "merge when ready",
+    "auto merge on approval"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.rs.merge-queue",
+   "app": "bitbucket",
+   "title": "Merge queue",
+   "path": [
+    "Bitbucket",
+    "Repository settings",
+    "Merge queue"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/settings/merge-queue",
+   "desc": "Queues approved pull requests and merges them one at a time, testing each against the latest target branch. Repository admins only.",
+   "aliases": [
+    "merge train",
+    "queue pull requests",
+    "serialize merges"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.rs.auto-decline",
+   "app": "bitbucket",
+   "title": "Auto-decline",
+   "path": [
+    "Bitbucket",
+    "Repository settings",
+    "Auto-decline"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/settings/auto-decline",
+   "desc": "Declines pull requests that have had no activity for a set number of days. Repository admins only.",
+   "aliases": [
+    "close stale prs",
+    "decline inactive pull requests",
+    "expire old prs"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.rs.pr-templates",
+   "app": "bitbucket",
+   "title": "Description template",
+   "path": [
+    "Bitbucket",
+    "Repository settings",
+    "Description template"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/settings/pull-request-templates",
+   "desc": "The default description text filled into new pull requests. Repository admins only.",
+   "aliases": [
+    "pr template",
+    "default pull request text",
+    "pull request checklist"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.rs.required-builds",
+   "app": "bitbucket",
+   "title": "Required builds",
+   "path": [
+    "Bitbucket",
+    "Repository settings",
+    "Required builds"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/settings/required-builds",
+   "desc": "Builds that must pass on a pull request before it can merge. Repository admins only.",
+   "aliases": [
+    "require ci to pass",
+    "block merge on failing build",
+    "mandatory build"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.rs.default-tasks",
+   "app": "bitbucket",
+   "title": "Default tasks",
+   "path": [
+    "Bitbucket",
+    "Repository settings",
+    "Default tasks"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/settings/default-tasks",
+   "desc": "Tasks added automatically to new pull requests as reminders. Repository admins only.",
+   "aliases": [
+    "pr checklist items",
+    "automatic tasks on pull request",
+    "default review tasks"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.rs.secret-scanning",
+   "app": "bitbucket",
+   "title": "Secret scanning",
+   "path": [
+    "Bitbucket",
+    "Repository settings",
+    "Secret scanning"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/settings/secret-scanning",
+   "desc": "Configures scanning of pushed commits for credentials and keys. Repository admins only.",
+   "aliases": [
+    "detect passwords in code",
+    "find leaked keys",
+    "scan for secrets"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.ps.access-keys",
+   "app": "bitbucket",
+   "title": "Access keys",
+   "path": [
+    "Bitbucket",
+    "Project settings",
+    "Access keys"
+   ],
+   "url": "/plugins/servlet/ssh/projects/{bbproject}/keys",
+   "desc": "SSH access keys granted to the project, for automation that clones or pushes to its repositories. Project admins only.",
+   "aliases": [
+    "project ssh keys",
+    "deploy key for project",
+    "ssh key for ci",
+    "add a key to project"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.ps.http-tokens",
+   "app": "bitbucket",
+   "title": "HTTP access tokens",
+   "path": [
+    "Bitbucket",
+    "Project settings",
+    "HTTP access tokens"
+   ],
+   "url": "/plugins/servlet/access-tokens/projects/{bbproject}/manage",
+   "desc": "Create and revoke HTTP access tokens scoped to the project, for CI jobs and tools that clone over HTTPS. Project admins only.",
+   "aliases": [
+    "project token",
+    "ci token",
+    "http token for build",
+    "api token for project",
+    "revoke token"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.ps.audit",
+   "app": "bitbucket",
+   "title": "Audit log",
+   "path": [
+    "Bitbucket",
+    "Project settings",
+    "Audit log"
+   ],
+   "url": "/plugins/servlet/audit/projects/{bbproject}",
+   "desc": "Record of changes made to the project's settings, permissions and repositories. Opens after a WebSudo re-authentication prompt, so it may be restricted to administrators.",
+   "aliases": [
+    "who changed project settings",
+    "project history",
+    "change log for project",
+    "audit trail"
+   ],
+   "tip": "Re-authentication (WebSudo) is required; not opened during the crawl.",
+   "verified": true
+  },
+  {
+   "id": "bb.ps.secret-scanning",
+   "app": "bitbucket",
+   "title": "Secret scanning",
+   "path": [
+    "Bitbucket",
+    "Project settings",
+    "Secret scanning"
+   ],
+   "url": "/projects/{bbproject}/settings/secret-scanning",
+   "desc": "Configure secret scanning for the project's repositories, to detect credentials pushed to them. Project admins only.",
+   "aliases": [
+    "leaked passwords in code",
+    "scan for keys",
+    "detect secrets",
+    "credential scanning"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.ps.branches",
+   "app": "bitbucket",
+   "title": "Branches",
+   "path": [
+    "Bitbucket",
+    "Project settings",
+    "Branches"
+   ],
+   "url": "/plugins/servlet/branchmodel/projects/{bbproject}",
+   "desc": "Branching model for the project: branch types and their prefixes, such as feature or release, used by the repositories. Project admins only.",
+   "aliases": [
+    "branching model",
+    "git flow",
+    "branch prefixes",
+    "feature branch naming"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.ps.webhooks",
+   "app": "bitbucket",
+   "title": "Webhooks",
+   "path": [
+    "Bitbucket",
+    "Project settings",
+    "Webhooks"
+   ],
+   "url": "/plugins/servlet/webhooks/projects/{bbproject}",
+   "desc": "Webhooks that send project events, such as pull request activity, to an external URL for every repository in the project. Project admins only.",
+   "aliases": [
+    "notify external service on push",
+    "http callback",
+    "post events to url",
+    "event webhook"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.ps.jira-issues",
+   "app": "bitbucket",
+   "title": "Jira issues",
+   "path": [
+    "Bitbucket",
+    "Project settings",
+    "Jira issues"
+   ],
+   "url": "/plugins/servlet/jira-commit-checker/projects/{bbproject}",
+   "desc": "Jira commit checker for the project: requires commits and pull requests to reference a Jira issue key. Project admins only.",
+   "aliases": [
+    "require jira key in commit",
+    "commit message jira check",
+    "link commits to jira",
+    "jira check"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.ps.merge-strategies",
+   "app": "bitbucket",
+   "title": "Merge strategies",
+   "path": [
+    "Bitbucket",
+    "Project settings",
+    "Merge strategies"
+   ],
+   "url": "/projects/{bbproject}/settings/merge-strategies/git",
+   "desc": "Which merge strategies (merge commit, squash, fast-forward and so on) pull requests may use in the project's repositories. Project admins only.",
+   "aliases": [
+    "squash only",
+    "allow fast forward",
+    "merge commit or squash",
+    "disable merge types"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.ps.auto-merge",
+   "app": "bitbucket",
+   "title": "Auto-merge",
+   "path": [
+    "Bitbucket",
+    "Project settings",
+    "Auto-merge"
+   ],
+   "url": "/projects/{bbproject}/settings/auto-merge",
+   "desc": "Turn on auto-merge for the project so a pull request merges itself once its merge checks pass. Project admins only.",
+   "aliases": [
+    "merge automatically when approved",
+    "auto merge pr",
+    "merge when checks pass"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.ps.merge-queue",
+   "app": "bitbucket",
+   "title": "Merge queue",
+   "path": [
+    "Bitbucket",
+    "Project settings",
+    "Merge queue"
+   ],
+   "url": "/projects/{bbproject}/settings/merge-queue",
+   "desc": "Merge queue settings for the project, which merge approved pull requests one at a time against the latest target branch. Project admins only.",
+   "aliases": [
+    "queue prs",
+    "serialize merges",
+    "merge train"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.ps.code-insights",
+   "app": "bitbucket",
+   "title": "Code Insights",
+   "path": [
+    "Bitbucket",
+    "Project settings",
+    "Code Insights"
+   ],
+   "url": "/plugins/servlet/insights/projects/{bbproject}",
+   "desc": "Code Insights settings for the project, which let reports from external tools show on pull requests and commits. Project admins only.",
+   "aliases": [
+    "code quality report on pr",
+    "insights reports",
+    "external checks on commits"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.ps.auto-unapprove",
+   "app": "bitbucket",
+   "title": "Auto-unapprove",
+   "path": [
+    "Bitbucket",
+    "Project settings",
+    "Auto-unapprove"
+   ],
+   "url": "/plugins/servlet/autounapprove/projects/{bbproject}",
+   "desc": "Remove existing approvals from a pull request when new commits are pushed to it. Project admins only.",
+   "aliases": [
+    "reset approvals on push",
+    "approval removed after new commit",
+    "re-review after push"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.ps.default-reviewers",
+   "app": "bitbucket",
+   "title": "Default reviewers",
+   "path": [
+    "Bitbucket",
+    "Project settings",
+    "Default reviewers"
+   ],
+   "url": "/plugins/servlet/default-reviewers/projects/{bbproject}",
+   "desc": "Users added as reviewers on every new pull request in the project's repositories, with the approval count needed. Project admins only.",
+   "aliases": [
+    "auto add reviewers",
+    "everyone reviews every pr",
+    "required reviewers for project"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.ps.reviewer-groups",
+   "app": "bitbucket",
+   "title": "Reviewer groups",
+   "path": [
+    "Bitbucket",
+    "Project settings",
+    "Reviewer groups"
+   ],
+   "url": "/projects/{bbproject}/settings/reviewer-groups",
+   "desc": "Groups of reviewers that pull requests can use, selected by source and target branch. Project admins only.",
+   "aliases": [
+    "team of reviewers",
+    "reviewers by branch",
+    "reviewer group for path"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.ps.auto-decline",
+   "app": "bitbucket",
+   "title": "Auto-decline",
+   "path": [
+    "Bitbucket",
+    "Project settings",
+    "Auto-decline"
+   ],
+   "url": "/projects/{bbproject}/settings/auto-decline",
+   "desc": "Decline pull requests automatically after a period with no activity. Project admins only.",
+   "aliases": [
+    "close stale prs",
+    "expire old pull requests",
+    "stale pr cleanup"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.ps.pr-templates",
+   "app": "bitbucket",
+   "title": "Description template",
+   "path": [
+    "Bitbucket",
+    "Project settings",
+    "Description template"
+   ],
+   "url": "/projects/{bbproject}/settings/pull-request-templates",
+   "desc": "Default description text filled into new pull requests in the project's repositories. Project admins only.",
+   "aliases": [
+    "pr template",
+    "default pull request description",
+    "checklist in pr body"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.ps.default-tasks",
+   "app": "bitbucket",
+   "title": "Default tasks",
+   "path": [
+    "Bitbucket",
+    "Project settings",
+    "Default tasks"
+   ],
+   "url": "/projects/{bbproject}/settings/default-tasks",
+   "desc": "Tasks added automatically to new pull requests in the project, as a checklist for the author. Project admins only.",
+   "aliases": [
+    "pr checklist items",
+    "automatic tasks on pr",
+    "todo on every pull request"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.ps.links",
+   "app": "bitbucket",
+   "title": "Project links",
+   "path": [
+    "Bitbucket",
+    "Project settings",
+    "Project links"
+   ],
+   "url": "/plugins/servlet/applinks/listEntityLinks/com.atlassian.applinks.api.application.bitbucket.BitbucketProjectEntityType/{bbproject}",
+   "desc": "Links from this project to items in other applications, such as a Jira project or a Confluence space. Project admins only.",
+   "aliases": [
+    "link project to jira",
+    "connect project to confluence",
+    "application links for project"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.projects.create",
+   "app": "bitbucket",
+   "title": "Create project",
+   "path": [
+    "Bitbucket",
+    "Projects",
+    "Create project"
+   ],
+   "url": "/projects?create",
+   "desc": "Form to create a new Bitbucket project with a name, a key and an optional description. Users with permission to create projects only.",
+   "aliases": [
+    "new project",
+    "add a project",
+    "make a project",
+    "start a project"
+   ],
+   "tip": "Opened from the Projects page's Create project button.",
+   "verified": true
+  },
+  {
+   "id": "bb.repos",
+   "app": "bitbucket",
+   "title": "Public Repositories",
+   "path": [
+    "Bitbucket",
+    "Repositories",
+    "View all public repositories"
+   ],
+   "url": "/repos?visibility=public",
+   "desc": "Lists every repository that is marked public across all projects. Any signed-in user can open it.",
+   "aliases": [
+    "public repos",
+    "all public repositories",
+    "list every public repo",
+    "browse public code",
+    "public repository list"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.pr.overview",
+   "app": "bitbucket",
+   "title": "Pull request overview",
+   "path": [
+    "Bitbucket",
+    "Repository",
+    "Pull requests",
+    "Pull request",
+    "Overview"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/pull-requests",
+   "desc": "Overview tab of one pull request: description, reviewers, activity and merge status. Anyone with read access to the repository can open it.",
+   "aliases": [
+    "pr overview",
+    "pull request description",
+    "see who reviewed my pr",
+    "pr activity",
+    "pull request page"
+   ],
+   "tip": "Click any pull request title in the list. The Overview tab opens by default.",
+   "verified": true
+  },
+  {
+   "id": "bb.pr.diff",
+   "app": "bitbucket",
+   "title": "Pull request diff",
+   "path": [
+    "Bitbucket",
+    "Repository",
+    "Pull requests",
+    "Pull request",
+    "Diff"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/pull-requests",
+   "desc": "Diff tab of one pull request, showing the changed files. It opens in the unreviewed view, and a reviewer can mark files as reviewed.",
+   "aliases": [
+    "see the changes in a pr",
+    "pr diff",
+    "code changes in pull request",
+    "review the files changed",
+    "file diff"
+   ],
+   "tip": "Open a pull request title, then click the Diff tab.",
+   "verified": true
+  },
+  {
+   "id": "bb.pr.commits",
+   "app": "bitbucket",
+   "title": "Pull request commits",
+   "path": [
+    "Bitbucket",
+    "Repository",
+    "Pull requests",
+    "Pull request",
+    "Commits"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/pull-requests",
+   "desc": "Commits tab of one pull request, listing each commit that the pull request brings in.",
+   "aliases": [
+    "commits in a pr",
+    "list commits in pull request",
+    "pr commit history",
+    "which commits are in this pr"
+   ],
+   "tip": "Open a pull request title, then click the Commits tab.",
+   "verified": true
+  },
+  {
+   "id": "bb.pr.builds",
+   "app": "bitbucket",
+   "title": "Pull request builds",
+   "path": [
+    "Bitbucket",
+    "Repository",
+    "Pull requests",
+    "Pull request",
+    "Builds"
+   ],
+   "url": "/projects/{bbproject}/repos/{repo}/pull-requests",
+   "desc": "Builds tab of one pull request, showing the CI build results reported for its source commits.",
+   "aliases": [
+    "ci status on pr",
+    "build results for pull request",
+    "did the pipeline pass",
+    "pr build status"
+   ],
+   "tip": "Open a pull request title, then click the Builds tab.",
+   "verified": true
+  },
+  {
+   "id": "bb.user.profile",
+   "app": "bitbucket",
+   "title": "Your profile",
+   "path": [
+    "Bitbucket",
+    "Avatar menu",
+    "View profile"
+   ],
+   "url": "/users/{user}",
+   "desc": "Public profile page for a user, with the repositories they own or have access to. Any signed-in user can view it.",
+   "aliases": [
+    "my profile",
+    "view my profile",
+    "user page",
+    "see someone's repos",
+    "profile page"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.user.contrib",
+   "app": "bitbucket",
+   "title": "User contributions",
+   "path": [
+    "Bitbucket",
+    "Avatar menu",
+    "View profile",
+    "User contributions"
+   ],
+   "url": "/plugins/servlet/network/profile/{user}",
+   "desc": "Activity feed of a user's contributions across repositories, such as commits, pull requests and comments.",
+   "aliases": [
+    "my contributions",
+    "recent activity of a user",
+    "what has someone committed",
+    "contribution history"
+   ],
+   "tip": "On the profile page, click User contributions.",
+   "verified": true
+  },
+  {
+   "id": "bb.account.password",
+   "app": "bitbucket",
+   "title": "Change password",
+   "path": [
+    "Bitbucket",
+    "Manage account",
+    "Change password"
+   ],
+   "url": "/account/password",
+   "desc": "Form to change the account password. On this server the password is held in a read-only user directory, so the form cannot save changes.",
+   "aliases": [
+    "reset password",
+    "change my password",
+    "new password",
+    "update login password"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.account.email",
+   "app": "bitbucket",
+   "title": "Change email",
+   "path": [
+    "Bitbucket",
+    "Manage account",
+    "Change email"
+   ],
+   "url": "/account/email",
+   "desc": "Form to change the account email address. On this server the email is held in a read-only user directory, so the form cannot save changes.",
+   "aliases": [
+    "change my email",
+    "update email address",
+    "new email",
+    "email address for login"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.account.notify",
+   "app": "bitbucket",
+   "title": "Notification settings",
+   "path": [
+    "Bitbucket",
+    "Manage account",
+    "Notification settings"
+   ],
+   "url": "/plugins/servlet/notification/settings",
+   "desc": "Choose whether pull request and repository email notifications are sent immediately or in batches.",
+   "aliases": [
+    "email notifications",
+    "stop pr emails",
+    "batch my emails",
+    "notification preferences",
+    "turn off pull request emails"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.account.watched",
+   "app": "bitbucket",
+   "title": "Watched repositories",
+   "path": [
+    "Bitbucket",
+    "Manage account",
+    "Watched repositories"
+   ],
+   "url": "/plugins/servlet/notification/settings/repositories",
+   "desc": "Lists the repositories you watch, with options for push and pull request notifications per repository, and lets you unwatch them.",
+   "aliases": [
+    "repos i watch",
+    "unwatch a repository",
+    "stop watching repo",
+    "which repos do i follow",
+    "watch branch for pushes"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.account.oauth",
+   "app": "bitbucket",
+   "title": "Authorized applications",
+   "path": [
+    "Bitbucket",
+    "Manage account",
+    "Authorized applications"
+   ],
+   "url": "/plugins/servlet/oauth/users/access-tokens",
+   "desc": "Lists the external applications that have been approved to use your account, such as linked Jira instances. You can remove an approval here.",
+   "aliases": [
+    "oauth apps",
+    "revoke linked application",
+    "connected apps",
+    "linked jira",
+    "app access to my account"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.account.2sv",
+   "app": "bitbucket",
+   "title": "Two-step verification",
+   "path": [
+    "Bitbucket",
+    "Manage account",
+    "Two-step verification"
+   ],
+   "url": "/plugins/servlet/two-step-verification",
+   "desc": "Shows whether two-step login verification is enrolled for your account and lets you set it up.",
+   "aliases": [
+    "2fa",
+    "two factor authentication",
+    "mfa for bitbucket",
+    "enable 2 step login",
+    "one time code login"
+   ],
+   "verified": true
+  },
+  {
+   "id": "bb.about",
+   "app": "bitbucket",
+   "title": "About Atlassian Bitbucket",
+   "path": [
+    "Bitbucket",
+    "Help",
+    "About Bitbucket"
+   ],
+   "url": "/about",
+   "desc": "Shows the copyright, licence notices and third-party library list for the installed Bitbucket. The version number is in the page footer.",
+   "aliases": [
+    "bitbucket version",
+    "which version is installed",
+    "licence information",
+    "third party libraries",
+    "what release is this"
+   ],
+   "tip": "Open the Help icon at the top right, then About Bitbucket. The version is in the footer.",
+   "verified": true
+  },
+  {
+   "id": "bb.inbox",
+   "app": "bitbucket",
+   "title": "Inbox (unapproved pull requests)",
+   "path": [
+    "Bitbucket",
+    "Inbox"
+   ],
+   "url": "/dashboard",
+   "desc": "Inbox icon at the top right, which shows pull requests that are waiting for your approval. It leads to the dashboard, which has no separate inbox page.",
+   "aliases": [
+    "pull requests waiting for my approval",
+    "unapproved prs",
+    "what needs my review",
+    "pr notifications icon"
+   ],
+   "tip": "Click the inbox icon at the top right of the header.",
+   "verified": true
   }
  ],
  "workflows": [
@@ -4575,6 +5443,27 @@
     {
      "node": "bb.rs.webhooks",
      "do": "Create a webhook on push pointing at the CI server"
+    }
+   ]
+  },
+  {
+   "id": "wf.bb.account-token",
+   "app": "bitbucket",
+   "title": "Set up a token for git over HTTPS",
+   "desc": "Create an HTTP access token that replaces the password for git over HTTPS.",
+   "aliases": [
+    "git https password",
+    "token for cloning",
+    "personal access token for git"
+   ],
+   "steps": [
+    {
+     "node": "bb.account",
+     "do": "Open Manage account from the avatar menu."
+    },
+    {
+     "node": "bb.tokens",
+     "do": "Open HTTP access tokens and choose Create token. Save the value when it is shown, because it is shown only once."
     }
    ]
   }

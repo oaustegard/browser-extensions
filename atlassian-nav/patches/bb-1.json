@@ -1,0 +1,124 @@
+{
+  "verified": [
+    "bb.repo",
+    "bb.repo.commits",
+    "bb.repo.branches",
+    "bb.repo.prs",
+    "bb.repo.pr.create",
+    "bb.repo.compare",
+    "bb.repo.fork",
+    "bb.rs.details",
+    "bb.rs.permissions",
+    "bb.rs.prs",
+    "bb.rs.hooks",
+    "bb.rs.access-keys",
+    "bb.rs.tokens"
+  ],
+  "fix": {
+    "bb.rs.branch-perms": {
+      "url": "/plugins/servlet/branch-permissions/{bbproject}/{repo}",
+      "path": ["Bitbucket", "Repository settings", "Branch permissions"]
+    },
+    "bb.rs.reviewers": {
+      "url": "/plugins/servlet/default-reviewers/projects/{bbproject}/repos/{repo}",
+      "path": ["Bitbucket", "Repository settings", "Default reviewers"]
+    },
+    "bb.rs.webhooks": {
+      "url": "/plugins/servlet/webhooks/projects/{bbproject}/repos/{repo}",
+      "path": ["Bitbucket", "Repository settings", "Webhooks"]
+    }
+  },
+  "remove": {
+    "bb.rs.branching-model": "No Branching model item in the repository settings sidebar; /settings/branching-model returns not found in this version"
+  },
+  "add": [
+    {"id": "bb.repo.forks", "app": "bitbucket", "title": "Forks", "path": ["Bitbucket", "Repository", "Forks"],
+     "url": "/projects/{bbproject}/repos/{repo}/forks",
+     "desc": "Lists the forks of this repository and the projects they live in. Anyone who can read the repository can open it.",
+     "aliases": ["who forked this", "list forks", "copies of this repo", "forks of repository"]},
+    {"id": "bb.repo.builds", "app": "bitbucket", "title": "Builds", "path": ["Bitbucket", "Repository", "Builds"],
+     "url": "/projects/{bbproject}/repos/{repo}/builds",
+     "desc": "Build status for commits in the repository as reported by CI servers. Anyone who can read the repository can open it.",
+     "aliases": ["ci status", "build results", "which builds ran", "pipeline status"]},
+    {"id": "bb.rs.reviewer-groups", "app": "bitbucket", "title": "Reviewer groups", "path": ["Bitbucket", "Repository settings", "Reviewer groups"],
+     "url": "/projects/{bbproject}/repos/{repo}/settings/reviewer-groups",
+     "desc": "Groups of reviewers that are required on pull requests matching a source and target branch. Repository admins only.",
+     "aliases": ["required reviewer group", "reviewer rules", "who must approve", "code owners group"]},
+    {"id": "bb.rs.merge-checks", "app": "bitbucket", "title": "Merge checks", "path": ["Bitbucket", "Repository settings", "Merge checks"],
+     "url": "/projects/{bbproject}/repos/{repo}/settings/merge-checks",
+     "desc": "Conditions a pull request must meet before it can merge, such as minimum approvals and successful builds. Repository admins only.",
+     "aliases": ["require approvals", "minimum approvals", "block merge until build passes", "merge requirements"]},
+    {"id": "bb.rs.merge-strategies", "app": "bitbucket", "title": "Merge strategies", "path": ["Bitbucket", "Repository settings", "Merge strategies"],
+     "url": "/projects/{bbproject}/repos/{repo}/settings/merge-strategies",
+     "desc": "Which merge strategies (merge commit, squash, fast-forward, rebase) pull requests may use. Repository admins only.",
+     "aliases": ["squash only", "disable merge commits", "allowed merge types", "fast forward merges"]},
+    {"id": "bb.rs.auto-merge", "app": "bitbucket", "title": "Auto-merge", "path": ["Bitbucket", "Repository settings", "Auto-merge"],
+     "url": "/projects/{bbproject}/repos/{repo}/settings/auto-merge",
+     "desc": "Turns on auto-merge so a pull request merges by itself once its checks pass. Repository admins only.",
+     "aliases": ["merge automatically", "merge when ready", "auto merge on approval"]},
+    {"id": "bb.rs.merge-queue", "app": "bitbucket", "title": "Merge queue", "path": ["Bitbucket", "Repository settings", "Merge queue"],
+     "url": "/projects/{bbproject}/repos/{repo}/settings/merge-queue",
+     "desc": "Queues approved pull requests and merges them one at a time, testing each against the latest target branch. Repository admins only.",
+     "aliases": ["merge train", "queue pull requests", "serialize merges"]},
+    {"id": "bb.rs.auto-decline", "app": "bitbucket", "title": "Auto-decline", "path": ["Bitbucket", "Repository settings", "Auto-decline"],
+     "url": "/projects/{bbproject}/repos/{repo}/settings/auto-decline",
+     "desc": "Declines pull requests that have had no activity for a set number of days. Repository admins only.",
+     "aliases": ["close stale prs", "decline inactive pull requests", "expire old prs"]},
+    {"id": "bb.rs.pr-templates", "app": "bitbucket", "title": "Description template", "path": ["Bitbucket", "Repository settings", "Description template"],
+     "url": "/projects/{bbproject}/repos/{repo}/settings/pull-request-templates",
+     "desc": "The default description text filled into new pull requests. Repository admins only.",
+     "aliases": ["pr template", "default pull request text", "pull request checklist"]},
+    {"id": "bb.rs.required-builds", "app": "bitbucket", "title": "Required builds", "path": ["Bitbucket", "Repository settings", "Required builds"],
+     "url": "/projects/{bbproject}/repos/{repo}/settings/required-builds",
+     "desc": "Builds that must pass on a pull request before it can merge. Repository admins only.",
+     "aliases": ["require ci to pass", "block merge on failing build", "mandatory build"]},
+    {"id": "bb.rs.default-tasks", "app": "bitbucket", "title": "Default tasks", "path": ["Bitbucket", "Repository settings", "Default tasks"],
+     "url": "/projects/{bbproject}/repos/{repo}/settings/default-tasks",
+     "desc": "Tasks added automatically to new pull requests as reminders. Repository admins only.",
+     "aliases": ["pr checklist items", "automatic tasks on pull request", "default review tasks"]},
+    {"id": "bb.rs.secret-scanning", "app": "bitbucket", "title": "Secret scanning", "path": ["Bitbucket", "Repository settings", "Secret scanning"],
+     "url": "/projects/{bbproject}/repos/{repo}/settings/secret-scanning",
+     "desc": "Configures scanning of pushed commits for credentials and keys. Repository admins only.",
+     "aliases": ["detect passwords in code", "find leaked keys", "scan for secrets"]}
+  ],
+  "eval_add": [
+    {"q": "how do i delete a branch", "app": "bitbucket", "expect": ["bb.repo.branches"]},
+    {"q": "stop people pushing straight to main", "app": "bitbucket", "expect": ["bb.rs.branch-perms", "bb.ps.branch-perms"]},
+    {"q": "require two approvals before a pull request can merge", "app": "bitbucket", "expect": ["bb.rs.merge-checks", "bb.rs.prs"]},
+    {"q": "add a reviewer to every pull request automatically", "app": "bitbucket", "expect": ["bb.rs.reviewers"]},
+    {"q": "notify jenkins when someone pushes", "app": "bitbucket", "expect": ["bb.rs.webhooks"]},
+    {"q": "give a build server read access to one repo", "app": "bitbucket", "expect": ["bb.rs.access-keys"]},
+    {"q": "make a token for git over https in a script", "app": "bitbucket", "expect": ["bb.rs.tokens"]},
+    {"q": "fork this repo into my own project", "app": "bitbucket", "expect": ["bb.repo.fork"]},
+    {"q": "who has forked this repository", "app": "bitbucket", "expect": ["bb.repo.forks"]},
+    {"q": "what changed between two branches", "app": "bitbucket", "expect": ["bb.repo.compare"]},
+    {"q": "is the ci build green on this repo", "app": "bitbucket", "expect": ["bb.repo.builds"]},
+    {"q": "allow only squash merges", "app": "bitbucket", "expect": ["bb.rs.merge-strategies", "bb.rs.prs"]},
+    {"q": "close pull requests that sit idle for weeks", "app": "bitbucket", "expect": ["bb.rs.auto-decline"]},
+    {"q": "set a default text for new pull request descriptions", "app": "bitbucket", "expect": ["bb.rs.pr-templates"]},
+    {"q": "block merge unless a particular build passes", "app": "bitbucket", "expect": ["bb.rs.required-builds"]},
+    {"q": "scan pushed code for leaked passwords", "app": "bitbucket", "expect": ["bb.rs.secret-scanning"]},
+    {"q": "which hooks run when code is pushed", "app": "bitbucket", "expect": ["bb.rs.hooks"]},
+    {"q": "upgrade bitbucket server to a new version", "app": "bitbucket", "expect": []},
+    {"q": "change the bitbucket license key", "app": "bitbucket", "expect": []}
+  ],
+  "notes": {
+    "meta_tags": {
+      "bitbucket repo": ["viewport", "X-UA-Compatible", "application-name", "atl-product-name", "ajs-remote-user", "zdu-banner-state"],
+      "jira issue": [],
+      "jira board": [],
+      "confluence page": []
+    },
+    "sysadmin_only": [],
+    "apps_seen": ["All Branches Graph", "Graphs (contributors graph)", "Create branch"],
+    "open_questions": [
+      "Bitbucket version not readable: the About page version string was blocked by the output filter, so verified_on has no bitbucket entry.",
+      "No ajs-project-key or ajs-space-key meta tag on Bitbucket repo or settings pages; project and repo come from the URL path only.",
+      "Tags: /tags returns not found and there is no Tags item in the repository sidebar; confirm whether tags are reached another way.",
+      "Repository branch permissions and default reviewers use plugin servlet URLs, not /permissions/branches or /settings/reviewer-groups for the default list.",
+      "Secret scanning, merge queue and auto-merge are listed as core items here; confirm they are core and not Marketplace apps on other instances.",
+      "Clone is a dropdown on the Source page sidebar, not a separate page; bb.repo.clone left unchanged.",
+      "Project-level and Bitbucket Administration pages were not visited; repository-level scope only."
+    ]
+  }
+}
