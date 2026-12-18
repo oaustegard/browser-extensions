@@ -6,9 +6,10 @@ tasks a numbered list of steps with a link for each one. It covers what an end u
 repository administrator can reach; system administration is out of scope. A 23M-parameter embedding model runs
 on your GPU (WebGPU), so your queries never leave the browser.
 
-**Status: draft.** The 100 pages in `data/navgraph.json` were written from knowledge of Data Center, not read
-off a running instance. Every node carries `"verified": false` until a crawl of a real instance confirms it
-([CRAWL.md](CRAWL.md)), so expect some links to land on a 404 until then.
+**Status: crawled, not yet tested with the model.** The 275 pages in `data/navgraph.json` were checked against
+dev servers running Jira 11.3.12, Confluence 10.2.19 and Bitbucket 10.2.8; 270 are verified, 5 are not
+([CRAWL.md](CRAWL.md)). Gaps are listed in the commit messages. Ranking quality on the grown graph (268 eval
+queries) has not been measured yet.
 
 ## Install
 
@@ -35,10 +36,10 @@ off a running instance. Every node carries `"verified": false` until a crawl of 
 
 ## Evaluation
 
-`tools/eval.py` scores `data/eval.json`: 48 queries in user wording, each with the app the user is in; 6 have
+`tools/eval.py` scores `data/eval.json`: queries in user wording, each with the app the user is in; some have
 no page at this permission level (system-admin tasks and non-Atlassian ones).
 
-On the draft graph, the shipped model `leafirc-t4-w8L63` puts the right page first on 38 of 42 answerable
+On the earlier 100-page draft graph and 48 queries, the shipped model `leafirc-t4-w8L63` puts the right page first on 38 of 42 answerable
 queries (90.5%) and in the top three on all 42. The same person wrote the queries and the aliases, so these
 numbers are optimistic. The auto-navigate thresholds in `lib/config.js` are copied from github-nav and need
 recalibrating on the full eval set.
