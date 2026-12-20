@@ -17,6 +17,49 @@
 
   let sentences = [];   // { text, range, block }
 
+  // The page's own summary: a paper's abstract, or a story's headline and standfirst (the line under it).
+  const ABSTRACT = ".ltx_abstract, [role='doc-abstract'], section.abstract, div.abstract, blockquote.abstract, #abstract, " +
+    "#Abs1, .abstract-content, .article-abstract, .c-article-section__content[id$='Abs1-content']";
+  const DEK = ".dek, .article-dek, .article__dek, .c-article-dek, .standfirst, .article-standfirst, .subheadline, " +
+    ".sub-headline, .subhead, .article-subheadline, .article-summary, [data-testid='standfirst'], " +
+    "[data-component='standfirst'], [itemprop='description']";
+  const norm = (t) => t.replace(/\s+/g, " ").trim();
+  const splitText = (t) => {
+    const out = [], cuts = [0, ...[...t.matchAll(SPLIT)].map((m) => m.index + m[0].length), t.length];
+    for (let k = 0; k + 1 < cuts.length; k++) { const x = norm(t.slice(cuts[k], cuts[k + 1])); if (x.split(" ").length >= 4) out.push(x); }
+    return out;
+  };
+
+  // Returns { kind: "abstract"|"headline", claims: [text], skip: [sentence index] } or null. skip holds the page
+  // sentences that are the summary itself, so they are not offered as its support. A headline is returned on any
+  // page; the panel uses it only on news pages.
+  function findSummary() {
+    const words = (el) => norm(el.innerText || "").split(" ").length;
+    const abs = [...document.querySelectorAll(ABSTRACT)].find((el) => visible(el) && words(el) >= 25);
+    let kind, els, claims;
+    if (abs) {
+      kind = "abstract"; els = [abs];
+      const inside = sentences.filter((s) => abs.contains(s.block) && !s.heading).map((s) => s.text);
+      claims = inside.length ? inside : splitText(norm(abs.innerText).replace(/^abstract[\s.:\u2014\u2013-]*/i, ""));
+    } else {
+      const h1 = [...document.querySelectorAll("h1")].find(visible);
+      if (!h1) return null;
+      const dek = [...document.querySelectorAll(DEK)].find((el) => el !== h1 && visible(el) && !el.contains(h1) &&
+        words(el) >= 6 && words(el) <= 80 && h1.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const meta = document.querySelector("meta[property='og:description'], meta[name='description']")?.content || "";
+      kind = "headline"; els = [h1, dek].filter(Boolean);
+      claims = [norm(h1.innerText), ...splitText(dek ? dek.innerText : meta)];
+      if (claims[0].split(" ").length < 3) return null;
+    }
+    claims = claims.map(norm).filter(Boolean).slice(0, 12);
+    const same = new Set(claims.map((c) => c.toLowerCase()));
+    const skip = [];
+    sentences.forEach((s, i) => {
+      if (els.some((el) => el.contains(s.block)) || same.has(s.text.toLowerCase())) skip.push(i);
+    });
+    return claims.length ? { kind, claims, skip } : null;
+  }
+
   // The element whose text the page is about: <article> or <main> if one holds most of the text, else <body>.
   function pickRoot() {
     const total = document.body?.innerText?.length || 1;
@@ -89,6 +132,7 @@
       sentences: sentences.map((s) => ({ text: s.text, heading: s.heading })),
       truncated: sentences.length >= MAX_SENTENCES,
       signals: signals(),
+      summary: findSummary(),
     };
   }
 

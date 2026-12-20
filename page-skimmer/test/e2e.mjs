@@ -21,11 +21,33 @@ if (!file) { console.error("usage: node test/e2e.mjs PAGE.html [--out F] [--ques
 
 const html = fs.readFileSync(file);
 const OTHER = "<!doctype html><title>Other page</title><article><p>This second page is here so the test can switch tabs and come back. It has a couple of sentences in it.</p></article>";
-let pdfBytes = null;
+// A paper with an abstract and a news story with a headline and standfirst, for the summary check.
+const PAPER = `<!doctype html><html lang="en"><title>Sparse gating for small encoders</title><article class="ltx_document">
+<h1 class="ltx_title">Sparse gating for small encoders</h1>
+<div class="ltx_abstract"><h6 class="ltx_title">Abstract</h6><p class="ltx_p">We introduce a sparse gating layer that lets a small
+encoder skip most of its input tokens. On three reading comprehension benchmarks the gated encoder keeps 97 percent of the
+dense encoder's accuracy. Inference runs 2.4 times faster on a laptop GPU because skipped tokens never reach attention.</p></div>
+<section><h2>1 Introduction</h2><p>Small encoders are cheap to run, but they still spend the same compute on every token they
+read. Many of those tokens carry little information for the question being asked. Our sparse gating layer scores each input
+token and passes only the top fifth of them on to the attention blocks. The remaining tokens are copied forward unchanged.</p></section>
+<section><h2>2 Related work</h2><p>Token pruning has been studied for large decoders, where the savings are easy to measure. Early
+exit methods stop the whole sequence at once rather than single tokens. Distillation shrinks the model instead of its input.</p></section>
+<section><h2>4 Results</h2><p>Across the three reading comprehension benchmarks the gated encoder reaches 97 percent of the dense
+encoder's accuracy on average. The largest drop is on the benchmark with the longest passages. On a laptop GPU inference is
+2.4 times faster than the dense encoder, since skipped tokens never enter the attention blocks.</p></section></article>`;
+const NEWS = `<!doctype html><html lang="en"><title>Council approves bike lanes</title>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"NewsArticle","headline":"Council approves bike lanes"}</script>
+<article><header><h1>City council approves protected bike lanes on Main Street</h1>
+<p class="dek">The plan adds two miles of protected lanes and should be finished by next autumn, the mayor said.</p></header>
+<p>The city council voted seven to two on Tuesday to build protected bike lanes along Main Street. Construction of the two miles
+of lanes starts in the spring. The mayor said the work should be finished by next autumn if the weather holds. Two council
+members voted against the plan, citing the loss of parking spaces. Local shop owners were split on the change.</p></article>`;
+let pdfBytes = null, paperPdf = null;
 const server = http.createServer((req, res) => {
   if (req.url.startsWith("/doc.pdf")) { res.writeHead(200, { "Content-Type": "application/pdf" }); return res.end(pdfBytes); }
+  if (req.url.startsWith("/paper.pdf")) { res.writeHead(200, { "Content-Type": "application/pdf" }); return res.end(paperPdf); }
   res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-  res.end(req.url.startsWith("/other") ? OTHER : html);
+  res.end(req.url.startsWith("/other") ? OTHER : req.url.startsWith("/paper") ? PAPER : req.url.startsWith("/news") ? NEWS : html);
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const url = `http://127.0.0.1:${server.address().port}/page.html`;
@@ -141,7 +163,33 @@ try {
   } else pdfRead.tab = `skipped: the tab shows ${pdfTabUrl}`;
   console.log("pdf:", JSON.stringify(pdfRead));
   if (!pdfRead.looksLikePdf || !pdfRead.pdf || pdfRead.sentences < 3 || pdfRead.pageNo !== 1) fail = "the PDF was not read";
-  fs.writeFileSync(out, JSON.stringify({ ...state, skimMs, highlighted, asked, switching, pdfRead }, null, 1));
+  // The summary check: a paper's abstract and a news story's headline, each sentence with its support on the page.
+  const checks = {};
+  for (const name of ["paper", "news"]) {
+    const t = await ctx.newPage();
+    const u = url.replace("/page.html", `/${name}.html`);
+    await t.goto(u, { waitUntil: "load" });
+    const tid = await sw.evaluate(async (x) => (await chrome.tabs.query({ url: x }))[0]?.id, u);
+    await show(tid);
+    await panel.waitForFunction(() => document.querySelectorAll("#results li.claim").length > 0, null, { timeout: 60_000 }).catch(() => {});
+    checks[name] = await panel.evaluate(() => {
+      const { page } = globalThis.__pageSkimmer, v = [...globalThis.__pageSkimmer.views.values()].find((x) => x.page === page);
+      const skip = new Set(page.summary?.skip || []);
+      return { kind: page.summary?.kind, type: document.getElementById("type").value, claims: v.support?.claims,
+        supported: v.support?.rows.map((r) => r.length), leaks: v.support?.rows.flat().filter((x) => skip.has(x.i)).length,
+        top: v.support?.rows.map((r) => page.sentences[r[0]?.i]?.text), shown: document.querySelectorAll("#results li.claim").length,
+        check: !document.getElementById("check").hidden };
+    });
+    checks[name].highlights = await t.evaluate(() => [...CSS.highlights.keys()].length);
+    if (name === "paper") paperPdf = await t.pdf();
+  }
+  checks.pdf = await panel.evaluate(async (u) => (await (await import("./lib/pdf.js")).readPdf(u)).summary, url.replace("/page.html", "/paper.pdf"));
+  console.log("summary check:", JSON.stringify(checks, null, 1));
+  const ok = (c, kind, n) => c.kind === kind && c.claims?.length === n && c.supported.every((x) => x > 0) && !c.leaks && c.shown === n && c.check && c.highlights > 0;
+  if (!ok(checks.paper, "abstract", 3)) fail = "the paper's abstract was not checked against the paper";
+  if (!ok(checks.news, "headline", 2) || checks.news.type !== "news") fail = "the news story's headline was not checked against the story";
+  if (checks.pdf?.kind !== "abstract" || checks.pdf.claims.length !== 3) fail = "the PDF's abstract was not found";
+  fs.writeFileSync(out, JSON.stringify({ ...state, skimMs, highlighted, asked, switching, pdfRead, checks }, null, 1));
   console.log(state.status);
   console.log(`type=${state.type} sentences=${state.sentences.length} picks=${state.picks.length} skimMs=${skimMs} highlights=${highlighted.join(",")}`);
   console.log(state.log);

@@ -28,3 +28,10 @@ export function roundRobin(scores, sentences, budget) {
 export function topK(scores, n) {
   return [...scores.keys()].sort((a, b) => scores[b] - scores[a]).slice(0, n).map((i) => ({ i, score: scores[i] }));
 }
+
+// Support for a summary: for each claim (one array of per-sentence logits per claim), its n best sentences, best
+// first, leaving out the sentences in `skip` (the summary itself, and headings). Returns [[{ i, score }]] per claim.
+export function supportFor(scores, skip, n) {
+  return scores.map((s) => [...s.keys()].filter((i) => !skip.has(i)).sort((a, b) => s[b] - s[a]).slice(0, n)
+    .map((i) => ({ i, score: s[i] })));
+}

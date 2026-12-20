@@ -50,9 +50,28 @@ export async function readPdf(url) {
   const u = new URL(url);
   const title = meta?.info?.Title?.trim() || decodeURIComponent(u.pathname.split("/").pop() || u.hostname);
   const paperish = /\babstract\b/i.test(firstText.slice(0, 4000));
+  const summary = paperish ? abstractOf(firstText, sentences) : null;
   return {
+    summary,
     url, host: u.hostname, title, sentences, pdf: true, pages: doc.numPages,
     truncated: sentences.length >= MAX_SENTENCES,
     signals: { types: paperish ? ["ScholarlyArticle"] : [], og: "", path: u.pathname, citation: paperish },
   };
+}
+
+// A paper's abstract: the first page's text after "Abstract", up to the introduction or the keywords. Returns the
+// same shape as content.js's findSummary, with the first page's sentences that hold the abstract in skip.
+export function abstractOf(text, sentences) {
+  const a = text.search(/\babstract\b/i);
+  if (a < 0) return null;
+  const rest = text.slice(a).replace(/^abstract[\s.:\u2014\u2013-]*/i, "");
+  const end = rest.search(/\b(?:(?:1|I)\.?\s+)?introduction\b|\bkey ?words\b|\bindex terms\b|\bccs concepts\b/i);
+  const body = rest.slice(0, end > 0 ? Math.min(end, 3000) : 2000).replace(/\s+/g, " ");
+  const claims = splitSentences(body).slice(0, 12);
+  if (claims.length < 2) return null;
+  const skip = [];
+  sentences.forEach((s, i) => {
+    if (s.pageNo === 1 && (body.includes(s.text) || claims.some((c) => s.text.includes(c)))) skip.push(i);
+  });
+  return { kind: "abstract", claims, skip };
 }

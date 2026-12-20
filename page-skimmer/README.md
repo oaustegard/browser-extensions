@@ -4,7 +4,11 @@ A side panel that picks out the sentences on a web page or PDF that answer a set
 page, and can hand them to Chrome's on-device Summarizer. The scoring model is a 17M-parameter encoder that runs
 on your GPU. Page text never leaves the browser. Besides fetching a PDF you open (see Privacy), the extension's only network request is a one-time 13 MB model download (Chrome's own Summarizer model, if you use it, is downloaded by Chrome).
 
-This is a prototype. It has not been shown that picking sentences by question beats taking the page's first few hundred words; the benchmark that tests it is in progress (see "Evidence" below).
+On a page that carries its own summary (a paper's abstract, a news story's headline and standfirst), the panel
+instead shows each sentence of that summary with the sentences elsewhere on the page that back it.
+
+This is a prototype. On arXiv papers, the sentences it picks by question cover the paper's abstract no better than the
+paper's opening few hundred words do (see "Evidence" below).
 
 ## Install
 
@@ -36,9 +40,16 @@ On first open the panel downloads the model and caches it. Skimming starts once 
   - **Save as default for this type**: they become the defaults for every page of that type.
   - **Forget this site's questions** deletes them; **Restore this type's built-in questions** resets the selected type only.
   Saved questions sync through your Chrome profile (`chrome.storage.sync`).
+- **Summary check**: when a page has an abstract (a paper, on arXiv's HTML pages, journals that mark it up, or a PDF
+  whose first page has one), or is a news story with a headline and a standfirst, the panel lists each sentence of
+  that summary with up to three sentences from the rest of the page that share the most words with it, highlighted
+  in that sentence's colour. With automatic skimming on, such a page gets the summary check instead of a skim;
+  **Skim this page** runs the questions, and **Check the page's summary** comes back to the check. Matching words is
+  not agreement: a listed sentence may qualify or contradict the claim, so read it. Headlines are checked only on
+  pages whose type is News. A sentence with no match says so. The check uses no model and runs in milliseconds.
 - **Ask this page a question** is a one-off search. The six best sentences are highlighted and listed best first,
   with the model's score (a logit; above 0 means the model judged the sentence relevant). **Add to this site's questions**
-  keeps the question for this hostname, and **Back to the extract** returns to the skim.
+  keeps the question for this hostname, and **Back** returns to the extract or the summary check.
 - **Summarize the extract** passes the extract to Chrome's built-in Summarizer (Gemini Nano, on the device). It needs Chrome
   138 or later on hardware that can run Gemini Nano (Chrome's requirements are in its built-in AI documentation); Chrome downloads its model the first time. If the extract is longer than the
   Summarizer's input limit, the panel drops the lowest-ranked sentences until it fits. The on-device model can take tens of seconds; the summary appears as it is written. Without the Summarizer, **Copy extract** gives you
@@ -65,6 +76,13 @@ CSS Custom Highlight API, so the page's DOM is not changed.
 sentence is cut to 48 tokens. A sentence's score is the mean of its tokens' logits. The page is tokenized once
 and reused for every question.
 
+The summary check is BM25 (`lib/bm25.js`, matching the `bm25s` Python library's scores) with each summary sentence as
+the query, over the page's sentences minus headings and the summary itself. `content.js` finds the summary by
+markup: an element marked as the abstract (`.ltx_abstract` on arXiv, `role="doc-abstract"`, `#abstract` and the
+like), else the first visible `<h1>` and a standfirst element after it (`.dek`, `.standfirst` and the like) or the
+page's meta description. For a PDF, `lib/pdf.js` takes the first page's text after "Abstract", up to the introduction
+or the keywords.
+
 The model is `mix_squad_hotpot` from
 [skimmer-vs-provence](https://github.com/oaustegard/experiments/tree/main/skimmer-vs-provence): the
 [tool-output skimmer](https://github.com/oaustegard/experiments/tree/main/tool-output-skimmer), a model first trained to
@@ -88,16 +106,22 @@ Packing to int8 costs little: on the first 100 HotpotQA questions, full precisio
 The scores the extension computes in the browser agree to four decimal places with a NumPy implementation reading the
 same packed weights (`Ref` in the experiments repo's `tool-output-skimmer/run/pack_web.py`).
 
-Those benchmarks ask one factual question per passage. Whether a fixed set of questions picks the sentences a
-summary needs is what the [abstract-coverage](https://github.com/oaustegard/experiments/tree/main/abstract-coverage) benchmark tests
-on 100 arXiv papers, by how much of the paper's abstract an extract covers (ROUGE-2 recall). So far, BM25 with the
-research-paper questions covers less of the abstract than the paper's opening 500 words do. The model's numbers there are not in yet.
+Those benchmarks ask one factual question per passage. The
+[abstract-coverage](https://github.com/oaustegard/experiments/tree/main/abstract-coverage) benchmark asks whether
+the research-paper questions pick the sentences a summary needs, on 100 arXiv papers with the abstract held out, by
+how much of the abstract an extract covers (ROUGE-2 recall). They do not, yet: at 500 words this model's extract
+covers 0.248 of the abstract's bigrams and the paper's opening 0.278; only Provence edged past the opening, at the
+shortest length. Starting the extract with the opening and filling the rest by question gained nothing either.
+
+The same benchmark chose the summary check's method. With each abstract sentence as the query, a blind model judge
+rated BM25's best sentence as full support 61% of the time and this model's 31% (120 sentences); the model was trained
+on questions, and a claim shares its words with the passage that supports it.
 
 ## Tests
 
 Run from this folder:
 
-    node --test test/select.test.mjs test/sentences.test.mjs   # selection and PDF sentence splitting; Node 18+, no dependencies
+    node --test test/select.test.mjs test/sentences.test.mjs   # selection, BM25 against bm25s, PDF sentence splitting; Node 18+
     node test/e2e.mjs PAGE.html --out result.json          # the whole extension in headless Chromium
 
 The end-to-end test needs Playwright and its Chromium in this folder (`npm install playwright && npx playwright install chromium`)
@@ -105,7 +129,10 @@ and network access, since it downloads the model like the extension does. `PAGE.
 (Save page as… in Chrome). The test serves it locally, loads the unpacked extension with WebGPU running on SwiftShader (the CPU),
 waits for the automatic skim, and fails unless sentences are picked and highlighted. It then summarizes with a stand-in for
 Chrome's Summarizer and checks that the extract and summary survive switching tabs, reloading the page, and closing
-and reopening the panel, that Esc and the Highlight checkbox hide and show the highlights, and that closing the panel clears them. Last, it prints the page to PDF, opens that in a tab, and checks that the panel reads and skims it. `result.json` gets the sentences, the picks,
+and reopening the panel, that Esc and the Highlight checkbox hide and show the highlights, and that closing the panel clears them. Then it prints the page to PDF, opens that in a tab, and checks that the panel reads and skims it. Last, it opens a
+small paper page and a news page of its own, checks that each sentence of the abstract and of the headline and
+standfirst gets support from elsewhere on the page and never from the summary itself, and finds the abstract in the
+paper page printed to PDF. `result.json` gets the sentences, the picks,
 the per-sentence scores for the question given with `--question` (default "What is this page about?"), timings and the
 panel's log. SwiftShader is slow: a 48-sentence page took three minutes to skim. Chrome's real Summarizer is not covered, because headless Chromium does not have its on-device model.
 

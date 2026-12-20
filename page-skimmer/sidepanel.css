@@ -33,3 +33,7 @@ details summary { cursor: pointer; color: var(--muted); }
 #log { max-height: 200px; overflow: auto; font-size: 11px; white-space: pre-wrap; }
 .check { display: flex; gap: 6px; align-items: center; color: var(--muted); }
 .pageno { float: right; color: var(--muted); font-variant-numeric: tabular-nums; margin-left: 8px; font-size: 11px; }
+.results li.claim { border-left-width: 4px; font-weight: 600; cursor: default; margin-top: 12px; padding-left: 8px; }
+.results li.claim:hover { background: none; }
+.results li.support { margin-left: 12px; }
+.results li.none { border-left-color: var(--line); color: var(--muted); cursor: default; margin-left: 12px; font-style: italic; }

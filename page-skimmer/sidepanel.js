@@ -2,6 +2,11 @@
 // against the page type's questions (or the site's saved ones, or a one-off question), highlights the picks on the
 // page, and hands the extract to Chrome's built-in Summarizer when the browser has it. Page text stays in the browser.
 //
+// A page that carries its own summary (a paper's abstract, a news story's headline and standfirst) gets a summary
+// check instead: each sentence of the summary, with the sentences elsewhere on the page that match it best. That match
+// is BM25, not the skimmer: on arXiv papers a blind judge rated BM25's best sentence as full support for an abstract
+// sentence about twice as often as the skimmer's (oaustegard/experiments, abstract-coverage, round 3).
+//
 // Each tab has its own view (its sentences, questions, extract, search results and summary), so switching tabs and
 // back restores it. Work started on one tab finishes into that tab's view. Views are also saved in
 // chrome.storage.session (memory only, cleared when the browser quits), so closing and reopening the panel restores
@@ -9,12 +14,14 @@
 
 import { loadSkimmer } from "./lib/skimmer.js";
 import { TYPES, guessType, questionsFor, saveSite, forgetSite, saveTypeDefaults, resetTypeDefaults } from "./lib/questions.js";
-import { roundRobin, topK, wordCount } from "./lib/select.js";
+import { roundRobin, topK, wordCount, supportFor } from "./lib/select.js";
+import { bm25 } from "./lib/bm25.js";
 import { looksLikePdf, isPdf, readPdf } from "./lib/pdf.js";
 
 const $ = (id) => document.getElementById(id);
 const COLORS = ["#ffd54f", "#81d4fa", "#a5d6a7", "#f48fb1", "#ce93d8", "#ffab91", "#b0bec5"];
 const ASK_N = 6;
+const SUPPORT_N = 3;   // sentences shown under each sentence of the page's summary
 
 // ---------- log: steps, timings and errors only, never page text ----------
 const T0 = performance.now(), records = [];
@@ -44,18 +51,22 @@ chrome.storage.local.get(["autoSkim", "highlight"]).then((r) => {
 // Views are keyed by address without its #fragment, so jumping to an anchor (or to a PDF page) keeps the view.
 const urlKey = (u) => (u || "").split("#")[0];
 
-// A view: { tabId, url, page, questions, qsource, type, draft, picks, show: "skim"|"ask"|null, askQ, top,
+// A view: { tabId, url, page, questions, qsource, type, draft, picks, show: "skim"|"support"|"ask"|null,
+//           main: "skim"|"support" (what "Back" returns to), askQ, top, support: { kind, claims, rows },
 //           summary: { html, note, open, running }, status }
 function newView(tabId, url) {
   return { tabId, url, page: null, questions: [], qsource: "builtin", type: "general", draft: null, picks: [],
-    show: null, askQ: "", top: [], summary: { html: "", note: "", open: false, running: false }, status: "" };
+    show: null, main: "skim", askQ: "", top: [], support: null, summary: { html: "", note: "", open: false, running: false }, status: "" };
 }
+
+// The page's own summary, if the panel should check it: an abstract on any page, a headline only on news pages.
+const summaryFor = (v) => { const s = v?.page?.summary; return s && (s.kind === "abstract" || v.type === "news") ? s : null; };
 
 // ---------- session cache ----------
 // Saved per tab: everything but the page itself. The page is read again on restore (a few milliseconds), and the
 // view is reused only if the address and a fingerprint of the sentence texts match.
 const KEY = (tabId) => `view:${tabId}`;
-const SAVED = ["url", "type", "questions", "qsource", "draft", "picks", "show", "askQ", "top", "status"];
+const SAVED = ["url", "type", "questions", "qsource", "draft", "picks", "show", "main", "askQ", "top", "support", "status"];
 
 function fingerprint(page) {
   let h = 0x811c9dc5;
@@ -73,7 +84,7 @@ function persist(v) {
 async function restore(v, page) {
   const rec = (await chrome.storage.session.get(KEY(v.tabId)))[KEY(v.tabId)];
   if (!rec || rec.url !== v.url || rec.fp !== fingerprint(page)) return false;
-  for (const k of SAVED) v[k] = rec[k];
+  for (const k of SAVED) if (k in rec) v[k] = rec[k];
   v.summary = { ...rec.summary, running: false };
   log("view restored", { tab: v.tabId, picks: v.picks.length, show: v.show });
   return true;
@@ -93,8 +104,11 @@ function buttons() {
   const v = cur, ready = !!sk && !!v?.page && !gpuBusy;
   $("skim").disabled = !ready;
   $("ask-go").disabled = !ready;
-  $("summarize").disabled = !v?.picks.length || v.summary.running;
-  $("copy").disabled = !v?.picks.length;
+  $("summarize").disabled = !v?.picks.length || v.summary.running || v.show === "support";
+  $("copy").disabled = !(v?.show === "support" ? v.support : v?.picks.length);
+  $("copy").textContent = v?.show === "support" ? "Copy the check" : "Copy extract";
+  $("check").hidden = !summaryFor(v);
+  $("check").disabled = !v?.page;
 }
 
 // ---------- model ----------
@@ -110,7 +124,7 @@ function buttons() {
     $("progress").hidden = true;
     modelStatus = "";
     log("model ready", { fetchMs: Math.round(sk.info.fetchMs), initMs: Math.round(sk.info.initMs), cached: sk.info.cached, adapter: sk.info.adapter });
-    if (cur) setStatus(cur, pageStatus(cur));
+    if (cur && !cur.show) setStatus(cur, pageStatus(cur));
     buttons();
     maybeAutoSkim(cur);
   } catch (e) {
@@ -128,6 +142,7 @@ function render() {
   $("type").value = v?.type || "general";
   $("questions").value = v ? (v.draft ?? v.questions.join("\n")) : "";
   $("source").textContent = !v ? "" : v.draft != null ? "(edited, not saved)" : v.qsource === "site" ? `(saved for ${v.page?.host})` : v.qsource === "type" ? "(your defaults for this type)" : v.qsource === "builtin" ? "(built-in)" : "";
+  $("legend").hidden = v?.show === "support";
   $("legend").replaceChildren(...(v?.questions || []).map((q, k) => {
     const li = document.createElement("li");
     li.innerHTML = `<span class="chip" style="background:${COLORS[k % COLORS.length]}"></span>`;
@@ -139,6 +154,16 @@ function render() {
   if (v?.show === "skim") {
     $("results-title").hidden = false; $("results-title").textContent = "Extract, in page order";
     res.replaceChildren(...v.picks.map((p) => item(v, p.i, COLORS[p.q % COLORS.length], v.questions[p.q])));
+  } else if (v?.show === "support" && v.support) {
+    $("results-title").hidden = false;
+    $("results-title").textContent = v.support.kind === "abstract" ? "The abstract, and where the paper says the same" : "The headline, and where the story backs it";
+    res.replaceChildren(...v.support.claims.flatMap((c, k) => {
+      const color = COLORS[k % 6], head = document.createElement("li");
+      head.className = "claim"; head.style.borderLeftColor = color; head.textContent = c;
+      const rows = v.support.rows[k].map((t) => { const li = item(v, t.i, color, c); li.classList.add("support"); return li; });
+      if (!rows.length) { const li = document.createElement("li"); li.className = "none"; li.textContent = "No other sentence on the page shares its key words."; rows.push(li); }
+      return [head, ...rows];
+    }));
   } else if (v?.show === "ask") {
     $("results-title").hidden = false; $("results-title").textContent = "Best matches, best first";
     res.replaceChildren(...v.top.map((t) => item(v, t.i, COLORS[6], v.askQ, t.score)));
@@ -146,7 +171,8 @@ function render() {
     $("results-title").hidden = true; res.replaceChildren();
   }
   $("ask-actions").hidden = v?.show !== "ask";
-  $("back").hidden = !v?.picks.length;
+  $("back").hidden = !(v?.main === "support" ? v.support : v?.picks.length);
+  $("back").textContent = v?.main === "support" ? "Back to the summary check" : "Back to the extract";
   $("summary-box").hidden = !v?.summary.open;
   $("summary").innerHTML = v?.summary.html || "";
   $("summary-note").textContent = v?.summary.note || "";
@@ -181,6 +207,7 @@ async function paint(v) {
 }
 
 function marks(v) {
+  if (v.show === "support") return (v.support?.rows || []).flatMap((r, k) => r.map((t) => ({ i: t.i, c: k % 6 })));
   return v.show === "ask" ? v.top.map((t) => ({ i: t.i, c: 6 })) : v.show === "skim" ? v.picks.map((p) => ({ i: p.i, c: p.q })) : [];
 }
 
@@ -269,9 +296,12 @@ async function readPdfLogged(url) {
 }
 
 // Skim a page as soon as it has been read, if the setting is on, the model is ready and the page has some text.
+// A page with its own summary gets the summary check instead, which needs no model.
 // The GPU runs one job at a time: a page read while it is busy is skimmed when the job ends, if still on screen.
 function maybeAutoSkim(v) {
-  if (!autoSkim || !sk || !v?.page || v.show || v.page.sentences.length < 5 || v !== cur) return;
+  if (!autoSkim || !v?.page || v.show || v.page.sentences.length < 5 || v !== cur) return;
+  if (summaryFor(v)) { checkSummary(v); return; }
+  if (!sk) return;
   if (gpuBusy) { v.autoPending = true; return; }
   skim(v, v.questions);
 }
@@ -306,7 +336,7 @@ async function skim(v = cur, qs = questionsFromBox()) {
     const scores = await scoreAll(v, v.questions);
     const lines = v.page.sentences.map((s) => s.text);
     v.picks = roundRobin(scores, lines, +$("budget").value);
-    v.show = "skim";
+    v.show = v.main = "skim";
     v.summary = { html: "", note: "", open: false, running: false };
     await paint(v);
     const w = v.picks.reduce((n, p) => n + wordCount(lines[p.i]), 0);
@@ -319,6 +349,29 @@ async function skim(v = cur, qs = questionsFromBox()) {
   persist(v);
   if (v === cur) render(); else buttons();
   afterGpuJob();
+}
+
+// ---------- summary check ----------
+// Each sentence of the page's summary, with the SUPPORT_N sentences elsewhere on the page that BM25 ranks highest
+// for it. Headings and the summary's own sentences are left out. BM25 matches words, not meaning: a sentence that
+// shares a claim's words can still disagree with it, so the status says to read them.
+async function checkSummary(v = cur) {
+  const sm = summaryFor(v);
+  if (!sm) return;
+  const t = performance.now();
+  const lines = v.page.sentences.map((s) => s.text);
+  const index = bm25(lines);
+  const skip = new Set(sm.skip);
+  v.page.sentences.forEach((s, i) => { if (s.heading) skip.add(i); });
+  const rows = supportFor(sm.claims.map((c) => index.score(c)), skip, SUPPORT_N).map((r) => r.filter((x) => x.score > 0));
+  v.support = { kind: sm.kind, claims: sm.claims, rows };
+  v.show = v.main = "support";
+  log("summary checked", { kind: sm.kind, claims: sm.claims.length, unmatched: rows.filter((r) => !r.length).length, ms: Math.round(performance.now() - t) });
+  const what = sm.kind === "abstract" ? "abstract" : "headline and standfirst";
+  setStatus(v, `This page has its own summary, so here is each sentence of its ${what} with the sentences elsewhere that share the most words with it. Shared words are not agreement: read them. Skim runs your questions instead.`);
+  await paint(v);
+  persist(v);
+  if (v === cur) render();
 }
 
 // ---------- ask ----------
@@ -433,11 +486,14 @@ addEventListener("keydown", (e) => {
 });
 $("auto").onchange = () => { autoSkim = $("auto").checked; chrome.storage.local.set({ autoSkim }); if (autoSkim) maybeAutoSkim(cur); };
 $("summarize").onclick = summarize;
-$("copy").onclick = () => cur && navigator.clipboard.writeText(textOf(cur, cur.picks)).then(() => setStatus(cur, "Extract copied."));
+$("check").onclick = () => checkSummary(cur);
+const checkText = (v) => v.support.claims.map((c, k) => [c, ...v.support.rows[k].map((t) => `  - ${v.page.sentences[t.i].text}`)].join("\n")).join("\n\n");
+$("copy").onclick = () => cur && navigator.clipboard.writeText(cur.show === "support" ? checkText(cur) : textOf(cur, cur.picks))
+  .then(() => setStatus(cur, cur.show === "support" ? "Summary check copied." : "Extract copied."));
 $("ask-form").onsubmit = (e) => { e.preventDefault(); ask($("ask").value); };
 $("back").onclick = async () => {
   if (!cur) return;
-  cur.show = "skim";
+  cur.show = cur.main;
   await paint(cur);
   persist(cur);
   render();
