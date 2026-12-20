@@ -80,30 +80,34 @@ research-paper questions covers less of the abstract than the paper's opening 50
 
 ## Tests
 
+Run from this folder:
+
     node --test test/select.test.mjs                       # sentence selection; Node 18 or later, no dependencies
     node test/e2e.mjs PAGE.html --out result.json          # the whole extension in headless Chromium
 
-The end-to-end test needs Playwright with its Chromium (`npm install -g playwright && npx playwright install chromium`).
-`PAGE.html` is any saved web page (Save page as… in Chrome). `result.json` gets the page's sentences, the picks, one
-question's per-sentence scores, timings and the panel's log.
-
-The end-to-end test loads the unpacked extension in headless Chromium with WebGPU on SwiftShader (the CPU), opens
-the panel against a local copy of a page, skims it, and checks that highlights appear on the page. SwiftShader is slow:
-a 48-sentence page took three minutes to skim (about 15 seconds per 512-token window). The Summarizer step is not covered, because headless Chromium does not have Chrome's on-device model.
+The end-to-end test needs Playwright and its Chromium in this folder (`npm install playwright && npx playwright install chromium`)
+and network access, since it downloads the model from R2 like the extension does. `PAGE.html` is any saved web page
+(Save page as… in Chrome). The test serves it locally, loads the unpacked extension with WebGPU running on SwiftShader (the CPU),
+skims the page, and fails unless sentences are picked and highlighted. `result.json` gets the sentences, the picks,
+the per-sentence scores for the question given with `--question` (default "What is this page about?"), timings and the
+panel's log. SwiftShader is slow: a 48-sentence page took three minutes to skim. The Summarizer step is not covered,
+because headless Chromium does not have Chrome's on-device model.
 
 ## Speed
 
-Measured on a Mac (Apple GPU, Chrome 159) by the extension's `lib/skimmer.js`, skimming with four questions:
+Time to score every sentence of a page against four questions (the number most page types have), on a Mac with an Apple GPU
+in Chrome 159, median of three runs. It covers tokenizing and the model; reading the page and drawing highlights take a few
+milliseconds more. The papers are from the arXiv test set used by the abstract-coverage benchmark.
 
-| Page | Sentences | Words | 512-token windows | Skim |
+| Page | Sentences | Words | 512-token windows, all four questions | Skim |
 |---|---|---|---|---|
 | Wikipedia excerpt | 48 | 1,226 | 12 | 40 ms |
-| Median arXiv paper | 196 | 3,882 | 44 | 132 ms |
-| Longest arXiv paper in the sample | 331 | 7,030 | 76 | 237 ms |
+| Median-length paper of 100 | 196 | 3,882 | 44 | 132 ms |
+| Longest paper of 100 | 331 | 7,030 | 76 | 237 ms |
 
-About 3 ms per window, median of three runs. The first open downloads the model (6.5 s on that connection) and
-prepares it on the GPU (90 ms); later opens read it from the cache. These scores agree with the headless test's
-to within 0.000003.
+That is about 3 ms per window. On first open the 13 MB model download dominates; later opens read it from the cache, and
+setting it up on the GPU took 90 ms. On the Wikipedia excerpt, the Mac GPU's per-sentence scores matched the SwiftShader
+test run's to within 0.000003.
 
 ## Privacy
 
