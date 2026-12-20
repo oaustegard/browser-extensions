@@ -1,0 +1,22 @@
+Page Skimmer
+Copyright (c) 2026 Oskar Austegard. The extension's own code is under the MIT License (LICENSE).
+
+This extension includes or downloads the following third-party components.
+
+1. Skimmer model weights (downloaded at first use; not in this package)
+   https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/skimmer-vs-provence/web/mix-squad-hotpot-v1/
+   Fine-tuned from jhu-clsp/ettin-encoder-17m (https://huggingface.co/jhu-clsp/ettin-encoder-17m, MIT License),
+   in skimmer-vs-provence in https://github.com/oaustegard/experiments. Training data includes SQuAD v1.1
+   and HotpotQA (both CC BY-SA 4.0). Linear layers quantized to int8 and the token table to 4 bits by
+   tool-output-skimmer/run/pack_web.py in the same repository. The tokenizer file is Ettin's, unchanged.
+
+2. @huggingface/tokenizers 0.2.0 (lib/vendor/tokenizers.mjs)
+   https://github.com/huggingface/tokenizers.js
+   Copyright Hugging Face. Licensed under the Apache License, Version 2.0 (lib/vendor/LICENSE-APACHE-2.0).
+
+3. webgpu-kit v0.1.0 (lib/webgpu-kit/, pinned in webgpu-kit.lock.json)
+   https://github.com/oaustegard/webgpu-kit
+   Copyright (c) 2026 Oskar Austegard. MIT License.
+
+4. Skimmer WGSL engine (lib/engine.js)
+   From tool-output-skimmer/web/engine.js in https://github.com/oaustegard/experiments. MIT License.

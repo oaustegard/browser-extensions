@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Page Skimmer</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header>
+    <div id="page-title" class="title">No page yet</div>
+    <div id="status" class="status">Loading the model…</div>
+    <progress id="progress" hidden></progress>
+  </header>
+
+  <section>
+    <div class="row">
+      <label for="type">Page type</label>
+      <select id="type"></select>
+      <label for="budget">Extract</label>
+      <select id="budget">
+        <option value="150">150 words</option>
+        <option value="300" selected>300 words</option>
+        <option value="600">600 words</option>
+        <option value="1200">1,200 words</option>
+      </select>
+    </div>
+    <ol id="legend" class="legend"></ol>
+    <details id="edit">
+      <summary>Edit questions <span id="source" class="muted"></span></summary>
+      <textarea id="questions" rows="6" spellcheck="true" aria-label="Questions, one per line"></textarea>
+      <div class="row wrap">
+        <button id="save-site" type="button">Save for this site</button>
+        <button id="forget-site" type="button">Forget this site</button>
+        <button id="save-type" type="button">Save as default for this type</button>
+        <button id="reset-type" type="button">Restore built-in defaults</button>
+      </div>
+    </details>
+    <div class="row">
+      <button id="skim" type="button" class="primary" disabled>Skim this page</button>
+      <button id="summarize" type="button" disabled>Summarize the extract</button>
+      <button id="copy" type="button" disabled>Copy extract</button>
+    </div>
+  </section>
+
+  <section>
+    <form id="ask-form" class="row">
+      <input id="ask" type="search" placeholder="Ask this page a question" aria-label="Ask this page a question" autocomplete="off">
+      <button id="ask-go" type="submit" disabled>Find</button>
+    </form>
+    <div id="ask-actions" class="row" hidden>
+      <button id="ask-keep" type="button">Add to this site's questions</button>
+      <button id="back" type="button">Back to the extract</button>
+    </div>
+  </section>
+
+  <section id="summary-box" hidden>
+    <h2>Summary</h2>
+    <div id="summary"></div>
+    <p class="muted" id="summary-note"></p>
+  </section>
+
+  <section>
+    <h2 id="results-title" hidden></h2>
+    <ol id="results" class="results"></ol>
+  </section>
+
+  <details id="log-box">
+    <summary>Log</summary>
+    <button id="log-copy" type="button">Copy log</button>
+    <pre id="log"></pre>
+  </details>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
