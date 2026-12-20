@@ -35,7 +35,11 @@ let gpuBusy = false;            // one GPU job at a time, across tabs
 const views = new Map();        // tabId -> view
 let cur = null;                 // the view on screen
 let autoSkim = true;            // skim each page when it is first read (setting in chrome.storage.local)
-chrome.storage.local.get("autoSkim").then((r) => { autoSkim = r.autoSkim !== false; $("auto").checked = autoSkim; });
+let highlightOn = true;         // draw the picks on the page (setting in chrome.storage.local)
+chrome.storage.local.get(["autoSkim", "highlight"]).then((r) => {
+  autoSkim = r.autoSkim !== false; $("auto").checked = autoSkim;
+  highlightOn = r.highlight !== false; $("highlight").checked = highlightOn;
+});
 
 // Views are keyed by address without its #fragment, so jumping to an anchor (or to a PDF page) keeps the view.
 const urlKey = (u) => (u || "").split("#")[0];
@@ -170,6 +174,12 @@ function item(v, i, color, tip, score) {
 // ---------- the page ----------
 async function send(tabId, msg) { return chrome.tabs.sendMessage(tabId, msg); }
 
+// Draw a view's highlights on its tab, or clear them when highlighting is off.
+async function paint(v) {
+  const msg = highlightOn ? { type: "ps:highlight", marks: marks(v) } : { type: "ps:clear" };
+  return send(v.tabId, msg).catch(() => {});
+}
+
 function marks(v) {
   return v.show === "ask" ? v.top.map((t) => ({ i: t.i, c: 6 })) : v.show === "skim" ? v.picks.map((p) => ({ i: p.i, c: p.q })) : [];
 }
@@ -229,11 +239,11 @@ async function syncActiveTab() {
     if (target.page && sameText(target.page, page)) {
       page.ids = target.page.ids;
       target.page = page;
-      await send(tab.id, { type: "ps:highlight", marks: marks(target) }).catch(() => {});
+      await paint(target);
     } else {
       Object.assign(target, newView(tab.id, key), { page });
       if (await restore(target, page)) {
-        await send(tab.id, { type: "ps:highlight", marks: marks(target) }).catch(() => {});
+        await paint(target);
       } else {
         const q = await questionsFor(page.host, guessType(page.host, page.signals));
         Object.assign(target, { type: q.type, questions: q.questions.slice(), qsource: q.source });
@@ -298,7 +308,7 @@ async function skim(v = cur, qs = questionsFromBox()) {
     v.picks = roundRobin(scores, lines, +$("budget").value);
     v.show = "skim";
     v.summary = { html: "", note: "", open: false, running: false };
-    await send(v.tabId, { type: "ps:highlight", marks: marks(v) }).catch(() => {});
+    await paint(v);
     const w = v.picks.reduce((n, p) => n + wordCount(lines[p.i]), 0);
     setStatus(v, `${v.picks.length} sentences, ${w} words of ${v.page.words.toLocaleString()}. ${v.page.pdf ? "Click one to open its page." : "Click one to find it on the page."}`);
   } catch (e) {
@@ -321,7 +331,7 @@ async function ask(q) {
     const [scores] = await scoreAll(v, [v.askQ]);
     v.top = topK(scores, ASK_N);
     v.show = "ask";
-    await send(v.tabId, { type: "ps:highlight", marks: marks(v) }).catch(() => {});
+    await paint(v);
     if (v.top.length && v === cur) await send(v.tabId, { type: "ps:focus", i: v.top[0].i }).catch(() => {});
     setStatus(v, "Scores are the model's logits: above 0 means it judged the sentence relevant.");
   } catch (e) {
@@ -405,6 +415,17 @@ $("questions").oninput = () => { if (cur) { cur.draft = $("questions").value; $(
 $("questions").onchange = () => persist(cur);
 $("ask").oninput = () => { if (cur) cur.askQ = $("ask").value; };
 $("skim").onclick = () => skim(cur, questionsFromBox());
+$("highlight").onchange = async () => {
+  highlightOn = $("highlight").checked;
+  chrome.storage.local.set({ highlight: highlightOn });
+  if (cur?.page) await paint(cur);
+};
+// Esc in the panel shows or hides the active tab's highlights, as Esc on the page does.
+addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || e.repeat || !cur?.page) return;
+  if (e.target.matches?.("input, textarea, select") && e.target.value) return;   // let Esc clear a field first
+  send(cur.tabId, { type: "ps:toggle" }).catch(() => {});
+});
 $("auto").onchange = () => { autoSkim = $("auto").checked; chrome.storage.local.set({ autoSkim }); if (autoSkim) maybeAutoSkim(cur); };
 $("summarize").onclick = summarize;
 $("copy").onclick = () => cur && navigator.clipboard.writeText(textOf(cur, cur.picks)).then(() => setStatus(cur, "Extract copied."));
@@ -412,7 +433,7 @@ $("ask-form").onsubmit = (e) => { e.preventDefault(); ask($("ask").value); };
 $("back").onclick = async () => {
   if (!cur) return;
   cur.show = "skim";
-  await send(cur.tabId, { type: "ps:highlight", marks: marks(cur) }).catch(() => {});
+  await paint(cur);
   persist(cur);
   render();
 };
@@ -441,8 +462,10 @@ $("forget-site").onclick = async () => {
 $("save-type").onclick = () => setQuestions(questionsFromBox(), "type", (x) => saveTypeDefaults(cur.type, x));
 $("reset-type").onclick = () => setQuestions(TYPES[cur.type].questions.slice(), "builtin", () => resetTypeDefaults(cur.type));
 
-// The panel belongs to one window: follow tab changes in that window only.
+// The panel belongs to one window: follow tab changes in that window only. The open port tells the service worker
+// the panel is open; when it closes, the worker clears the highlights in that window's tabs.
 chrome.windows.getCurrent().then(({ id: win }) => {
+  chrome.runtime.connect({ name: `panel:${win}` });
   chrome.tabs.onActivated.addListener((info) => { if (info.windowId === win) syncActiveTab(); });
   chrome.tabs.onUpdated.addListener((_id, info, tab) => { if (tab.active && tab.windowId === win && info.status === "complete") syncActiveTab(); });
 });

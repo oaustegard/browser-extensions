@@ -21,7 +21,11 @@ On first open the panel downloads the model and caches it. Skimming starts once 
 - **Skimming** scores every sentence against each question and builds an extract. With the **Skim each page
   automatically** checkbox on (the default; the choice is remembered), the panel skims a page as soon as it reads it,
   which happens when you open the panel or switch to or load a tab, for any page or PDF of at least five sentences.
-  Press **Skim this page** to skim a shorter page, or to skim again after editing the questions. The **Extract length** menu sets its length, from 150 to 1,200 words (300 by default).
+  Press **Skim this page** to skim a shorter page, or to skim again after editing the questions. Skimming runs in
+  the panel, so nothing is skimmed while the panel is closed.
+- **Highlights**: the extract is highlighted on the page while the panel is open, and cleared from the window's tabs
+  when it closes. Press Esc on the page (or in the panel) to hide them and again to show them; the **Highlight the
+  extract on the page** checkbox turns them off altogether. The **Extract length** menu sets its length, from 150 to 1,200 words (300 by default).
   The questions take turns, each adding its best sentence not yet picked, so every question gets a share of the extract.
   The picks are highlighted on the page in their question's colour and listed in page order in the panel. Click one to scroll to it.
 - **Questions** come from the page type, which the panel guesses from the address and the page's schema.org data:
@@ -101,7 +105,7 @@ and network access, since it downloads the model like the extension does. `PAGE.
 (Save page as… in Chrome). The test serves it locally, loads the unpacked extension with WebGPU running on SwiftShader (the CPU),
 waits for the automatic skim, and fails unless sentences are picked and highlighted. It then summarizes with a stand-in for
 Chrome's Summarizer and checks that the extract and summary survive switching tabs, reloading the page, and closing
-and reopening the panel. Last, it prints the page to PDF, opens that in a tab, and checks that the panel reads and skims it. `result.json` gets the sentences, the picks,
+and reopening the panel, that Esc and the Highlight checkbox hide and show the highlights, and that closing the panel clears them. Last, it prints the page to PDF, opens that in a tab, and checks that the panel reads and skims it. `result.json` gets the sentences, the picks,
 the per-sentence scores for the question given with `--question` (default "What is this page about?"), timings and the
 panel's log. SwiftShader is slow: a 48-sentence page took three minutes to skim. Chrome's real Summarizer is not covered, because headless Chromium does not have its on-device model.
 

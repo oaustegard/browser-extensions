@@ -87,12 +87,29 @@ try {
   await pg.reload({ waitUntil: "load" });
   await show(tabId);
   const afterReload = { results: await count(), summary: await bullets(), highlights: await pg.evaluate(() => [...CSS.highlights.keys()]) };
-  // Close the panel and open it again: the view comes back from chrome.storage.session.
+  // Highlights: Esc on the page hides and shows them; the panel's checkbox turns them off and on.
+  const hl = () => pg.evaluate(() => [...CSS.highlights.keys()].length);
+  await pg.bringToFront();
+  await pg.keyboard.press("Escape"); const escOff = await hl();
+  await pg.keyboard.press("Escape"); const escOn = await hl();
+  await panel.click("#highlight"); await panel.waitForTimeout(300); const boxOff = await hl();
+  await panel.click("#highlight"); await panel.waitForTimeout(300); const boxOn = await hl();
+  const highlights = { escOff, escOn, boxOff, boxOn };
+
+  // Close the panel: its highlights go. Open it again: the view comes back from chrome.storage.session.
   await panel.close();
+  await pg.waitForTimeout(500);
+  highlights.afterClose = await hl();
   panel = await ctx.newPage();
   await panel.goto(`chrome-extension://${id}/sidepanel.html?tab=${tabId}`);
   await panel.waitForFunction((n) => document.querySelectorAll("#results li").length === n, state.picks.length, { timeout: 60_000 }).catch(() => {});
+  await panel.waitForTimeout(500);
   const reopened = { results: await count(), summary: await bullets() };
+  highlights.reopened = await hl();
+  console.log("highlights:", JSON.stringify(highlights));
+  if (highlights.escOff !== 0 || !highlights.escOn) fail = "Esc did not hide and show the highlights";
+  if (highlights.boxOff !== 0 || !highlights.boxOn) fail = "the Highlight checkbox did not turn highlights off and on";
+  if (highlights.afterClose !== 0 || !highlights.reopened) fail = "highlights did not clear when the panel closed, or come back when it opened";
   const switching = { picks: state.picks.length, onOther, back, afterReload, reopened };
   console.log("tab switching:", JSON.stringify(switching));
   if (onOther.results !== 0 || onOther.summary !== -1 || onOther.title !== "Other page") fail = "the other tab showed this page's extract or summary";

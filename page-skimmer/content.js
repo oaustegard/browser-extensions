@@ -117,7 +117,22 @@
     "\n::highlight(ps-focus) { background-color: #ff7043; color: #000; }";
   (document.head || document.documentElement).appendChild(css);
 
-  function clear() { for (let i = 0; i < COLORS.length; i++) CSS.highlights.delete(`ps-${i}`); CSS.highlights.delete("ps-focus"); }
+  const NAMES = [...COLORS.map((_, i) => `ps-${i}`), "ps-focus"];
+  let stash = null;   // highlights hidden with Esc: name -> Highlight
+
+  function clear() { stash = null; for (const n of NAMES) CSS.highlights.delete(n); }
+
+  // Esc hides the highlights on this page and shows them again. Pages that handle Esc themselves (closing a dialog)
+  // call preventDefault, and then this leaves the highlights alone.
+  function toggle() {
+    if (stash) { for (const [n, h] of stash) CSS.highlights.set(n, h); stash = null; return true; }
+    const shown = NAMES.filter((n) => CSS.highlights.has(n));
+    if (!shown.length) return false;
+    stash = shown.map((n) => [n, CSS.highlights.get(n)]);
+    for (const n of shown) CSS.highlights.delete(n);
+    return false;
+  }
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented && !e.repeat) toggle(); });
 
   // marks: [{ i: sentence index, c: color index }]
   function highlight(marks) {
@@ -148,6 +163,7 @@
       else if (msg.type === "ps:highlight") { highlight(msg.marks); reply(true); }
       else if (msg.type === "ps:focus") reply(focus(msg.i));
       else if (msg.type === "ps:clear") { clear(); reply(true); }
+      else if (msg.type === "ps:toggle") reply(toggle());
       else return false;
     } catch (e) { reply({ error: String(e?.message || e) }); }
     return false;
