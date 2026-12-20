@@ -1,6 +1,6 @@
 # Page Skimmer
 
-A side panel that picks out the sentences on a web page that answer a set of questions, highlights them on the
+A side panel that picks out the sentences on a web page that answer a set of questions (defaults for the page's type, which you can edit and save per site), highlights them on the
 page, and can hand them to Chrome's on-device Summarizer. The scoring model is a 17M-parameter encoder that runs
 on your GPU. Page text is never sent anywhere. The extension's only network request is a one-time 13 MB model download (Chrome's own Summarizer model, if you use it, is downloaded by Chrome).
 
@@ -8,35 +8,36 @@ This is a prototype. It has not been shown that picking sentences by question be
 
 ## Install
 
-Needs Chrome 116 or later on a machine with WebGPU.
+Skimming needs Chrome 116 or later with WebGPU (most desktops with a GPU; without it the panel says the model could not load). Summarizing also needs Chrome 138 or later (see Use).
 
-1. Clone or download this repository.
+1. Clone or download [oaustegard/browser-extensions](https://github.com/oaustegard/browser-extensions).
 2. Open `chrome://extensions`, turn on Developer mode, choose Load unpacked, and select the `page-skimmer` folder.
-3. Click the toolbar icon or press Alt+Shift+S (change it at `chrome://extensions/shortcuts`).
+3. Click the toolbar icon (pin it from the puzzle-piece menu) or press Alt+Shift+S (change it at `chrome://extensions/shortcuts`) to open the side panel.
 
 On first open the panel downloads the model and caches it. Skimming stays disabled until the model has loaded.
 
 ## Use
 
-- **Skim this page** scores every sentence against each question and builds an extract. The **Extract** menu sets its length, from 150 to 1,200 words.
+- **Skim this page** scores every sentence against each question and builds an extract. The **Extract length** menu sets its length, from 150 to 1,200 words.
   The questions take turns, each adding its best sentence not yet picked, so every question gets a share of the extract.
-  The picks are highlighted on the page in their question's colour and listed in page order. Click one to scroll to it.
+  The picks are highlighted on the page in their question's colour and listed in page order in the panel. Click one to scroll to it.
 - **Questions** come from the page type, which the panel guesses from the address and the page's schema.org data:
-  general, news, research paper, documentation, recipe, product or discussion. Change the type in the menu.
+  general, news, research paper, documentation, recipe, product or discussion. Change it in the **Page type** menu.
   Under **Edit questions** you can rewrite them, one per line, then:
-  - **Save for this site**: these questions replace the defaults on this hostname from now on.
+  - **Save for this site**: these questions replace the type's defaults on this exact hostname (`www.example.com`
+    and `example.com` are different sites). A site's questions win over any type defaults.
   - **Save as default for this type**: they become the defaults for every page of that type.
-  - **Forget this site** and **Restore built-in defaults** undo either.
+  - **Forget this site's questions** deletes them; **Restore this type's built-in questions** resets the selected type only.
   Saved questions sync through your Chrome profile (`chrome.storage.sync`).
 - **Ask this page a question** is a one-off search. The six best sentences are highlighted and listed best first,
   with the model's score (a logit; above 0 means the model judged the sentence relevant). **Add to this site's questions**
-  keeps the question for this hostname.
+  keeps the question for this hostname, and **Back to the extract** returns to the skim.
 - **Summarize the extract** passes the extract to Chrome's built-in Summarizer (Gemini Nano, on the device). It needs Chrome
-  138 or later on hardware Chrome supports; Chrome downloads its model the first time. If the extract is longer than the
+  138 or later on hardware that can run Gemini Nano (Chrome's requirements are in its built-in AI documentation); Chrome downloads its model the first time. If the extract is longer than the
   Summarizer's input limit, the panel drops the sentences picked last until it fits. Without the Summarizer, **Copy extract** gives you
   the text to paste anywhere.
 
-The panel cannot read browser pages, the Chrome Web Store, or PDFs. For arXiv, open the HTML version of a paper.
+The panel cannot read `chrome://` pages, the Chrome Web Store, or PDFs. For arXiv, open the HTML version of a paper.
 
 ## How it works
 
@@ -45,38 +46,46 @@ hidden elements, and splits each block of text into sentences, keeping a DOM `Ra
 CSS Custom Highlight API, so the page's DOM is not changed.
 
 `lib/skimmer.js` runs the model in the panel with WebGPU. The input is
-`[CLS] question [SEP] title\n sentence\n sentence\n ... [SEP]`, packed into windows of up to 512 tokens. Each
+`[CLS] question [SEP] page title\n sentence\n sentence\n ... [SEP]`, packed into windows of up to 512 tokens. Each
 sentence is cut to 48 tokens. A sentence's score is the mean of its tokens' logits. The page is tokenized once
 and reused for every question.
 
 The model is `mix_squad_hotpot` from
 [skimmer-vs-provence](https://github.com/oaustegard/experiments/tree/main/skimmer-vs-provence): the
-[tool-output skimmer](https://github.com/oaustegard/experiments/tree/main/tool-output-skimmer) retrained on tool output plus
-SQuAD and HotpotQA questions, packed to int8 for the WGSL engine from
-[webgpu-kit](https://github.com/oaustegard/webgpu-kit).
+[tool-output skimmer](https://github.com/oaustegard/experiments/tree/main/tool-output-skimmer), a model first trained to
+pick the lines of a coding agent's command output that the agent needs, retrained on that data plus SQuAD and HotpotQA
+questions so it also handles prose. It is packed to int8 and runs on a WebGPU engine (`lib/engine.js`) built on
+[webgpu-kit](https://github.com/oaustegard/webgpu-kit)'s kernels. skimmer-vs-provence is an experiment in the
+[experiments](https://github.com/oaustegard/experiments) repo.
 
 ## Evidence
 
-Measured in skimmer-vs-provence, AUC per question, averaged over 500 questions:
+Measured in skimmer-vs-provence. For each question, AUC is the chance that a sentence needed to answer it scores above
+one that is not; the table averages it over 500 questions.
 
 | | HotpotQA | 2WikiMultihopQA (not trained on) |
 |---|---|---|
 | This model (PyTorch, full precision) | 0.906 | 0.776 |
-| Provence (430M, the published sentence pruner) | 0.861 | 0.836 |
+| [Provence](https://huggingface.co/naver/provence-reranker-debertav3-v1) (430M-parameter sentence pruner from Naver) | 0.861 | 0.836 |
 | BM25 | 0.881 | 0.738 |
 
-Packing to int8 lowers HotpotQA AUC by 0.006 (0.903 vs 0.909 on the first 100 questions). In the extension, the browser's scores match
-a NumPy reference that reads the packed weights to four decimal places (`test/e2e.mjs` output against
-`tool-output-skimmer/run/pack_web.py`'s `Ref`).
+Packing to int8 costs little: on the first 100 HotpotQA questions, full precision scores 0.909 and the packed model 0.903.
+The scores the extension computes in the browser agree to four decimal places with a NumPy implementation reading the
+same packed weights (`Ref` in the experiments repo's `tool-output-skimmer/run/pack_web.py`).
 
 Those benchmarks ask one factual question per passage. Whether a fixed set of questions picks the sentences a
-summary needs is the question the arXiv abstract-coverage benchmark in the experiments repo is testing. So far, BM25 with the paper
-questions covers less of the abstract than the paper's opening 500 words do. The model's numbers there are not in yet.
+summary needs is what the [abstract-coverage](https://github.com/oaustegard/experiments/tree/main/abstract-coverage) benchmark tests
+on 100 arXiv papers, by how much of the paper's abstract an extract covers (ROUGE-2 recall). So far, BM25 with the
+research-paper questions covers less of the abstract than the paper's opening 500 words do. The model's numbers there are not in yet.
 
 ## Tests
 
-    node --test test/select.test.mjs                       # sentence selection
+    node --test test/select.test.mjs                       # sentence selection; Node 18 or later, no dependencies
     node test/e2e.mjs PAGE.html --out result.json          # the whole extension in headless Chromium
+
+The end-to-end test needs Playwright with its Chromium (`npm install -g playwright && npx playwright install chromium`).
+`PAGE.html` is any saved web page (Save page as… in Chrome). `result.json` gets the page's sentences, the picks, one
+question's per-sentence scores, timings and the panel's log.
 
 The end-to-end test loads the unpacked extension in headless Chromium with WebGPU on SwiftShader (the CPU), opens
 the panel against a local copy of a page, skims it, and checks that highlights appear on the page. SwiftShader is slow:
@@ -85,6 +94,7 @@ milliseconds, but that hasn't been measured. The Summarizer step is not covered,
 
 ## Privacy
 
-Page text, titles and addresses stay in the browser. The panel keeps a log of steps, timings and errors (never
+Page text, titles and addresses stay in the browser, with one exception: questions you save are stored with
+`chrome.storage.sync`, so if Chrome Sync is on, they and the hostnames you saved them for sync to your Google account. The panel keeps a log of steps, timings and errors (never
 page text) that **Log → Copy log** copies for a bug report. The model is downloaded from
 `pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev`, a public Cloudflare R2 bucket. That request carries no page data.
