@@ -4,8 +4,8 @@ A side panel that picks out the sentences on a web page or PDF that answer a set
 page, and can hand them to Chrome's on-device Summarizer. The scoring model is a 17M-parameter encoder that runs
 on your GPU. Page text never leaves the browser. Besides fetching a PDF you open (see Privacy), the extension's only network request is a one-time 13 MB model download (Chrome's own Summarizer model, if you use it, is downloaded by Chrome).
 
-On a page that carries its own summary (a paper's abstract, a news story's headline and standfirst), the panel
-instead shows each sentence of that summary with the sentences elsewhere on the page that back it.
+On a page that carries its own summary (a paper's abstract, a news story's headline and standfirst), automatic
+skimming shows a summary check in place of the extract: each sentence of that summary with the sentences elsewhere on the page that back it.
 
 This is a prototype. On arXiv papers, the sentences it picks by question cover the paper's abstract no better than the
 paper's opening few hundred words do (see "Evidence" below).
@@ -29,7 +29,7 @@ On first open the panel downloads the model and caches it. Skimming starts once 
   the panel, so nothing is skimmed while the panel is closed.
 - **Highlights**: the extract is highlighted on the page while the panel is open, and cleared from the window's tabs
   when it closes. Press Esc on the page (or in the panel) to hide them and again to show them; the **Highlight the
-  extract on the page** checkbox turns them off altogether. The **Extract length** menu sets its length, from 150 to 1,200 words (300 by default).
+  results on the page** checkbox turns them off altogether. The **Extract length** menu sets its length, from 150 to 1,200 words (300 by default).
   The questions take turns, each adding its best sentence not yet picked, so every question gets a share of the extract.
   The picks are highlighted on the page in their question's colour and listed in page order in the panel. Click one to scroll to it.
 - **Questions** come from the page type, which the panel guesses from the address and the page's schema.org data:
@@ -45,7 +45,8 @@ On first open the panel downloads the model and caches it. Skimming starts once 
   that summary with up to three sentences from the rest of the page that share the most words with it, highlighted
   in that sentence's colour. With automatic skimming on, such a page gets the summary check instead of a skim;
   **Skim this page** runs the questions, and **Check the page's summary** comes back to the check. Matching words is
-  not agreement: a listed sentence may qualify or contradict the claim, so read it. Headlines are checked only on
+  not agreement: a listed sentence may qualify or contradict the claim, so read it. **Summarize the extract** works
+  on the skim's extract only, and **Copy** copies whichever is on screen. Headlines are checked only on
   pages whose type is News. A sentence with no match says so. The check uses no model and runs in milliseconds.
 - **Ask this page a question** is a one-off search. The six best sentences are highlighted and listed best first,
   with the model's score (a logit; above 0 means the model judged the sentence relevant). **Add to this site's questions**
@@ -76,7 +77,7 @@ CSS Custom Highlight API, so the page's DOM is not changed.
 sentence is cut to 48 tokens. A sentence's score is the mean of its tokens' logits. The page is tokenized once
 and reused for every question.
 
-The summary check is BM25 (`lib/bm25.js`, matching the `bm25s` Python library's scores) with each summary sentence as
+The summary check is BM25 (`lib/bm25.js`, which reproduces the scores of the `bm25s` Python library the benchmark used) with each summary sentence as
 the query, over the page's sentences minus headings and the summary itself. `content.js` finds the summary by
 markup: an element marked as the abstract (`.ltx_abstract` on arXiv, `role="doc-abstract"`, `#abstract` and the
 like), else the first visible `<h1>` and a standfirst element after it (`.dek`, `.standfirst` and the like) or the
@@ -109,9 +110,9 @@ same packed weights (`Ref` in the experiments repo's `tool-output-skimmer/run/pa
 Those benchmarks ask one factual question per passage. The
 [abstract-coverage](https://github.com/oaustegard/experiments/tree/main/abstract-coverage) benchmark asks whether
 the research-paper questions pick the sentences a summary needs, on 100 arXiv papers with the abstract held out, by
-how much of the abstract an extract covers (ROUGE-2 recall). They do not, yet: at 500 words this model's extract
-covers 0.248 of the abstract's bigrams and the paper's opening 0.278; only Provence edged past the opening, at the
-shortest length. Starting the extract with the opening and filling the rest by question gained nothing either.
+how much of the abstract an extract covers (ROUGE-2 recall). They do not: at 500 words this model's extract
+covers 0.248 of the abstract's bigrams and the paper's opening 0.278; only Provence (a 430M pruner) edged past the
+opening, at 250 words. Starting the extract with the opening and filling the rest by question gained nothing either.
 
 The same benchmark chose the summary check's method. With each abstract sentence as the query, a blind model judge
 rated BM25's best sentence as full support 61% of the time and this model's 31% (120 sentences); the model was trained
