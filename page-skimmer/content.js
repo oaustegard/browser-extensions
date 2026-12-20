@@ -85,7 +85,7 @@
       if (sentences.length >= MAX_SENTENCES) break;
     }
     return {
-      url: location.href, host: location.hostname, title: document.title,
+      url: location.href, host: location.hostname, title: document.title, lang: document.documentElement.lang || "",
       sentences: sentences.map((s) => ({ text: s.text, heading: s.heading })),
       truncated: sentences.length >= MAX_SENTENCES,
       signals: signals(),

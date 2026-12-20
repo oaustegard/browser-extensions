@@ -67,11 +67,14 @@ try {
   });
   // Headless Chromium has no Summarizer: a stand-in that returns two bullet points tests the panel's side of it.
   await panel.evaluate(() => {
-    self.Summarizer = { availability: async () => "available", create: async () => ({ inputQuota: 1e6, measureInputUsage: async () => 10,
+    self.Summarizer = { availability: async () => "available", create: async (o) => (globalThis.__summarizerOpts = o, { inputQuota: 1e6, measureInputUsage: async () => 10,
       async *summarizeStreaming() { yield "- first point\n"; yield "- second point"; }, destroy() {} }) };
   });
   await panel.click("#summarize");
   await panel.waitForFunction(() => document.querySelectorAll("#summary li").length === 2, null, { timeout: 30_000 });
+  const sumOpts = await panel.evaluate(() => globalThis.__summarizerOpts);
+  console.log("summarizer options:", JSON.stringify(sumOpts));
+  if (!["de", "en", "es", "fr", "ja"].includes(sumOpts?.outputLanguage)) fail = "the Summarizer was not given an output language";
   const bullets = () => panel.evaluate(() => document.getElementById("summary-box").hidden ? -1 : document.querySelectorAll("#summary li").length);
 
   // Switch to another tab and back, then reload the page: the extract and summary must survive both.

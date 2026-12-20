@@ -366,9 +366,14 @@ async function summarize() {
       log("summarizer missing");
       return;
     }
-    const opts = { type: "key-points", format: "markdown", length: "medium" };
+    // Chrome's Summarizer takes a few languages; it wants the output language named. Write in the browser's
+    // language when it is one of them, else English, and name the page's language as input when it is one of them.
+    const SUPPORTED = ["de", "en", "es", "fr", "ja"], code = (l) => (l || "").slice(0, 2).toLowerCase();
+    const outputLanguage = SUPPORTED.includes(code(navigator.language)) ? code(navigator.language) : "en";
+    const opts = { type: "key-points", format: "markdown", length: "medium", outputLanguage,
+      ...(SUPPORTED.includes(code(v.page.lang)) ? { expectedInputLanguages: [code(v.page.lang)] } : {}) };
     const avail = await Summarizer.availability(opts);
-    log("summarizer", { availability: avail });
+    log("summarizer", { availability: avail, outputLanguage, input: opts.expectedInputLanguages?.[0] || "unspecified" });
     if (avail === "unavailable") { S.note = "Chrome's Summarizer is unavailable on this device."; return; }
     setStatus(v, avail === "available" ? "Summarizing…" : "Chrome is downloading its on-device model (once)…");
     const s = await Summarizer.create({
