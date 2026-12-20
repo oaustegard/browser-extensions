@@ -89,8 +89,21 @@ question's per-sentence scores, timings and the panel's log.
 
 The end-to-end test loads the unpacked extension in headless Chromium with WebGPU on SwiftShader (the CPU), opens
 the panel against a local copy of a page, skims it, and checks that highlights appear on the page. SwiftShader is slow:
-a 48-sentence page took three minutes to skim (about 15 seconds per 512-token window). On a real GPU each window should take
-milliseconds, but that hasn't been measured. The Summarizer step is not covered, because headless Chromium does not have Chrome's on-device model.
+a 48-sentence page took three minutes to skim (about 15 seconds per 512-token window). The Summarizer step is not covered, because headless Chromium does not have Chrome's on-device model.
+
+## Speed
+
+Measured on a Mac (Apple GPU, Chrome 159) by the extension's `lib/skimmer.js`, skimming with four questions:
+
+| Page | Sentences | Words | 512-token windows | Skim |
+|---|---|---|---|---|
+| Wikipedia excerpt | 48 | 1,226 | 12 | 40 ms |
+| Median arXiv paper | 196 | 3,882 | 44 | 132 ms |
+| Longest arXiv paper in the sample | 331 | 7,030 | 76 | 237 ms |
+
+About 3 ms per window, median of three runs. The first open downloads the model (6.5 s on that connection) and
+prepares it on the GPU (90 ms); later opens read it from the cache. These scores agree with the headless test's
+to within 0.000003.
 
 ## Privacy
 
