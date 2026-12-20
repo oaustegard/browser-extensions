@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Page Skimmer",
-  "version": "0.2.0",
-  "description": "Pulls the sentences that answer your questions out of any page, on your GPU, and can summarize them with Chrome's on-device model.",
+  "version": "0.3.0",
+  "description": "Pulls the sentences that answer your questions out of any page or PDF, on your GPU, and can summarize them with Chrome's on-device model.",
   "minimum_chrome_version": "116",
   "permissions": ["sidePanel", "tabs", "scripting", "storage", "clipboardWrite"],
   "host_permissions": ["<all_urls>"],

@@ -1,7 +1,7 @@
 // End-to-end check in headless Chromium, WebGPU on SwiftShader:
 //   node test/e2e.mjs PAGE.html [--out result.json] [--question "..."]
 // Serves PAGE.html on localhost, loads the unpacked extension, opens the side panel as a tab pointed at the page,
-// waits for the model, skims, asks one question, and writes what came back (sentences, picks, the asked
+// waits for the model and the automatic skim, asks one question, and writes what came back (sentences, picks, the asked
 // question's per-sentence scores, timings, the panel's log) to --out, for a parity check against PyTorch.
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");   // CommonJS, so a global install resolves
@@ -21,7 +21,9 @@ if (!file) { console.error("usage: node test/e2e.mjs PAGE.html [--out F] [--ques
 
 const html = fs.readFileSync(file);
 const OTHER = "<!doctype html><title>Other page</title><article><p>This second page is here so the test can switch tabs and come back. It has a couple of sentences in it.</p></article>";
+let pdfBytes = null;
 const server = http.createServer((req, res) => {
+  if (req.url.startsWith("/doc.pdf")) { res.writeHead(200, { "Content-Type": "application/pdf" }); return res.end(pdfBytes); }
   res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
   res.end(req.url.startsWith("/other") ? OTHER : html);
 });
@@ -43,10 +45,9 @@ try {
   panel = await ctx.newPage();
   panel.on("console", (m) => { if (m.type() === "error") console.error("panel:", m.text()); });
   await panel.goto(`chrome-extension://${id}/sidepanel.html?tab=${tabId}`);
-  await panel.waitForFunction(() => !document.getElementById("skim").disabled, null, { timeout: 300_000 });
+  // Auto-skim is on by default: the extract should appear without pressing Skim.
   const t0 = Date.now();
-  await panel.click("#skim");
-  await panel.waitForFunction(() => document.querySelectorAll("#results li").length > 0 || /failed/i.test(document.getElementById("status").textContent), null, { timeout: 600_000 });
+  await panel.waitForFunction(() => document.querySelectorAll("#results li").length > 0 || /failed/i.test(document.getElementById("status").textContent), null, { timeout: 900_000 });
   const skimMs = Date.now() - t0;
   const highlighted = await pg.evaluate(() => [...CSS.highlights.keys()]);
   const asked = await panel.evaluate(async (q) => {
@@ -98,7 +99,29 @@ try {
   if (back.results !== state.picks.length || back.summary !== 2) fail = "the extract or summary did not survive switching tabs";
   if (afterReload.results !== state.picks.length || afterReload.summary !== 2 || !afterReload.highlights.length) fail = "the extract, summary or highlights did not survive a reload";
   if (reopened.results !== state.picks.length || reopened.summary !== 2) fail = "the extract or summary did not survive closing and reopening the panel";
-  fs.writeFileSync(out, JSON.stringify({ ...state, skimMs, highlighted, asked, switching }, null, 1));
+  // PDFs: print the test page to PDF, serve it, and read it in the panel with pdf.js.
+  pdfBytes = await pg.pdf();
+  const pdfUrl = url.replace("/page.html", "/doc.pdf");
+  const pdfRead = await panel.evaluate(async (u) => {
+    const m = await import("./lib/pdf.js");
+    const p = await m.readPdf(u);
+    return { looksLikePdf: m.looksLikePdf(u), pdf: p.pdf, pages: p.pages, sentences: p.sentences.length, first: p.sentences[0]?.text, pageNo: p.sentences[0]?.pageNo };
+  }, pdfUrl);
+  // The whole path for a PDF tab: Chrome's viewer can't be scripted, so the panel reads the file and auto-skims it.
+  // Headless Chromium may download a PDF rather than show it; then the tab never reaches the address and this is skipped.
+  const pdfTab = await sw.evaluate(async (u) => (await chrome.tabs.create({ url: u, active: false })).id, pdfUrl);
+  await new Promise((r) => setTimeout(r, 3000));
+  const pdfTabUrl = await sw.evaluate(async (i) => (await chrome.tabs.get(i)).url, pdfTab);
+  if (pdfTabUrl === pdfUrl) {
+    await show(pdfTab);
+    await panel.waitForFunction(() => document.querySelectorAll("#results li").length > 0, null, { timeout: 300_000 }).catch(() => {});
+    pdfRead.tab = { results: await count(), pageNos: await panel.evaluate(() => document.querySelectorAll("#results .pageno").length),
+      status: await panel.evaluate(() => document.getElementById("status").textContent) };
+    if (!pdfRead.tab.results || !pdfRead.tab.pageNos) fail = "the PDF tab was not skimmed";
+  } else pdfRead.tab = `skipped: the tab shows ${pdfTabUrl}`;
+  console.log("pdf:", JSON.stringify(pdfRead));
+  if (!pdfRead.looksLikePdf || !pdfRead.pdf || pdfRead.sentences < 3 || pdfRead.pageNo !== 1) fail = "the PDF was not read";
+  fs.writeFileSync(out, JSON.stringify({ ...state, skimMs, highlighted, asked, switching, pdfRead }, null, 1));
   console.log(state.status);
   console.log(`type=${state.type} sentences=${state.sentences.length} picks=${state.picks.length} skimMs=${skimMs} highlights=${highlighted.join(",")}`);
   console.log(state.log);

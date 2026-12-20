@@ -1,8 +1,8 @@
 # Page Skimmer
 
-A side panel that picks out the sentences on a web page that answer a set of questions (defaults for the page's type, which you can edit and save per site), highlights them on the
+A side panel that picks out the sentences on a web page or PDF that answer a set of questions (defaults for the page's type, which you can edit and save per site), highlights them on the
 page, and can hand them to Chrome's on-device Summarizer. The scoring model is a 17M-parameter encoder that runs
-on your GPU. Page text is never sent anywhere. The extension's only network request is a one-time 13 MB model download (Chrome's own Summarizer model, if you use it, is downloaded by Chrome).
+on your GPU. Page text is never sent anywhere. Besides fetching a PDF you open (see Privacy), the extension's only network request is a one-time 13 MB model download (Chrome's own Summarizer model, if you use it, is downloaded by Chrome).
 
 This is a prototype. It has not been shown that picking sentences by question beats taking the page's first few hundred words; the benchmark that tests it is in progress (see "Evidence" below).
 
@@ -14,11 +14,13 @@ Skimming needs Chrome 116 or later with WebGPU (most desktops with a GPU; withou
 2. Open `chrome://extensions`, turn on Developer mode, choose Load unpacked, and select the `page-skimmer` folder.
 3. Click the toolbar icon (pin it from the puzzle-piece menu) or press Alt+Shift+S (change it at `chrome://extensions/shortcuts`) to open the side panel.
 
-On first open the panel downloads the model and caches it. Skimming stays disabled until the model has loaded.
+On first open the panel downloads the model and caches it. Skimming starts once the model has loaded.
 
 ## Use
 
-- **Skim this page** scores every sentence against each question and builds an extract. The **Extract length** menu sets its length, from 150 to 1,200 words.
+- **Skimming** happens on its own when a page with at least five sentences is first read in the panel (turn off
+  **Skim each page automatically** to skim only when you press **Skim this page**, which also re-skims after you edit the
+  questions). It scores every sentence against each question and builds an extract. The **Extract length** menu sets its length, from 150 to 1,200 words.
   The questions take turns, each adding its best sentence not yet picked, so every question gets a share of the extract.
   The picks are highlighted on the page in their question's colour and listed in page order in the panel. Click one to scroll to it.
 - **Questions** come from the page type, which the panel guesses from the address and the page's schema.org data:
@@ -41,7 +43,12 @@ Each tab keeps its own extract, search results and summary. Switching tabs, relo
 reopening the panel brings them back, as long as the page still has the same text; they are cleared when the tab
 closes or Chrome quits.
 
-The panel cannot read `chrome://` pages, the Chrome Web Store, or PDFs. For arXiv, open the HTML version of a paper.
+**PDFs**: Chrome's PDF viewer cannot be scripted by extensions, so for a PDF the panel downloads the file again and
+reads its text with [PDF.js](https://github.com/mozilla/pdf.js). Everything above works except highlighting:
+each sentence is labelled with its page, and clicking it opens that page in the viewer. A scanned PDF without a text
+layer has nothing to read. Local PDFs (`file://`) need **Allow access to file URLs** on the extension's details page.
+
+The panel cannot read `chrome://` pages or the Chrome Web Store.
 
 ## How it works
 
@@ -86,15 +93,15 @@ research-paper questions covers less of the abstract than the paper's opening 50
 
 Run from this folder:
 
-    node --test test/select.test.mjs                       # sentence selection; Node 18 or later, no dependencies
+    node --test test/select.test.mjs test/sentences.test.mjs   # selection and PDF sentence splitting; Node 18+, no dependencies
     node test/e2e.mjs PAGE.html --out result.json          # the whole extension in headless Chromium
 
 The end-to-end test needs Playwright and its Chromium in this folder (`npm install playwright && npx playwright install chromium`)
-and network access, since it downloads the model from R2 like the extension does. `PAGE.html` is any saved web page
+and network access, since it downloads the model like the extension does. `PAGE.html` is any saved web page
 (Save page as… in Chrome). The test serves it locally, loads the unpacked extension with WebGPU running on SwiftShader (the CPU),
-skims the page, and fails unless sentences are picked and highlighted. It then summarizes with a stand-in for
+waits for the automatic skim, and fails unless sentences are picked and highlighted. It then summarizes with a stand-in for
 Chrome's Summarizer and checks that the extract and summary survive switching tabs, reloading the page, and closing
-and reopening the panel. `result.json` gets the sentences, the picks,
+and reopening the panel. Last, it prints the page to PDF, opens that in a tab, and checks that the panel reads and skims it. `result.json` gets the sentences, the picks,
 the per-sentence scores for the question given with `--question` (default "What is this page about?"), timings and the
 panel's log. SwiftShader is slow: a 48-sentence page took three minutes to skim. Chrome's real Summarizer is not covered, because headless Chromium does not have its on-device model.
 
@@ -120,4 +127,6 @@ Page text, titles and addresses stay in the browser. Each tab's extract and summ
 `chrome.storage.session`, which Chrome holds in memory and never writes to disk or syncs. One thing does leave the device: questions you save are stored with `chrome.storage.sync`, so if
 Chrome Sync is on, they and the hostnames you saved them for sync to your Google account. The panel keeps a log of steps, timings and errors (never
 page text) that **Log → Copy log** copies for a bug report. The model is downloaded from
-`pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev`, a public Cloudflare R2 bucket. That request carries no page data.
+`model-packs.austegard.workers.dev`, a Cloudflare Worker in front of a public R2 bucket. That request carries no page data.
+For a PDF, the panel fetches the PDF's address again, with your cookies for that site, as Chrome did to show it; the
+file goes only to the panel.

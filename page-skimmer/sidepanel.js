@@ -10,6 +10,7 @@
 import { loadSkimmer } from "./lib/skimmer.js";
 import { TYPES, guessType, questionsFor, saveSite, forgetSite, saveTypeDefaults, resetTypeDefaults } from "./lib/questions.js";
 import { roundRobin, topK, wordCount } from "./lib/select.js";
+import { looksLikePdf, isPdf, readPdf } from "./lib/pdf.js";
 
 const $ = (id) => document.getElementById(id);
 const COLORS = ["#ffd54f", "#81d4fa", "#a5d6a7", "#f48fb1", "#ce93d8", "#ffab91", "#b0bec5"];
@@ -33,6 +34,11 @@ let modelStatus = "Loading the model…";
 let gpuBusy = false;            // one GPU job at a time, across tabs
 const views = new Map();        // tabId -> view
 let cur = null;                 // the view on screen
+let autoSkim = true;            // skim each page when it is first read (setting in chrome.storage.local)
+chrome.storage.local.get("autoSkim").then((r) => { autoSkim = r.autoSkim !== false; $("auto").checked = autoSkim; });
+
+// Views are keyed by address without its #fragment, so jumping to an anchor (or to a PDF page) keeps the view.
+const urlKey = (u) => (u || "").split("#")[0];
 
 // A view: { tabId, url, page, questions, qsource, type, draft, picks, show: "skim"|"ask"|null, askQ, top,
 //           summary: { html, note, open, running }, status }
@@ -74,7 +80,9 @@ function setStatus(v, text) { v.status = text; if (v === cur) $("status").textCo
 function pageStatus(v) {
   if (!v.page) return v.status;
   const n = v.page.sentences.length;
-  return n ? `${n.toLocaleString()} sentences, ${v.page.words.toLocaleString()} words${v.page.truncated ? " (first 2,000 sentences)" : ""}.` : "No readable text found on this page.";
+  if (!n) return v.page.pdf ? "No text found in this PDF (a scan without a text layer?)." : "No readable text found on this page.";
+  const base = `${n.toLocaleString()} sentences, ${v.page.words.toLocaleString()} words${v.page.truncated ? " (first 2,000 sentences)" : ""}`;
+  return v.page.pdf ? `${base}, ${v.page.pages} PDF pages. Chrome's PDF viewer can't show highlights: click a sentence to open its page.` : `${base}.`;
 }
 
 function buttons() {
@@ -100,6 +108,7 @@ function buttons() {
     log("model ready", { fetchMs: Math.round(sk.info.fetchMs), initMs: Math.round(sk.info.initMs), cached: sk.info.cached, adapter: sk.info.adapter });
     if (cur) setStatus(cur, pageStatus(cur));
     buttons();
+    maybeAutoSkim(cur);
   } catch (e) {
     log("model failed", { message: String(e?.message || e) });
     modelStatus = `The model could not load: ${e?.message || e}. Page Skimmer needs WebGPU (Chrome 116 or later on a machine with a GPU).`;
@@ -145,10 +154,14 @@ function item(v, i, color, tip, score) {
   li.className = v.page.sentences[i].heading ? "heading" : "";
   li.style.borderLeftColor = color;
   li.title = tip || "";
-  li.textContent = v.page.sentences[i].text;
+  const sent = v.page.sentences[i];
+  li.textContent = sent.text;
   if (score != null) { const s = document.createElement("span"); s.className = "score"; s.textContent = score.toFixed(1); li.prepend(s); }
+  if (sent.pageNo) { const s = document.createElement("span"); s.className = "pageno"; s.textContent = `p. ${sent.pageNo}`; li.prepend(s); }
   li.tabIndex = 0;
-  const go = () => send(v.tabId, { type: "ps:focus", i }).catch(() => {});
+  const go = v.page.pdf
+    ? () => chrome.tabs.update(v.tabId, { url: `${urlKey(v.url)}#page=${sent.pageNo}` }).catch(() => {})
+    : () => send(v.tabId, { type: "ps:focus", i }).catch(() => {});
   li.onclick = go;
   li.onkeydown = (e) => { if (e.key === "Enter") go(); };
   return li;
@@ -184,33 +197,47 @@ const sameText = (a, b) => a && b && a.sentences.length === b.sentences.length &
 async function syncActiveTab() {
   const [tab] = testTab ? [await chrome.tabs.get(testTab)] : await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab?.id) return;
+  const key = urlKey(tab.url);
   const v = views.get(tab.id);
   if (!/^https?:|^file:/.test(tab.url || "")) {
-    const u = newView(tab.id, tab.url);
+    const u = newView(tab.id, key);
     u.title = tab.title || "This page";
-    u.status = "Page Skimmer can't read this kind of page (browser pages, the Web Store, PDFs).";
+    u.status = "Page Skimmer can't read this kind of page (browser pages, the Chrome Web Store).";
     views.set(tab.id, u); cur = u; render();
     return;
   }
-  const alive = await send(tab.id, { type: "ps:ping" }).catch(() => false);
-  if (v?.page && v.url === tab.url && alive) { cur = v; render(); return; }
-  const target = v && v.url === tab.url ? v : newView(tab.id, tab.url);
-  if (target !== v) { target.title = tab.title; target.status = "Reading the page…"; }
+  if (v?.page?.pdf && v.url === key) { cur = v; render(); return; }   // a PDF does not change under us
+  const pdfUrl = looksLikePdf(tab.url);
+  if (!pdfUrl) {
+    const alive = await send(tab.id, { type: "ps:ping" }).catch(() => false);
+    if (v?.page && v.url === key && alive) { cur = v; render(); return; }
+  }
+  const target = v && v.url === key ? v : newView(tab.id, key);
+  if (target !== v) { target.title = tab.title; target.status = pdfUrl ? "Reading the PDF…" : "Reading the page…"; }
   views.set(tab.id, target); cur = target; render();
+  let fresh = false;
   try {
-    const page = await extract(tab);
+    let page;
+    if (pdfUrl) page = await readPdfLogged(tab.url);
+    else {
+      try { page = await extract(tab); } catch (e) {
+        if (!(await isPdf(tab.url))) throw e;
+        page = await readPdfLogged(tab.url);
+      }
+    }
     if (views.get(tab.id) !== target) return;   // a newer read of this tab replaced this one
     if (target.page && sameText(target.page, page)) {
       page.ids = target.page.ids;
       target.page = page;
       await send(tab.id, { type: "ps:highlight", marks: marks(target) }).catch(() => {});
     } else {
-      Object.assign(target, newView(tab.id, tab.url), { page });
+      Object.assign(target, newView(tab.id, key), { page });
       if (await restore(target, page)) {
         await send(tab.id, { type: "ps:highlight", marks: marks(target) }).catch(() => {});
       } else {
         const q = await questionsFor(page.host, guessType(page.host, page.signals));
         Object.assign(target, { type: q.type, questions: q.questions.slice(), qsource: q.source });
+        fresh = true;
       }
     }
     setStatus(target, target.show && target.status && !/^Reading/.test(target.status) ? target.status : pageStatus(target));
@@ -219,6 +246,28 @@ async function syncActiveTab() {
     setStatus(target, `Couldn't read this page: ${e?.message || e}`);
   }
   if (target === cur) render();
+  if (fresh) maybeAutoSkim(target);
+}
+
+async function readPdfLogged(url) {
+  const t = performance.now();
+  const page = await readPdf(url);
+  page.words = page.sentences.reduce((n, s) => n + wordCount(s.text), 0);
+  page.ids = null;
+  log("pdf read", { pages: page.pages, sentences: page.sentences.length, words: page.words, ms: Math.round(performance.now() - t) });
+  return page;
+}
+
+// Skim a page as soon as it has been read, if the setting is on, the model is ready and the page has some text.
+// The GPU runs one job at a time: a page read while it is busy is skimmed when the job ends, if still on screen.
+function maybeAutoSkim(v) {
+  if (!autoSkim || !sk || !v?.page || v.show || v.page.sentences.length < 5 || v !== cur) return;
+  if (gpuBusy) { v.autoPending = true; return; }
+  skim(v, v.questions);
+}
+
+function afterGpuJob() {
+  if (cur?.autoPending) { cur.autoPending = false; maybeAutoSkim(cur); }
 }
 
 function questionsFromBox() { return $("questions").value.split("\n").map((s) => s.trim()).filter(Boolean); }
@@ -237,12 +286,10 @@ async function scoreAll(v, qs) {
   return out;
 }
 
-async function skim() {
-  const v = cur;
+async function skim(v = cur, qs = questionsFromBox()) {
   if (gpuBusy || !v?.page || !sk) return;
-  const qs = questionsFromBox();
   if (!qs.length) { setStatus(v, "Add at least one question."); return; }
-  if (v.draft != null) { v.qsource = "edited"; v.draft = null; }
+  if (v.draft != null && v === cur) { v.qsource = "edited"; v.draft = null; }
   v.questions = qs;
   gpuBusy = true; setStatus(v, "Skimming…"); render();
   try {
@@ -253,7 +300,7 @@ async function skim() {
     v.summary = { html: "", note: "", open: false, running: false };
     await send(v.tabId, { type: "ps:highlight", marks: marks(v) }).catch(() => {});
     const w = v.picks.reduce((n, p) => n + wordCount(lines[p.i]), 0);
-    setStatus(v, `${v.picks.length} sentences, ${w} words of ${v.page.words.toLocaleString()}. Click one to find it on the page.`);
+    setStatus(v, `${v.picks.length} sentences, ${w} words of ${v.page.words.toLocaleString()}. ${v.page.pdf ? "Click one to open its page." : "Click one to find it on the page."}`);
   } catch (e) {
     log("skim failed", { message: String(e?.message || e) });
     setStatus(v, `Skim failed: ${e?.message || e}`);
@@ -261,6 +308,7 @@ async function skim() {
   gpuBusy = false;
   persist(v);
   if (v === cur) render(); else buttons();
+  afterGpuJob();
 }
 
 // ---------- ask ----------
@@ -283,6 +331,7 @@ async function ask(q) {
   gpuBusy = false;
   persist(v);
   if (v === cur) render(); else buttons();
+  afterGpuJob();
 }
 
 // ---------- summarize (Chrome's built-in Summarizer, Gemini Nano, on the device) ----------
@@ -355,7 +404,8 @@ $("type").onchange = async () => {
 $("questions").oninput = () => { if (cur) { cur.draft = $("questions").value; $("source").textContent = "(edited, not saved)"; } };
 $("questions").onchange = () => persist(cur);
 $("ask").oninput = () => { if (cur) cur.askQ = $("ask").value; };
-$("skim").onclick = skim;
+$("skim").onclick = () => skim(cur, questionsFromBox());
+$("auto").onchange = () => { autoSkim = $("auto").checked; chrome.storage.local.set({ autoSkim }); if (autoSkim) maybeAutoSkim(cur); };
 $("summarize").onclick = summarize;
 $("copy").onclick = () => cur && navigator.clipboard.writeText(textOf(cur, cur.picks)).then(() => setStatus(cur, "Extract copied."));
 $("ask-form").onsubmit = (e) => { e.preventDefault(); ask($("ask").value); };

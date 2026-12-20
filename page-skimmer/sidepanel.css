@@ -31,3 +31,5 @@ details summary { cursor: pointer; color: var(--muted); }
 #summary ul { padding-left: 18px; margin: 0; }
 #summary li { margin: 3px 0; }
 #log { max-height: 200px; overflow: auto; font-size: 11px; white-space: pre-wrap; }
+.check { display: flex; gap: 6px; align-items: center; color: var(--muted); }
+.pageno { float: right; color: var(--muted); font-variant-numeric: tabular-nums; margin-left: 8px; font-size: 11px; }

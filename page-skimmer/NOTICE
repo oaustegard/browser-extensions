@@ -4,7 +4,7 @@ Copyright (c) 2026 Oskar Austegard. The extension's own code is under the MIT Li
 This extension includes or downloads the following third-party components.
 
 1. Skimmer model weights (downloaded at first use; not in this package)
-   https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/skimmer-vs-provence/web/mix-squad-hotpot-v1/
+   https://model-packs.austegard.workers.dev/models/skimmer-vs-provence/web/mix-squad-hotpot-v1/
    Fine-tuned from jhu-clsp/ettin-encoder-17m (https://huggingface.co/jhu-clsp/ettin-encoder-17m, MIT License),
    in skimmer-vs-provence in https://github.com/oaustegard/experiments. Training data includes SQuAD v1.1
    and HotpotQA (both CC BY-SA 4.0). Linear layers quantized to int8 and the token table to 4 bits by
@@ -20,3 +20,7 @@ This extension includes or downloads the following third-party components.
 
 4. Skimmer WGSL engine (lib/engine.js)
    From tool-output-skimmer/web/engine.js in https://github.com/oaustegard/experiments. MIT License.
+
+5. PDF.js (pdfjs-dist 6.5.438: lib/vendor/pdfjs/pdf.min.mjs, pdf.worker.min.mjs)
+   https://github.com/mozilla/pdf.js
+   Copyright Mozilla Foundation. Licensed under the Apache License, Version 2.0 (lib/vendor/pdfjs/LICENSE).

@@ -14,7 +14,7 @@
 import { SkimmerEngine } from "./engine.js";
 import { Tokenizer } from "./vendor/tokenizers.mjs";
 
-export const PACK = "https://pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev/models/skimmer-vs-provence/web/mix-squad-hotpot-v1/";
+export const PACK = "https://model-packs.austegard.workers.dev/models/skimmer-vs-provence/web/mix-squad-hotpot-v1/";
 export const CACHE = "page-skimmer-mix-squad-hotpot-v1";
 export const Q_MAX = 128, LINE_MAX = 48, WINDOW = 512;
 
