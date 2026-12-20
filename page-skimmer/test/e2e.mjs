@@ -20,7 +20,11 @@ const question = opt("--question", "What is this page about?");
 if (!file) { console.error("usage: node test/e2e.mjs PAGE.html [--out F] [--question Q]"); process.exit(2); }
 
 const html = fs.readFileSync(file);
-const server = http.createServer((_req, res) => { res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }); res.end(html); });
+const OTHER = "<!doctype html><title>Other page</title><article><p>This second page is here so the test can switch tabs and come back. It has a couple of sentences in it.</p></article>";
+const server = http.createServer((req, res) => {
+  res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+  res.end(req.url.startsWith("/other") ? OTHER : html);
+});
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const url = `http://127.0.0.1:${server.address().port}/page.html`;
 
@@ -60,12 +64,46 @@ try {
       log: document.getElementById("log").textContent,
     };
   });
-  fs.writeFileSync(out, JSON.stringify({ ...state, skimMs, highlighted, asked }, null, 1));
+  // Headless Chromium has no Summarizer: a stand-in that returns two bullet points tests the panel's side of it.
+  await panel.evaluate(() => {
+    self.Summarizer = { availability: async () => "available", create: async () => ({ inputQuota: 1e6, measureInputUsage: async () => 10,
+      async *summarizeStreaming() { yield "- first point\n"; yield "- second point"; }, destroy() {} }) };
+  });
+  await panel.click("#summarize");
+  await panel.waitForFunction(() => document.querySelectorAll("#summary li").length === 2, null, { timeout: 30_000 });
+  const bullets = () => panel.evaluate(() => document.getElementById("summary-box").hidden ? -1 : document.querySelectorAll("#summary li").length);
+
+  // Switch to another tab and back, then reload the page: the extract and summary must survive both.
+  const count = () => panel.evaluate(() => document.querySelectorAll("#results li").length);
+  const show = (id) => panel.evaluate((i) => globalThis.__pageSkimmer.showTab(i), id);
+  const other = await ctx.newPage();
+  await other.goto(url.replace("/page.html", "/other.html"), { waitUntil: "load" });
+  const otherId = await sw.evaluate(async (u) => (await chrome.tabs.query({ url: u }))[0]?.id, url.replace("/page.html", "/other.html"));
+  await show(otherId);
+  const onOther = { results: await count(), summary: await bullets(), title: await panel.evaluate(() => document.getElementById("page-title").textContent) };
+  await show(tabId);
+  const back = { results: await count(), summary: await bullets() };
+  await pg.reload({ waitUntil: "load" });
+  await show(tabId);
+  const afterReload = { results: await count(), summary: await bullets(), highlights: await pg.evaluate(() => [...CSS.highlights.keys()]) };
+  // Close the panel and open it again: the view comes back from chrome.storage.session.
+  await panel.close();
+  panel = await ctx.newPage();
+  await panel.goto(`chrome-extension://${id}/sidepanel.html?tab=${tabId}`);
+  await panel.waitForFunction((n) => document.querySelectorAll("#results li").length === n, state.picks.length, { timeout: 60_000 }).catch(() => {});
+  const reopened = { results: await count(), summary: await bullets() };
+  const switching = { picks: state.picks.length, onOther, back, afterReload, reopened };
+  console.log("tab switching:", JSON.stringify(switching));
+  if (onOther.results !== 0 || onOther.summary !== -1 || onOther.title !== "Other page") fail = "the other tab showed this page's extract or summary";
+  if (back.results !== state.picks.length || back.summary !== 2) fail = "the extract or summary did not survive switching tabs";
+  if (afterReload.results !== state.picks.length || afterReload.summary !== 2 || !afterReload.highlights.length) fail = "the extract, summary or highlights did not survive a reload";
+  if (reopened.results !== state.picks.length || reopened.summary !== 2) fail = "the extract or summary did not survive closing and reopening the panel";
+  fs.writeFileSync(out, JSON.stringify({ ...state, skimMs, highlighted, asked, switching }, null, 1));
   console.log(state.status);
   console.log(`type=${state.type} sentences=${state.sentences.length} picks=${state.picks.length} skimMs=${skimMs} highlights=${highlighted.join(",")}`);
   console.log(state.log);
-  if (!state.picks.length) fail = "no picks";
-  if (!highlighted.length) fail = "no highlights on the page";
+  if (!state.picks.length) fail ??= "no picks";
+  if (!highlighted.length) fail ??= "no highlights on the page";
 } catch (e) {
   fail = String(e?.message || e);
   if (panel) console.error(await panel.evaluate(() => document.getElementById("status").textContent + "\n" + document.getElementById("log").textContent).catch(() => ""));

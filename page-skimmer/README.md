@@ -37,6 +37,10 @@ On first open the panel downloads the model and caches it. Skimming stays disabl
   Summarizer's input limit, the panel drops the sentences picked last until it fits. Without the Summarizer, **Copy extract** gives you
   the text to paste anywhere.
 
+Each tab keeps its own extract, search results and summary. Switching tabs, reloading the page, or closing and
+reopening the panel brings them back, as long as the page still has the same text; they are cleared when the tab
+closes or Chrome quits.
+
 The panel cannot read `chrome://` pages, the Chrome Web Store, or PDFs. For arXiv, open the HTML version of a paper.
 
 ## How it works
@@ -88,10 +92,11 @@ Run from this folder:
 The end-to-end test needs Playwright and its Chromium in this folder (`npm install playwright && npx playwright install chromium`)
 and network access, since it downloads the model from R2 like the extension does. `PAGE.html` is any saved web page
 (Save page as… in Chrome). The test serves it locally, loads the unpacked extension with WebGPU running on SwiftShader (the CPU),
-skims the page, and fails unless sentences are picked and highlighted. `result.json` gets the sentences, the picks,
+skims the page, and fails unless sentences are picked and highlighted. It then summarizes with a stand-in for
+Chrome's Summarizer and checks that the extract and summary survive switching tabs, reloading the page, and closing
+and reopening the panel. `result.json` gets the sentences, the picks,
 the per-sentence scores for the question given with `--question` (default "What is this page about?"), timings and the
-panel's log. SwiftShader is slow: a 48-sentence page took three minutes to skim. The Summarizer step is not covered,
-because headless Chromium does not have Chrome's on-device model.
+panel's log. SwiftShader is slow: a 48-sentence page took three minutes to skim. Chrome's real Summarizer is not covered, because headless Chromium does not have its on-device model.
 
 ## Speed
 
@@ -111,7 +116,8 @@ test run's to within 0.000003.
 
 ## Privacy
 
-Page text, titles and addresses stay in the browser, with one exception: questions you save are stored with
-`chrome.storage.sync`, so if Chrome Sync is on, they and the hostnames you saved them for sync to your Google account. The panel keeps a log of steps, timings and errors (never
+Page text, titles and addresses stay in the browser. Each tab's extract and summary are kept in
+`chrome.storage.session`, which Chrome holds in memory and never writes to disk or syncs. One thing does leave the device: questions you save are stored with `chrome.storage.sync`, so if
+Chrome Sync is on, they and the hostnames you saved them for sync to your Google account. The panel keeps a log of steps, timings and errors (never
 page text) that **Log → Copy log** copies for a bug report. The model is downloaded from
 `pub-38421218e82c4d4ba2bc53974c28b55d.r2.dev`, a public Cloudflare R2 bucket. That request carries no page data.

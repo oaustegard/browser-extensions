@@ -143,7 +143,8 @@
 
   chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
     try {
-      if (msg.type === "ps:extract") reply(extract());
+      if (msg.type === "ps:ping") reply(true);
+      else if (msg.type === "ps:extract") reply(extract());
       else if (msg.type === "ps:highlight") { highlight(msg.marks); reply(true); }
       else if (msg.type === "ps:focus") reply(focus(msg.i));
       else if (msg.type === "ps:clear") { clear(); reply(true); }
