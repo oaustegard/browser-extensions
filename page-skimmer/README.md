@@ -1,8 +1,8 @@
 # Page Skimmer
 
-A side panel that picks out the sentences on a web page or PDF that answer a set of questions (defaults for the page's type, which you can edit and save per site), highlights them on the
+A side panel that picks out the sentences on a web page or PDF that answer a set of questions, highlights them on the
 page, and can hand them to Chrome's on-device Summarizer. The scoring model is a 17M-parameter encoder that runs
-on your GPU. Page text is never sent anywhere. Besides fetching a PDF you open (see Privacy), the extension's only network request is a one-time 13 MB model download (Chrome's own Summarizer model, if you use it, is downloaded by Chrome).
+on your GPU. Page text never leaves the browser. Besides fetching a PDF you open (see Privacy), the extension's only network request is a one-time 13 MB model download (Chrome's own Summarizer model, if you use it, is downloaded by Chrome).
 
 This is a prototype. It has not been shown that picking sentences by question beats taking the page's first few hundred words; the benchmark that tests it is in progress (see "Evidence" below).
 
@@ -18,9 +18,10 @@ On first open the panel downloads the model and caches it. Skimming starts once 
 
 ## Use
 
-- **Skimming** happens on its own when a page with at least five sentences is first read in the panel (turn off
-  **Skim each page automatically** to skim only when you press **Skim this page**, which also re-skims after you edit the
-  questions). It scores every sentence against each question and builds an extract. The **Extract length** menu sets its length, from 150 to 1,200 words.
+- **Skimming** scores every sentence against each question and builds an extract. With the **Skim each page
+  automatically** checkbox on (the default; the choice is remembered), the panel skims a page as soon as it reads it,
+  which happens when you open the panel or switch to or load a tab, for any page or PDF of at least five sentences.
+  Press **Skim this page** to skim a shorter page, or to skim again after editing the questions. The **Extract length** menu sets its length, from 150 to 1,200 words (300 by default).
   The questions take turns, each adding its best sentence not yet picked, so every question gets a share of the extract.
   The picks are highlighted on the page in their question's colour and listed in page order in the panel. Click one to scroll to it.
 - **Questions** come from the page type, which the panel guesses from the address and the page's schema.org data:
@@ -36,17 +37,16 @@ On first open the panel downloads the model and caches it. Skimming starts once 
   keeps the question for this hostname, and **Back to the extract** returns to the skim.
 - **Summarize the extract** passes the extract to Chrome's built-in Summarizer (Gemini Nano, on the device). It needs Chrome
   138 or later on hardware that can run Gemini Nano (Chrome's requirements are in its built-in AI documentation); Chrome downloads its model the first time. If the extract is longer than the
-  Summarizer's input limit, the panel drops the sentences picked last until it fits. Without the Summarizer, **Copy extract** gives you
+  Summarizer's input limit, the panel drops the lowest-ranked sentences until it fits. The on-device model can take tens of seconds; the summary appears as it is written. Without the Summarizer, **Copy extract** gives you
   the text to paste anywhere.
 
-Each tab keeps its own extract, search results and summary. Switching tabs, reloading the page, or closing and
-reopening the panel brings them back, as long as the page still has the same text; they are cleared when the tab
-closes or Chrome quits.
+Each tab keeps its own extract, search results and summary until the tab closes or Chrome quits, including while
+the panel is closed. If the page's text changes, the panel reads it again and starts over.
 
 **PDFs**: Chrome's PDF viewer cannot be scripted by extensions, so for a PDF the panel downloads the file again and
 reads its text with [PDF.js](https://github.com/mozilla/pdf.js). Everything above works except highlighting:
 each sentence is labelled with its page, and clicking it opens that page in the viewer. A scanned PDF without a text
-layer has nothing to read. Local PDFs (`file://`) need **Allow access to file URLs** on the extension's details page.
+layer has nothing to read, and the panel says so. Local PDFs (`file://`) need **Allow access to file URLs** on the extension's details page.
 
 The panel cannot read `chrome://` pages or the Chrome Web Store.
 
@@ -123,8 +123,9 @@ test run's to within 0.000003.
 
 ## Privacy
 
-Page text, titles and addresses stay in the browser. Each tab's extract and summary are kept in
-`chrome.storage.session`, which Chrome holds in memory and never writes to disk or syncs. One thing does leave the device: questions you save are stored with `chrome.storage.sync`, so if
+Page text, titles and addresses stay in the browser. Each tab's extract, search results and summary are kept in
+`chrome.storage.session`, which Chrome holds in memory and never writes to disk or syncs. The one piece of your data
+that can leave the device is the questions you save: they are stored with `chrome.storage.sync`, so if
 Chrome Sync is on, they and the hostnames you saved them for sync to your Google account. The panel keeps a log of steps, timings and errors (never
 page text) that **Log → Copy log** copies for a bug report. The model is downloaded from
 `model-packs.austegard.workers.dev`, a Cloudflare Worker in front of a public R2 bucket. That request carries no page data.
