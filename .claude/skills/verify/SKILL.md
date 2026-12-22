@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Load an extension from this repo unpacked in headless Chromium and check it works. Claude Usage Monitor (claude-usage.mjs) against a stubbed claude.ai; Sky Labeler (sky-labeler.mjs) against the live bsky.app. Run the matching script before every commit that touches claude-usage-extension/ or sky-labeler/, and whenever a change to either is called done.
+description: Load an extension from this repo unpacked in headless Chromium and check it works. Claude Usage Monitor (claude-usage.mjs) against a stubbed claude.ai; Claude Session Board (claude-session-board.mjs) against a stubbed session list; Sky Labeler (sky-labeler.mjs) against the live bsky.app. Run the matching script before every commit that touches claude-usage-extension/, claude-session-board/ or sky-labeler/, and whenever a change to one is called done.
 ---
 
 # Verify
@@ -131,6 +131,19 @@ files are fixtures the script writes itself.
 | `--train`: Topic | Topic answers on up to 14 unanswered posts, four of them with two topics, train Topic head-only, and the posts held out from training get a score |
 | `--train`: LoRA | 12 Sarcasm answers train with fast training off (2 epochs): the spike is a LoRA against the shared head, stored as 89,600 bytes with no head of its own, and it scores posts |
 | `--train --v2 <file>` | the v2 label file (such as a starter from `sky-labeler-starters/out/v2/`), imported under a new id so it does not replace the Sarcasm label, brings its 89,600-byte spike, which names `sky-head-v1`, and scores posts |
+
+## Claude Session Board
+
+```bash
+node .claude/skills/verify/claude-session-board.mjs   # prints OK: 14/14, about 5 s
+```
+
+Stubs `claude.ai/v1/code/sessions`, opens the board from the toolbar action and
+checks the columns across two pages, links, filter, archived merge, the fallback
+through a claude.ai tab when the extension's own request is refused, and the
+signed-out and changed-format errors. `SHOT=<file.png>` saves a screenshot.
+The stub encodes the response shape seen on 2026-12-21, so a change on
+claude.ai's side does not fail this check.
 
 ## Adding another extension
 

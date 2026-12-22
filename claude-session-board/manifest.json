@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Claude Session Board",
+  "version": "1.0.0",
+  "description": "A live Kanban board of your Claude Code sessions, read from claude.ai with your existing login.",
+  "minimum_chrome_version": "116",
+  "permissions": ["scripting"],
+  "host_permissions": ["https://claude.ai/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Open the session board" },
+  "icons": { "128": "icon.png" }
+}

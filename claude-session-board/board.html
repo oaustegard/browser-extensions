@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session board</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Session board</h1>
+    <p id="status" class="dim" role="status">Loading sessions…</p>
+  </div>
+  <div class="tools">
+    <input id="filter" type="search" placeholder="Filter by title, repo, tag or text" aria-label="Filter sessions">
+    <label><input id="archived" type="checkbox"> Show archived</label>
+    <button id="refresh" type="button">Refresh</button>
+  </div>
+</header>
+<main id="board"></main>
+<script src="board.js"></script>
+</body>
+</html>
