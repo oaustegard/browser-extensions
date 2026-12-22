@@ -135,11 +135,11 @@ files are fixtures the script writes itself.
 ## Claude Session Board
 
 ```bash
-node .claude/skills/verify/claude-session-board.mjs   # prints OK: 15/15, about 5 s
+node .claude/skills/verify/claude-session-board.mjs   # prints OK: 18/18, about 8 s
 ```
 
 Stubs `claude.ai/v1/code/sessions`, opens the board from the toolbar action and
-checks the columns across two pages, links, filter, archived merge, the fallback
+checks the columns across two pages, links, filter, archived merge, the organization picker, the fallback
 through a claude.ai tab when the extension's own request is refused, and the
 signed-out and changed-format errors. `SHOT=<file.png>` saves a screenshot.
 The stub encodes the response shape seen on 2026-12-21, so a change on

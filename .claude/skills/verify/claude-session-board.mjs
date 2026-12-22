@@ -32,7 +32,12 @@ const PAGE2 = [
 ];
 const ARCHIVED = [s('h', 'Archived one', 'completed', { status: 'archived' }), s('a', 'Blocked one', 'blocked', { status: 'archived' })];
 
-let mode = 'ok', tabHits = 0;
+const ORGS = [
+  { uuid: 'org-api', name: 'API only', capabilities: ['api'] },
+  { uuid: 'org-home', name: 'Home', capabilities: ['chat'] },
+  { uuid: 'org-work', name: 'Work', capabilities: ['chat', 'raven'] },
+];
+let mode = 'ok', tabHits = 0, slowHome = false;
 const checks = [];
 const check = (name, ok, got) => { checks.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : ': ' + JSON.stringify(got)}`); };
 
@@ -45,6 +50,7 @@ try {
   await ctx.route('https://claude.ai/**', async route => {
     const req = route.request(), url = new URL(req.url());
     const json = (status, body) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
+    if (url.pathname === '/api/organizations') return json(200, ORGS);
     if (url.pathname !== '/v1/code/sessions') return route.fulfill({ contentType: 'text/html', body: '<title>Claude</title>stub' });
     const fromTab = req.frame().url().startsWith('https://claude.ai/');
     if (fromTab) tabHits++;
@@ -52,6 +58,10 @@ try {
     if (mode === 'refuse' && !fromTab) return route.fulfill({ status: 403, contentType: 'text/html', body: '<html>challenge</html>' });
     if (mode === 'shape') return json(200, { sessions: [] });
     if (req.headers()['anthropic-version'] !== '2023-06-01') return json(400, { error: { message: 'anthropic-version: header is required' } });
+    const org = req.headers()['x-organization-uuid'];
+    if (org === 'org-work') return json(200, { data: [s('w', 'Work thing', 'working')] });
+    if (org !== 'org-home') return json(400, { error: { message: 'wrong organization ' + org } });
+    if (slowHome) await new Promise(r => setTimeout(r, 700));
     if (url.searchParams.get('statuses') === 'archived') return json(200, { data: ARCHIVED, next_cursor: 'more' });
     return url.searchParams.get('cursor') === 'p2' ? json(200, { data: PAGE2 }) : json(200, { data: PAGE1, next_cursor: 'p2' });
   });
@@ -82,7 +92,6 @@ try {
   const wait = await page.textContent('#wait');
   check('lost and unknown states are labelled', /lost its worker/.test(wait) && /some_new_state/.test(wait), wait);
   check('title counts what is waiting', await page.title() === '(4) Session board', await page.title());
-  if (SHOT) await page.screenshot({ path: SHOT });
 
   await page.fill('#filter', 'ui');
   check('filter by tag', (await titles('review')).length === 1 && (await titles('work')).length === 0, await titles('work'));
@@ -100,6 +109,20 @@ try {
   check('changed format is reported', /changed its session list format/.test(await status()), await status());
   mode = 'ok'; await again();
   check('recovers', /^7 open sessions/.test(await status()), await status());
+
+  const names = await page.$$eval('#org option', os => os.map(o => o.textContent));
+  check('picker lists app organizations only', names.join() === 'Home,Work' && await page.isVisible('#org'), names);
+  slowHome = true;
+  await page.click('#refresh'); // still loading Home when the switch happens
+  await page.selectOption('#org', 'org-work');
+  await page.waitForSelector('#work li a');
+  await new Promise(r => setTimeout(r, 1800));
+  slowHome = false;
+  check('switching shows only that organization', /^1 open/.test(await status()) && (await titles('work')).join() === 'Work thing', await status());
+  await page.reload();
+  await page.waitForSelector('#work li a');
+  check('choice survives a reload', (await titles('work')).join() === 'Work thing' && await page.inputValue('#org') === 'org-work', await titles('work'));
+  if (SHOT) await page.screenshot({ path: SHOT });
 
   const before = ctx.pages().length;
   await sw.evaluate(() => chrome.action.onClicked.dispatch({}));

@@ -17,9 +17,10 @@ p { margin: 4px 0 0; }
 .dim { color: var(--dim); }
 .problem { color: var(--wait); font-weight: 500; }
 .tools { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
-input[type=search], button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+input[type=search], button, select { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
 input[type=search] { width: 260px; }
-button { cursor: pointer; }
+button, select { cursor: pointer; }
+select { max-width: 220px; }
 :focus-visible { outline: 2px solid var(--work); outline-offset: 2px; }
 main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (width >= 620px) { main { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

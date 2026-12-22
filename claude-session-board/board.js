@@ -13,12 +13,13 @@ const COLUMNS = [
 const $ = id => document.getElementById(id);
 let active = null, archived = [], archivedAt = 0, archivedMore = false;
 let syncedAt = 0, problem = "", busy = false;
+let orgs = null, org = "";
 
 // Runs here, and also inside a claude.ai tab via chrome.scripting, so it must stay self-contained.
-async function request(url) {
+async function request(url, org) {
   const r = await fetch(url, {
     credentials: "include",
-    headers: { "anthropic-version": "2023-06-01" },
+    headers: { "anthropic-version": "2023-06-01", ...(org && { "x-organization-uuid": org }) },
     signal: AbortSignal.timeout(15_000),
   });
   const text = await r.text();
@@ -27,11 +28,11 @@ async function request(url) {
 }
 
 // If claude.ai refuses the extension's own request, make it from an open claude.ai tab instead.
-async function viaTab(url) {
+async function viaTab(url, org) {
   const tabs = await chrome.tabs.query({ url: "https://claude.ai/*", discarded: false });
   for (const tab of tabs) {
     try {
-      const run = chrome.scripting.executeScript({ target: { tabId: tab.id }, func: request, args: [url] });
+      const run = chrome.scripting.executeScript({ target: { tabId: tab.id }, func: request, args: [url, org] });
       const late = new Promise((_, no) => setTimeout(no, 16_000, new Error("tab did not answer")));
       const [{ result }] = await Promise.race([run, late]);
       if (result?.body) return result;
@@ -40,24 +41,37 @@ async function viaTab(url) {
   return null;
 }
 
-async function get(params) {
-  const url = "https://claude.ai" + API + "?" + new URLSearchParams(params);
+async function get(path, org = "") {
+  const url = "https://claude.ai" + path;
   let res = null;
-  try { res = await request(url); } catch { /* network-level refusal, handled below */ }
+  try { res = await request(url, org); } catch { /* network-level refusal, handled below */ }
   if (res?.status === 401) throw new Error("You are signed out. Sign in at claude.ai, then refresh.");
-  if (res?.status !== 200 || !res.body) res = await viaTab(url) || res;
+  if (res?.status !== 200 || !res.body) res = await viaTab(url, org) || res;
   if (!res) throw new Error("Couldn't reach claude.ai. Open it in a tab, then refresh.");
   if (res.status === 401) throw new Error("You are signed out. Sign in at claude.ai, then refresh.");
   if (res.status !== 200) throw new Error(`claude.ai answered ${res.status}: ${res.body?.error?.message || "no details"}`);
-  if (!Array.isArray(res.body?.data)) throw new Error("claude.ai changed its session list format; the extension needs an update.");
   return res.body;
 }
+const changed = what => new Error(`claude.ai changed its ${what} format; the extension needs an update.`);
 
-async function list(status, pages) {
+// The organizations that have the Claude app; API-only ones have no sessions here.
+async function loadOrgs() {
+  const list = await get("/api/organizations");
+  if (!Array.isArray(list) || !list.length) throw changed("organization list");
+  const app = list.filter(o => o.capabilities?.includes("chat"));
+  orgs = (app.length ? app : list).map(o => ({ id: o.uuid, name: o.name || o.display_name || o.uuid }));
+  const saved = localStorage.getItem("org");
+  org = orgs.some(o => o.id === saved) ? saved : orgs[0].id;
+  $("org").replaceChildren(...orgs.map(o => new Option(o.name, o.id, false, o.id === org)));
+  $("orgs").hidden = orgs.length < 2;
+}
+
+async function list(status, pages, org) {
   const rows = new Map();
   let cursor = "";
   for (let i = 0; i < pages; i++) {
-    const page = await get({ limit: "100", statuses: status, ...(cursor && { cursor }) });
+    const page = await get(API + "?" + new URLSearchParams({ limit: "100", statuses: status, ...(cursor && { cursor }) }), org);
+    if (!Array.isArray(page.data)) throw changed("session list");
     for (const s of page.data) rows.set(s.id, card(s));
     cursor = page.next_cursor || "";
     if (!cursor) break;
@@ -94,18 +108,25 @@ async function refresh(force) {
   if (busy) return;
   busy = true;
   $("refresh").disabled = true;
+  let asked = org;
   try {
-    active = (await list("active", PAGE_LIMIT)).rows;
+    if (!orgs) { await loadOrgs(); asked = org; }
+    const open = await list("active", PAGE_LIMIT, asked);
+    let old = null;
     if ($("archived").checked && (force || Date.now() - archivedAt > ARCHIVED_MS)) {
-      const a = await list("archived", 1);
-      archived = a.rows; archivedMore = a.more; archivedAt = Date.now();
+      old = await list("archived", 1, asked);
     }
-    syncedAt = Date.now();
-    problem = "";
+    if (asked === org) { // otherwise the organization was switched meanwhile: drop these rows
+      active = open.rows;
+      if (old) { archived = old.rows; archivedMore = old.more; archivedAt = Date.now(); }
+      syncedAt = Date.now();
+      problem = "";
+    }
   } catch (e) {
-    problem = e.message;
+    if (asked === org) problem = e.message;
   }
   busy = false;
+  if (asked !== org) return refresh();
   $("refresh").disabled = false;
   render();
 }
@@ -169,6 +190,16 @@ function render() {
   document.title = (waiting ? `(${waiting}) ` : "") + "Session board";
 }
 
+$("org").addEventListener("change", () => {
+  org = $("org").value;
+  localStorage.setItem("org", org);
+  active = null; archived = []; archivedAt = 0; archivedMore = false; syncedAt = 0; problem = "";
+  $("board").replaceChildren();
+  $("status").className = "dim";
+  $("status").textContent = "Loading sessions…";
+  document.title = "Session board";
+  refresh();
+});
 $("filter").addEventListener("input", render);
 $("archived").addEventListener("change", () => { render(); refresh(); });
 $("refresh").addEventListener("click", () => refresh(true));
