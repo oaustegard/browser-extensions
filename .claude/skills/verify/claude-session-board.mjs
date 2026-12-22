@@ -70,6 +70,8 @@ try {
   const status = () => page.textContent('#status');
   const again = async () => { await page.click('#refresh'); await page.waitForFunction(() => !document.getElementById('refresh').disabled); };
 
+  const win = await page.evaluate(async () => (await chrome.windows.getCurrent()).type);
+  check('opens in its own window', win === 'popup', win);
   const cols = {}; for (const c of ['wait', 'work', 'review', 'done']) cols[c] = await titles(c);
   check('columns, across two pages', JSON.stringify(cols) === JSON.stringify({
     wait: ['Blocked one', 'Failed one', 'Lost one', 'Novel one'], work: ['Working one'], review: ['Review one'], done: ['Done one'] }), cols);

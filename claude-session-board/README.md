@@ -1,10 +1,10 @@
 # Claude Session Board
 
-A Kanban board of your Claude Code sessions on claude.ai: Waiting on you, Working, Ready for review, Done. Click the toolbar icon to open it.
+A Kanban board of your Claude Code sessions on claude.ai: Waiting on you, Working, Ready for review, Done. Click the toolbar icon to open it in its own window, or to bring that window forward.
 
 It uses the login you already have in the browser. There is no API key, server or scheduled job, and nothing is stored or sent anywhere except claude.ai. The board only reads; each card links to its session.
 
-- Refreshes every 20 seconds while its tab is visible, and when you return to it
+- Refreshes every 20 seconds while its window is visible, and when you return to it
 - Filters by title, repository, tag or summary text
 - Can include the newest 100 archived sessions
 

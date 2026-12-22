@@ -135,7 +135,7 @@ files are fixtures the script writes itself.
 ## Claude Session Board
 
 ```bash
-node .claude/skills/verify/claude-session-board.mjs   # prints OK: 14/14, about 5 s
+node .claude/skills/verify/claude-session-board.mjs   # prints OK: 15/15, about 5 s
 ```
 
 Stubs `claude.ai/v1/code/sessions`, opens the board from the toolbar action and
